@@ -72,7 +72,6 @@
     font-family: inherit;
   }
   .seg button.active { background: var(--accent); color: #fff; font-weight: bold; }
-
   .person-label { font-size: 13px; color: var(--muted); align-self: center; }
   main { max-width: 640px; margin: 0 auto; padding: 12px 14px 0; }
   .pill-rows { margin-bottom: 12px; }
@@ -141,6 +140,50 @@
     aspect-ratio: 16 / 9;
     object-fit: cover;
     background: #f3e9dc;
+    cursor: zoom-in;
+  }
+  /* Photo carousel: main photo + extra photos in one swipeable strip.
+     Dots appear only when there is more than one photo. */
+  .carousel { position: relative; }
+  .slides {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .slides::-webkit-scrollbar { display: none; }
+  .slides img {
+    flex: 0 0 100%;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    background: #f3e9dc;
+    scroll-snap-align: start;
+    cursor: zoom-in;
+  }
+  .dots {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    padding: 8px 0 0;
+  }
+  .dots button {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    border: none;
+    padding: 0;
+    background: #ddd3c2;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .dots button.active { background: var(--accent); width: 22px; border-radius: 999px; }
+  .slide-caption {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    padding: 4px 8px 0;
+    min-height: 18px;
   }
   .card-body { padding: 14px 16px 16px; }
   .card-title { font-size: 18px; font-weight: bold; margin-bottom: 6px; }
@@ -170,14 +213,46 @@
   .chip .part-tried { color: var(--text); font-weight: normal; }
   .chip .part-untried { color: var(--red); font-weight: bold; }
   .chip .part-sep { color: var(--text); }
-
   /* Choice modal (tap an ingredient chip). */
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(0,0,0,0.45);
     display: flex; align-items: center; justify-content: center;
     z-index: 50; padding: 20px;
   }
- .modal-backdrop[hidden] { display: none; }
+  /* display:flex would override the hidden attribute's display:none,
+     so the empty modal would cover the page on load. */
+  .modal-backdrop[hidden] { display: none; }
+  /* Full-size photo viewer (tap a photo to enlarge). Same hidden-attribute
+     rule as the modal: display:flex would otherwise override hidden. */
+  .lightbox {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.88);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 60; padding: 0;
+  }
+  .lightbox[hidden] { display: none; }
+  .lightbox img {
+    max-width: 100%; max-height: 100%;
+    object-fit: contain;
+  }
+  .lightbox .lb-close {
+    position: absolute; top: 14px; right: 14px;
+    width: 40px; height: 40px; border-radius: 50%;
+    border: none; background: rgba(255,255,255,0.25); color: #fff;
+    font-size: 20px; cursor: pointer; font-family: inherit;
+  }
+  .lightbox .lb-nav {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 40px; height: 40px; border-radius: 50%;
+    border: none; background: rgba(255,255,255,0.25); color: #fff;
+    font-size: 22px; cursor: pointer; font-family: inherit;
+  }
+  .lightbox .lb-prev { left: 10px; }
+  .lightbox .lb-next { right: 10px; }
+  .lightbox .lb-count {
+    position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+    color: #fff; font-size: 13px; background: rgba(0,0,0,0.5);
+    padding: 4px 12px; border-radius: 999px;
+  }
   .modal {
     background: #fff; border-radius: 14px; padding: 20px;
     max-width: 340px; width: 100%; box-shadow: 0 8px 30px rgba(0,0,0,0.2);
@@ -253,7 +328,8 @@
     font-size: 14px;
     margin-top: 12px;
     border-radius: 0 8px 8px 0;
-  }
+
+   }
   .actions { display: flex; gap: 10px; margin-top: 14px; }
   .orig-btn {
     flex: 0 0 auto;
@@ -270,10 +346,6 @@
     text-decoration: none;
     white-space: nowrap;
   }
-  .gallery { display: flex; gap: 8px; overflow-x: auto; margin-top: 12px; padding-bottom: 4px; }
-  .gallery figure { flex: 0 0 auto; width: 150px; }
-  .gallery img { width: 150px; height: 110px; object-fit: cover; border-radius: 10px; display: block; }
-  .gallery figcaption { font-size: 12px; color: var(--muted); margin-top: 4px; text-align: center; }
   .tried-btn {
     flex: 1;
     margin-top: 0;
@@ -292,7 +364,6 @@
   footer { text-align: center; color: var(--muted); font-size: 12px; padding: 8px 16px; }
 </style>
 </head>
-
 <body>
 <header class="sticky">
   <h1 id="title">BB食譜庫</h1>
@@ -337,6 +408,13 @@
     <p id="modalText"></p>
     <div class="modal-btns" id="modalBtns"></div>
   </div>
+</div>
+<div class="lightbox" id="lightbox" hidden>
+  <img id="lightboxImg" src="" alt="">
+  <button class="lb-close" id="lightboxClose" type="button" aria-label="close">✕</button>
+  <button class="lb-nav lb-prev" id="lightboxPrev" type="button" aria-label="previous">‹</button>
+  <button class="lb-nav lb-next" id="lightboxNext" type="button" aria-label="next">›</button>
+  <span class="lb-count" id="lightboxCount"></span>
 </div>
 <footer id="footer"></footer>
 
@@ -390,8 +468,7 @@
       confirm: '確定',
       cancel: '取消',
       triedSection: '已試食材',
-
-           addTriedPlaceholder: '打食材名，例如：牛肉',
+      addTriedPlaceholder: '打食材名，例如：牛肉',
       addTriedBtn: '加入',
       addedTried: '已加入「{name}」',
       alreadyTried: '「{name}」已經試過啦',
@@ -440,7 +517,6 @@
       confirm: 'Confirm',
       cancel: 'Cancel',
       triedSection: 'Tried ingredients',
-
       addTriedPlaceholder: 'Type an ingredient, e.g. beef',
       addTriedBtn: 'Add',
       addedTried: '"{name}" added',
@@ -490,7 +566,6 @@
       confirm: 'Ya',
       cancel: 'Batal',
       triedSection: 'Bahan yang sudah dicoba',
-
       addTriedPlaceholder: 'Ketik bahan, misal: daging sapi',
       addTriedBtn: 'Tambah',
       addedTried: '"{name}" ditambahkan',
@@ -584,7 +659,7 @@
     $('title').textContent = t('title');
     $('subtitle').textContent = t('subtitle');
     $('personLabel').textContent = t('personLabel');
-    $('legendText').textContent = t('legend');
+       $('legendText').textContent = t('legend');
     $('footer').textContent = t('footer');
     document.querySelectorAll('#langSeg button').forEach(function (b) {
       b.classList.toggle('active', b.dataset.lang === state.lang);
@@ -708,9 +783,24 @@
       var note = langNote(recipe);
       var orig = recipe['原文連結'] || '';
 
+      // Photos: main image first, then extra images from 食譜圖片.
+      // One photo: plain image. Several: swipeable strip with dots below.
+      var photos = [];
+      if (recipe['圖片URL']) photos.push({ url: recipe['圖片URL'], note: '' });
+      extras.forEach(function (im) { photos.push({ url: im.url, note: im.note || '' }); });
       var html = '<article class="card">';
-      if (recipe['圖片URL']) {
-        html += '<img class="main" src="' + esc(recipe['圖片URL']) + '" alt="' + esc(displayName) + '" loading="lazy">';
+      if (photos.length === 1) {
+        html += '<img class="main" src="' + esc(photos[0].url) + '" alt="' + esc(displayName) + '" loading="lazy">';
+      } else if (photos.length > 1) {
+        html += '<div class="carousel"><div class="slides">';
+        photos.forEach(function (ph) {
+          html += '<img src="' + esc(ph.url) + '" alt="' + esc(displayName) + '" loading="lazy" data-note="' + esc(ph.note) + '">';
+        });
+        html += '</div><div class="dots">';
+        photos.forEach(function (ph, i) {
+          html += '<button type="button" data-dot="' + i + '"' + (i === 0 ? ' class="active"' : '') + ' aria-label="' + (i + 1) + ' / ' + photos.length + '"></button>';
+        });
+        html += '</div><div class="slide-caption"></div></div>';
       }
       html += '<div class="card-body">';
       html += '<div class="card-title">' + esc(displayName) + '</div>';
@@ -758,14 +848,6 @@
       if (note) {
         html += '<div class="note"><strong>' + esc(t('note')) + '：</strong>' + esc(note) + '</div>';
       }
-      if (extras.length) {
-        html += '<div class="gallery">';
-        extras.forEach(function (im) {
-          html += '<figure><img src="' + esc(im.url) + '" alt="' + esc(im.note || displayName) + '" loading="lazy">' +
-            (im.note ? '<figcaption>' + esc(im.note) + '</figcaption>' : '') + '</figure>';
-        });
-        html += '</div>';
-      }
       html += '<div class="actions">';
       html += '<button class="tried-btn' + (tried ? ' undo' : '') + '" data-recipe="' + esc(name) + '" data-tried="' + (tried ? '1' : '0') + '">' +
         esc(tried ? t('undoBtn') : t('triedBtn')) + '</button>';
@@ -781,8 +863,36 @@
       btn.addEventListener('click', function () { onTriedClick(btn); });
     });
     wrap.querySelectorAll('.chip').forEach(function (chip) {
-
-                                                 chip.addEventListener('click', function () { onChipClick(chip); });
+      chip.addEventListener('click', function () { onChipClick(chip); });
+    });
+    // Carousels: dots follow the swipe; tapping a dot jumps to that photo.
+    wrap.querySelectorAll('.carousel').forEach(function (car) {
+      var slides = car.querySelector('.slides');
+      var dots = Array.prototype.slice.call(car.querySelectorAll('.dots button'));
+      var caption = car.querySelector('.slide-caption');
+      var imgs = slides.querySelectorAll('img');
+      function syncDots() {
+        var i = Math.round(slides.scrollLeft / slides.clientWidth) || 0;
+        if (i >= imgs.length) i = imgs.length - 1;
+        dots.forEach(function (d, j) { d.classList.toggle('active', j === i); });
+        if (caption) caption.textContent = imgs[i] ? (imgs[i].dataset.note || '') : '';
+      }
+      slides.addEventListener('scroll', syncDots, { passive: true });
+      dots.forEach(function (d, i) {
+        d.addEventListener('click', function () {
+          slides.scrollTo({ left: i * slides.clientWidth, behavior: 'smooth' });
+        });
+      });
+      syncDots();
+    });
+    // Tap any photo to view it full-size.
+    wrap.querySelectorAll('.card').forEach(function (card) {
+      var imgs = Array.prototype.slice.call(card.querySelectorAll('img.main, .slides img'));
+      imgs.forEach(function (img, i) {
+        img.addEventListener('click', function () {
+          openLightbox(imgs.map(function (x) { return x.src; }), i);
+        });
+      });
     });
   }
 
@@ -846,7 +956,6 @@
         resolve(val);
       }
       function onBackdrop(ev) { if (ev.target === backdrop) close(null); }
-
       options.forEach(function (opt) {
         var b = document.createElement('button');
         b.type = 'button';
@@ -880,7 +989,7 @@
             '首次試食日期': todayLocal(), '試食食譜': '', '加入者': state.person
           });
           state.triedNames.push(p.zh);
-        }
+                 }
       });
     });
     return Promise.all(jobs).then(refreshTriedState);
@@ -927,7 +1036,6 @@
       } catch (err) { alert(t('saveError')); }
       return;
     }
-
     var triedParts = parts.filter(function (x) { return x.tried; });
     var untriedParts = parts.filter(function (x) { return !x.tried; });
     try {
@@ -1110,6 +1218,31 @@
     });
   }
 
+  // Full-size photo viewer: tap a photo to enlarge; ‹ › to move between
+  // photos, tap the dark area or ✕ (or Esc) to close.
+  var lbPhotos = [];
+  var lbIndex = 0;
+  function openLightbox(urls, index) {
+    lbPhotos = urls;
+    lbIndex = index || 0;
+    showLightbox();
+    $('lightbox').hidden = false;
+  }
+  function showLightbox() {
+    $('lightboxImg').src = lbPhotos[lbIndex];
+    $('lightboxCount').textContent = lbPhotos.length > 1 ? (lbIndex + 1) + ' / ' + lbPhotos.length : '';
+    $('lightboxPrev').style.display = lbPhotos.length > 1 ? '' : 'none';
+    $('lightboxNext').style.display = lbPhotos.length > 1 ? '' : 'none';
+  }
+  function closeLightbox() {
+    $('lightbox').hidden = true;
+    $('lightboxImg').src = '';
+  }
+  function stepLightbox(d) {
+    lbIndex = (lbIndex + d + lbPhotos.length) % lbPhotos.length;
+    showLightbox();
+  }
+
   function load() {
     var statusEl = $('status');
     statusEl.className = 'status';
@@ -1165,6 +1298,16 @@
   $('triedAddBtn').addEventListener('click', onAddTried);
   $('triedInput').addEventListener('keydown', function (ev) {
     if (ev.key === 'Enter') { ev.preventDefault(); onAddTried(); }
+  });
+  $('lightboxClose').addEventListener('click', closeLightbox);
+  $('lightbox').addEventListener('click', function (ev) {
+    if (ev.target === $('lightbox')) closeLightbox();
+  });
+  $('lightboxImg').addEventListener('click', closeLightbox);
+  $('lightboxPrev').addEventListener('click', function (ev) { ev.stopPropagation(); stepLightbox(-1); });
+  $('lightboxNext').addEventListener('click', function (ev) { ev.stopPropagation(); stepLightbox(1); });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && !$('lightbox').hidden) closeLightbox();
   });
 
   applyI18n();
