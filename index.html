@@ -33,7 +33,24 @@
     background: var(--bg);
     padding: 12px 16px 10px;
     border-bottom: 1px solid var(--border);
+    transition: padding 0.2s ease;
   }
+  /* Scrolled down: shrink the header so it stops hogging the screen.
+     Title, subtitle and the "who is using" label hide; the two switcher
+     rows sit side by side (wrapping on narrow phones). Back at the top
+     the full header returns. */
+  header.sticky.compact {
+    padding: 8px 12px 6px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px 10px;
+  }
+  header.sticky.compact h1,
+  header.sticky.compact .subtitle,
+  header.sticky.compact .person-label { display: none; }
+  header.sticky.compact .row { margin-top: 0 !important; }
   h1 { font-size: 22px; text-align: center; }
   .subtitle { text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 10px; }
   .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
@@ -638,6 +655,15 @@
       applyI18n();
     });
   });
+  // Shrink the sticky header once the user scrolls down, so the title and
+  // switchers stop hogging the screen; full header returns at the top.
+  function onScroll() {
+    var header = document.querySelector('header.sticky');
+    if (header) header.classList.toggle('compact', window.scrollY > 60);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
   applyI18n();
   load();
 })();
