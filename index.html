@@ -305,6 +305,37 @@
       .filter(function (s) { return s.length > 0; });
   }
 
+  // Ingredients in the Sheet are one line per recipe, items separated by 、
+  // (Chinese) or commas (English/Indonesian). Split them so each ingredient
+  // gets its own tried/untried colour instead of the whole line sharing one.
+  function splitIngredients(text) {
+    return String(text || '').split(/\r?\n|、|，|,/).map(function (s) { return s.trim(); })
+      .filter(function (s) { return s.length > 0; });
+  }
+
+  // Meal labels (早餐/下午茶…) are Chinese-only data; translate for display.
+  // The filter still uses the Chinese value so filtering keeps working.
+  var MEAL_NAMES = {
+    '早餐': { en: 'Breakfast', id: 'Sarapan' },
+    '午餐': { en: 'Lunch', id: 'Makan siang' },
+    '下午茶': { en: 'Afternoon tea', id: 'Teh sore' },
+    '晚餐': { en: 'Dinner', id: 'Makan malam' },
+    '點心': { en: 'Snack', id: 'Camilan' }
+  };
+  function mealName(v) {
+    if (state.lang === 'zh' || !v || !MEAL_NAMES[v]) return v;
+    return MEAL_NAMES[v][state.lang] || v;
+  }
+
+  // Local date (YYYY-MM-DD) for the optimistic tried badge. toISOString is
+  // UTC, which shows the previous day after midnight in Hong Kong.
+  function todayLocal() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return d.getFullYear() + '-' + m + '-' + day;
+  }
+
   // An ingredient line is "tried" if it contains a tried ingredient name.
   function isTriedIngredient(line) {
     return state.triedNames.some(function (name) {
@@ -345,7 +376,7 @@
     ageSel.innerHTML = '<option value="">' + esc(t('ageAll')) + '</option>' +
       ages.map(function (a) { return '<option value="' + esc(a) + '"' + (state.filterAge === a ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('');
     mealSel.innerHTML = '<option value="">' + esc(t('mealAll')) + '</option>' +
-      meals.map(function (m) { return '<option value="' + esc(m) + '"' + (state.filterMeal === m ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('');
+      meals.map(function (m) { return '<option value="' + esc(m) + '"' + (state.filterMeal === m ? ' selected' : '') + '>' + esc(mealName(m)) + '</option>'; }).join('');
     triedSel.innerHTML = '<option value="">' + esc(t('triedAll')) + '</option>' +
       '<option value="no"' + (state.filterTried === 'no' ? ' selected' : '') + '>' + esc(t('triedNo')) + '</option>' +
       '<option value="yes"' + (state.filterTried === 'yes' ? ' selected' : '') + '>' + esc(t('triedYes')) + '</option>';
@@ -393,8 +424,8 @@
       var name = recipe['中文名'] || ''; // key for bridge + extra images (stays Chinese)
       var displayName = langName(recipe);
       var tried = isTried(recipe);
-      var ingLines = splitLines(langField(recipe, '材料'));
-      var zhIngLines = splitLines(recipe['中文材料']);
+      var ingLines = splitIngredients(langField(recipe, '材料'));
+      var zhIngLines = splitIngredients(recipe['中文材料']);
       var methodLines = splitLines(langField(recipe, '做法'));
       var extras = (state.extraImages[name] || []).slice().sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
       var note = langNote(recipe);
@@ -408,7 +439,7 @@
       html += '<div class="card-title">' + esc(displayName) + '</div>';
       html += '<div class="tags">';
       if (recipe['月齡']) html += '<span class="tag">' + esc(recipe['月齡']) + '</span>';
-      if (recipe['餐別']) html += '<span class="tag">' + esc(recipe['餐別']) + '</span>';
+      if (recipe['餐別']) html += '<span class="tag">' + esc(mealName(recipe['餐別'])) + '</span>';
       if (tried) html += '<span class="tag tried">' + esc(t('triedYes')) + ' · ' + esc(recipe['食過未']) + '</span>';
       html += '</div>';
 
@@ -463,7 +494,7 @@
     var oldText = btn.textContent;
     btn.textContent = t('saving');
     // Optimistic update.
-    recipe['食過未'] = wasTried ? '' : new Date().toISOString().slice(0, 10);
+    recipe['食過未'] = wasTried ? '' : todayLocal();
     render();
 
     var url = BRIDGE_URL + '?key=' + encodeURIComponent(KEY) +
