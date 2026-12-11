@@ -135,15 +135,29 @@
     margin-top: 12px;
     border-radius: 0 8px 8px 0;
   }
-  .orig { margin-top: 12px; font-size: 14px; }
-  .orig a { color: var(--accent-dark); }
+  .actions { display: flex; gap: 10px; margin-top: 14px; }
+  .orig-btn {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 18px;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--accent-dark);
+    text-decoration: none;
+    white-space: nowrap;
+  }
   .gallery { display: flex; gap: 8px; overflow-x: auto; margin-top: 12px; padding-bottom: 4px; }
   .gallery figure { flex: 0 0 auto; width: 150px; }
   .gallery img { width: 150px; height: 110px; object-fit: cover; border-radius: 10px; display: block; }
   .gallery figcaption { font-size: 12px; color: var(--muted); margin-top: 4px; text-align: center; }
   .tried-btn {
-    width: 100%;
-    margin-top: 14px;
+    flex: 1;
+    margin-top: 0;
     padding: 12px;
     font-size: 16px;
     font-family: inherit;
@@ -218,7 +232,7 @@
       ingredients: '材料',
       method: '做法',
       note: '備註',
-      original: '原文連結',
+      original: '睇原文',
       triedBtn: '食過啦',
       undoBtn: '取消食過',
       triedOn: '已試過',
@@ -244,7 +258,7 @@
       ingredients: 'Ingredients',
       method: 'Method',
       note: 'Note',
-      original: 'Original recipe',
+      original: 'View original',
       triedBtn: 'Tried it!',
       undoBtn: 'Undo tried',
       triedOn: 'Tried on',
@@ -270,7 +284,7 @@
       ingredients: 'Bahan',
       method: 'Cara masak',
       note: 'Catatan',
-      original: 'Resep asli',
+      original: 'Lihat asli',
       triedBtn: 'Sudah coba',
       undoBtn: 'Batalkan',
       triedOn: 'Sudah coba pada',
@@ -469,11 +483,13 @@
         });
         html += '</div>';
       }
-      if (orig) {
-        html += '<div class="orig"><a href="' + esc(orig) + '" target="_blank" rel="noopener">' + esc(t('original')) + ' ↗</a></div>';
-      }
+      html += '<div class="actions">';
       html += '<button class="tried-btn' + (tried ? ' undo' : '') + '" data-recipe="' + esc(name) + '" data-tried="' + (tried ? '1' : '0') + '">' +
         esc(tried ? t('undoBtn') : t('triedBtn')) + '</button>';
+      if (orig) {
+        html += '<a class="orig-btn" href="' + esc(orig) + '" target="_blank" rel="noopener">' + esc(t('original')) + ' ↗</a>';
+      }
+      html += '</div>';
       html += '</div></article>';
       return html;
     }).join('');
