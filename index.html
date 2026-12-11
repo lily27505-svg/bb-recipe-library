@@ -57,18 +57,29 @@
   .seg button.active { background: var(--accent); color: #fff; font-weight: bold; }
   .person-label { font-size: 13px; color: var(--muted); align-self: center; }
   main { max-width: 640px; margin: 0 auto; padding: 12px 14px 0; }
-  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-  .filters select {
-    flex: 1 1 30%;
-    min-width: 100px;
-    padding: 9px 8px;
-    font-size: 14px;
-    font-family: inherit;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: #fff;
-    color: var(--text);
+  .pill-rows { margin-bottom: 12px; }
+  .pill-row {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 4px 2px 8px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
+  .pill-row::-webkit-scrollbar { display: none; }
+  .pill {
+    flex: 0 0 auto;
+    border: 1.5px solid #e8dcc8;
+    background: #fff;
+    color: #8a6d4b;
+    padding: 10px 22px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .pill.active { background: #2b2118; border-color: #2b2118; color: #fff; font-weight: bold; }
   .legend {
     font-size: 13px;
     color: var(--muted);
@@ -202,10 +213,10 @@
 </header>
 
 <main>
-  <div class="filters">
-    <select id="filterAge" aria-label="Age"></select>
-    <select id="filterMeal" aria-label="Meal"></select>
-    <select id="filterTried" aria-label="Tried"></select>
+  <div class="pill-rows">
+    <div class="pill-row" id="pillAge"></div>
+    <div class="pill-row" id="pillMeal"></div>
+    <div class="pill-row" id="pillTried"></div>
   </div>
   <div class="legend"><span class="dot"></span><span id="legendText"></span></div>
   <div id="status" class="status"></div>
@@ -307,6 +318,7 @@
     recipes: [],
     extraImages: {},
     triedNames: [],
+    bbAgeMonths: null,
     filterAge: '',
     filterMeal: '',
     filterTried: ''
@@ -392,26 +404,63 @@
       b.classList.toggle('active', b.dataset.person === state.person);
       b.textContent = b.dataset.person === 'mama' ? t('personMama') : t('personTini');
     });
-    buildFilterOptions();
+    buildPillRows();
     render();
   }
 
-  function buildFilterOptions() {
+  function ageMonths(label) {
+    var m = String(label || '').match(/^(\d+)/);
+    return m ? parseInt(m[1], 10) : null;
+  }
+
+  // Age pills: BB's closest reached age first, then smaller reached ages,
+  // then not-yet-reached ages last. bbAgeMonths comes from the bridge
+  // (only the number, never the birth date). No bbAgeMonths: keep Sheet order.
+  function orderAges(ages) {
+    var bb = state.bbAgeMonths;
+    if (bb == null) return ages.slice();
+    var reached = [], future = [];
+    ages.forEach(function (a) {
+      var n = ageMonths(a);
+      if (n == null || n <= bb) reached.push(a); else future.push(a);
+    });
+    reached.sort(function (a, b) { return ageMonths(b) - ageMonths(a); });
+    future.sort(function (a, b) { return ageMonths(a) - ageMonths(b); });
+    return reached.concat(future);
+  }
+
+  function pillRow(el, options, current, onPick, displayFn) {
+    el.innerHTML = '';
+    options.forEach(function (opt) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pill' + (current === opt ? ' active' : '');
+      b.textContent = displayFn ? displayFn(opt) : opt;
+      b.addEventListener('click', function () { onPick(opt); });
+      el.appendChild(b);
+    });
+  }
+
+  // No "All" pill and no row titles: nothing selected means show everything.
+  // Tapping a selected pill again clears it.
+  function buildPillRows() {
     var ages = [], meals = [];
     state.recipes.forEach(function (r) {
       if (r['月齡'] && ages.indexOf(r['月齡']) === -1) ages.push(r['月齡']);
       if (r['餐別'] && meals.indexOf(r['餐別']) === -1) meals.push(r['餐別']);
     });
-    ages.sort();
-    meals.sort();
-    var ageSel = $('filterAge'), mealSel = $('filterMeal'), triedSel = $('filterTried');
-    ageSel.innerHTML = '<option value="">' + esc(t('ageAll')) + '</option>' +
-      ages.map(function (a) { return '<option value="' + esc(a) + '"' + (state.filterAge === a ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('');
-    mealSel.innerHTML = '<option value="">' + esc(t('mealAll')) + '</option>' +
-      meals.map(function (m) { return '<option value="' + esc(m) + '"' + (state.filterMeal === m ? ' selected' : '') + '>' + esc(mealName(m)) + '</option>'; }).join('');
-    triedSel.innerHTML = '<option value="">' + esc(t('triedAll')) + '</option>' +
-      '<option value="no"' + (state.filterTried === 'no' ? ' selected' : '') + '>' + esc(t('triedNo')) + '</option>' +
-      '<option value="yes"' + (state.filterTried === 'yes' ? ' selected' : '') + '>' + esc(t('triedYes')) + '</option>';
+    pillRow($('pillAge'), orderAges(ages), state.filterAge, function (v) {
+      state.filterAge = state.filterAge === v ? '' : v;
+      buildPillRows(); render();
+    });
+    pillRow($('pillMeal'), meals, state.filterMeal, function (v) {
+      state.filterMeal = state.filterMeal === v ? '' : v;
+      buildPillRows(); render();
+    }, mealName);
+    pillRow($('pillTried'), ['yes', 'no'], state.filterTried, function (v) {
+      state.filterTried = state.filterTried === v ? '' : v;
+      buildPillRows(); render();
+    }, function (v) { return v === 'yes' ? t('triedYes') : t('triedNo'); });
   }
 
   function filteredRecipes() {
@@ -562,10 +611,11 @@
       if (!data || !data.ok) throw new Error('bridge not ok');
       state.recipes = data.recipes || [];
       state.extraImages = data.extraImages || {};
+      state.bbAgeMonths = (typeof data.bbAgeMonths === 'number') ? data.bbAgeMonths : null;
       state.triedNames = (data.tried || []).map(function (row) { return row['食材中文']; })
         .filter(function (n) { return n && String(n).trim(); });
       statusEl.textContent = '';
-      buildFilterOptions();
+      buildPillRows();
       render();
     }).catch(function () {
       statusEl.className = 'status error';
@@ -588,10 +638,6 @@
       applyI18n();
     });
   });
-  $('filterAge').addEventListener('change', function (e) { state.filterAge = e.target.value; render(); });
-  $('filterMeal').addEventListener('change', function (e) { state.filterMeal = e.target.value; render(); });
-  $('filterTried').addEventListener('change', function (e) { state.filterTried = e.target.value; render(); });
-
   applyI18n();
   load();
 })();
