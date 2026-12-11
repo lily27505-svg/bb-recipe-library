@@ -72,6 +72,7 @@
     font-family: inherit;
   }
   .seg button.active { background: var(--accent); color: #fff; font-weight: bold; }
+
   .person-label { font-size: 13px; color: var(--muted); align-self: center; }
   main { max-width: 640px; margin: 0 auto; padding: 12px 14px 0; }
   .pill-rows { margin-bottom: 12px; }
@@ -165,6 +166,29 @@
     cursor: pointer;
   }
   .chip.untried { background: var(--red-bg); color: var(--red); font-weight: bold; }
+  /* Inside a two-alternative chip, each part colours on its own. */
+  .chip .part-tried { color: var(--text); font-weight: normal; }
+  .chip .part-untried { color: var(--red); font-weight: bold; }
+  .chip .part-sep { color: var(--text); }
+
+  /* Choice modal (tap an ingredient chip). */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 50; padding: 20px;
+  }
+  .modal {
+    background: #fff; border-radius: 14px; padding: 20px;
+    max-width: 340px; width: 100%; box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+  }
+  .modal p { margin: 0 0 16px; font-size: 15px; line-height: 1.5; }
+  .modal-btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+  .modal-btns button {
+    padding: 9px 18px; border-radius: 999px; font-size: 14px;
+    font-family: inherit; cursor: pointer; border: none;
+  }
+  .modal-btns .btn-primary { background: var(--green); color: #fff; }
+  .modal-btns .btn-secondary { background: #f0ead9; color: #5a4632; }
   /* Tried-ingredients section (manual add + current tried list). */
   .tried-section {
     background: var(--card);
@@ -267,6 +291,7 @@
   footer { text-align: center; color: var(--muted); font-size: 12px; padding: 8px 16px; }
 </style>
 </head>
+
 <body>
 <header class="sticky">
   <h1 id="title">BB食譜庫</h1>
@@ -306,6 +331,12 @@
     <div class="tried-msg" id="triedMsg"></div>
   </section>
 </main>
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <div class="modal" role="dialog">
+    <p id="modalText"></p>
+    <div class="modal-btns" id="modalBtns"></div>
+  </div>
+</div>
 <footer id="footer"></footer>
 
 <script>
@@ -343,8 +374,23 @@
       saving: '儲存中…',
       confirmMarkTried: '標記「{name}」為已試過？',
       confirmUnmarkTried: '取消「{name}」的已試過標記？',
+      askWhichTried: '試咗邊個？',
+      bothTried: '兩個都試咗',
+      askTriedRed: '係咪試咗「{name}」？',
+      yesTried: '係，試咗',
+      noNotTried: '唔係',
+      askUnmarkBlack: '想唔想取消「{name}」嘅已試過標記？',
+      unmarkIt: '取消佢',
+      noLeaveIt: '唔使',
+      askWhichUnmark: '想取消邊個？',
+      bothUnmark: '兩個都取消',
+      confirmMarkBoth: '標記「{a}」同「{b}」為已試過？',
+      confirmUnmarkBoth: '取消「{a}」同「{b}」嘅已試過標記？',
+      confirm: '確定',
+      cancel: '取消',
       triedSection: '已試食材',
-      addTriedPlaceholder: '打食材名，例如：牛肉',
+
+           addTriedPlaceholder: '打食材名，例如：牛肉',
       addTriedBtn: '加入',
       addedTried: '已加入「{name}」',
       alreadyTried: '「{name}」已經試過啦',
@@ -378,7 +424,22 @@
       saving: 'Saving…',
       confirmMarkTried: 'Mark "{name}" as tried?',
       confirmUnmarkTried: 'Remove "{name}" from tried ingredients?',
+      askWhichTried: 'Which one did you try?',
+      bothTried: 'Both',
+      askTriedRed: 'Did you try "{name}"?',
+      yesTried: 'Yes, tried it',
+      noNotTried: 'No',
+      askUnmarkBlack: 'Do you want to remove "{name}" from tried ingredients?',
+      unmarkIt: 'Remove it',
+      noLeaveIt: 'Leave it',
+      askWhichUnmark: 'Which one do you want to remove?',
+      bothUnmark: 'Both',
+      confirmMarkBoth: 'Mark "{a}" and "{b}" as tried?',
+      confirmUnmarkBoth: 'Remove "{a}" and "{b}" from tried ingredients?',
+      confirm: 'Confirm',
+      cancel: 'Cancel',
       triedSection: 'Tried ingredients',
+
       addTriedPlaceholder: 'Type an ingredient, e.g. beef',
       addTriedBtn: 'Add',
       addedTried: '"{name}" added',
@@ -413,7 +474,22 @@
       saving: 'Menyimpan…',
       confirmMarkTried: 'Tandai "{name}" sebagai sudah dicoba?',
       confirmUnmarkTried: 'Hapus "{name}" dari bahan yang sudah dicoba?',
+      askWhichTried: 'Yang mana sudah dicoba?',
+      bothTried: 'Keduanya',
+      askTriedRed: 'Apakah sudah mencoba "{name}"?',
+      yesTried: 'Ya, sudah coba',
+      noNotTried: 'Tidak',
+      askUnmarkBlack: 'Apakah ingin menghapus "{name}" dari bahan yang sudah dicoba?',
+      unmarkIt: 'Hapus',
+      noLeaveIt: 'Biarkan',
+      askWhichUnmark: 'Yang mana ingin dihapus?',
+      bothUnmark: 'Keduanya',
+      confirmMarkBoth: 'Tandai "{a}" dan "{b}" sebagai sudah dicoba?',
+      confirmUnmarkBoth: 'Hapus "{a}" dan "{b}" dari bahan yang sudah dicoba?',
+      confirm: 'Ya',
+      cancel: 'Batal',
       triedSection: 'Bahan yang sudah dicoba',
+
       addTriedPlaceholder: 'Ketik bahan, misal: daging sapi',
       addTriedBtn: 'Tambah',
       addedTried: '"{name}" ditambahkan',
@@ -647,19 +723,25 @@
         html += '<h3>' + esc(t('ingredients')) + '</h3><div class="chips">';
         ingLines.forEach(function (line, i) {
           // Untried check always uses the Chinese ingredient text.
-          // A line with two alternatives ("清水／寶寶高湯10ml") is split
-          // into one chip per ingredient, each counted on its own; the
-          // quantity suffix stays with the last part. If the languages
-          // split into different counts, keep the whole line as one chip.
+          // A line with two alternatives ("清水／寶寶高湯10ml") stays ONE
+          // chip: red while any part is untried, and inside it a tried
+          // part shows in dark text while an untried part stays red.
+          // The quantity suffix stays with the last part. If the languages
+          // split into different counts, render the whole line as one chip.
           var zhLine = zhIngLines[i] || line;
           var parts = splitAltParts(line, state.lang);
           var zhParts = splitAltParts(zhLine, 'zh');
           if (parts.length > 1 && parts.length === zhParts.length) {
+            var allTried = zhParts.every(function (zp) { return isTriedIngredient(zp); });
+            var mcls = allTried ? 'chip' : 'chip untried';
+            var sep = state.lang === 'zh' ? '／' : '/';
+            html += '<span class="' + mcls + '" data-zh="' + esc(zhLine) + '">';
             parts.forEach(function (part, j) {
-              var zhPart = zhParts[j];
-              var pcls = isTriedIngredient(zhPart) ? 'chip' : 'chip untried';
-              html += '<span class="' + pcls + '" data-zh="' + esc(zhPart) + '">' + esc(part) + '</span>';
+              var partTried = isTriedIngredient(zhParts[j]);
+              html += '<span class="part ' + (partTried ? 'part-tried' : 'part-untried') + '">' + esc(part) + '</span>';
+              if (j < parts.length - 1) html += '<span class="part-sep">' + esc(sep) + '</span>';
             });
+            html += '</span>';
           } else {
             var cls = isTriedIngredient(zhLine) ? 'chip' : 'chip untried';
             html += '<span class="' + cls + '" data-zh="' + esc(zhLine) + '">' + esc(line) + '</span>';
@@ -698,7 +780,8 @@
       btn.addEventListener('click', function () { onTriedClick(btn); });
     });
     wrap.querySelectorAll('.chip').forEach(function (chip) {
-      chip.addEventListener('click', function () { onChipClick(chip); });
+
+                                                 chip.addEventListener('click', function () { onChipClick(chip); });
     });
   }
 
@@ -745,46 +828,163 @@
     render();
   }
 
-  function onChipClick(chip) {
-    var zhLine = chip.dataset.zh || '';
-    var name = ingredientName(zhLine);
-    if (!name) return;
-    var tried = isTriedIngredient(zhLine);
-    var msg = t(tried ? 'confirmUnmarkTried' : 'confirmMarkTried').replace('{name}', name);
-    if (!window.confirm(msg)) return;
-    if (tried) {
-      bridgeGet('removeTriedIngredient', { zh: name, person: state.person })
+  // One modal for every chip question: returns a promise resolving to the
+  // chosen option value, or null when cancelled / backdrop tapped.
+  function askChoice(question, options) {
+    return new Promise(function (resolve) {
+      var backdrop = $('modalBackdrop');
+      $('modalText').textContent = question;
+      var btns = $('modalBtns');
+      btns.innerHTML = '';
+      var done = false;
+      function close(val) {
+        if (done) return;
+        done = true;
+        backdrop.hidden = true;
+        backdrop.removeEventListener('click', onBackdrop);
+        resolve(val);
+      }
+      function onBackdrop(ev) { if (ev.target === backdrop) close(null); }
+
+      options.forEach(function (opt) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = opt.label;
+        b.className = opt.primary ? 'btn-primary' : 'btn-secondary';
+        b.addEventListener('click', function () { close(opt.value); });
+        btns.appendChild(b);
+      });
+      backdrop.addEventListener('click', onBackdrop);
+      backdrop.hidden = false;
+    });
+  }
+
+  function markIngredients(parts) {
+    var jobs = parts.map(function (p) {
+      var enName = '', idName = '';
+      return Promise.all([
+        translateText(p.zh, 'zh-TW', 'en'),
+        translateText(p.zh, 'zh-TW', 'id')
+      ]).then(function (trs) {
+        enName = trs[0] || '';
+        idName = trs[1] || '';
+        return bridgeGet('addTriedIngredient', {
+          zh: p.zh, en: enName, id: idName, person: state.person
+        });
+      }).then(function (data) {
+        if (!data || !data.ok) throw new Error('bridge not ok');
+        if (!data.duplicate) {
+          state.triedRows.push({
+            '食材中文': p.zh, 'English': enName, 'Indonesia': idName,
+            '首次試食日期': todayLocal(), '試食食譜': '', '加入者': state.person
+          });
+          state.triedNames.push(p.zh);
+        }
+      });
+    });
+    return Promise.all(jobs).then(refreshTriedState);
+  }
+
+  function unmarkIngredients(parts) {
+    var jobs = parts.map(function (p) {
+      return bridgeGet('removeTriedIngredient', { zh: p.zh, person: state.person })
         .then(function (data) {
           if (!data || !data.ok) throw new Error('bridge not ok');
-          state.triedRows = state.triedRows.filter(function (r) { return r['食材中文'] !== name; });
-          state.triedNames = state.triedNames.filter(function (n) { return n !== name; });
-          refreshTriedState();
-        })
-        .catch(function () { alert(t('saveError')); });
+          state.triedRows = state.triedRows.filter(function (r) { return r['食材中文'] !== p.zh; });
+          state.triedNames = state.triedNames.filter(function (n) { return n !== p.zh; });
+        });
+    });
+    return Promise.all(jobs).then(refreshTriedState);
+  }
+
+  async function onChipClick(chip) {
+    var zhLine = chip.dataset.zh || '';
+    var zhParts = splitAltParts(zhLine, 'zh');
+    var spans = chip.querySelectorAll('.part');
+    var parts = zhParts.map(function (zhPart, j) {
+      var rawDisplay = spans.length
+        ? (spans[j] ? spans[j].textContent : zhPart)
+        : chip.textContent;
+      return {
+        zh: ingredientName(zhPart),
+        display: ingredientName(rawDisplay) || rawDisplay,
+        tried: isTriedIngredient(zhPart)
+      };
+    }).filter(function (p) { return p.zh; });
+    if (!parts.length) return;
+    if (parts.length === 1) {
+      var p = parts[0];
+      var ok = await askChoice(
+        t(p.tried ? 'confirmUnmarkTried' : 'confirmMarkTried').replace('{name}', p.display),
+        [
+          { label: t('confirm'), value: true, primary: true },
+          { label: t('cancel'), value: false }
+        ]);
+      if (!ok) return;
+      try {
+        if (p.tried) await unmarkIngredients([p]); else await markIngredients([p]);
+      } catch (err) { alert(t('saveError')); }
       return;
     }
-    // Translate the name to the other two languages, then add it.
-    var enName = '', idName = '';
-    Promise.all([
-      translateText(name, 'zh-TW', 'en'),
-      translateText(name, 'zh-TW', 'id')
-    ]).then(function (trs) {
-      enName = trs[0] || '';
-      idName = trs[1] || '';
-      return bridgeGet('addTriedIngredient', {
-        zh: name, en: enName, id: idName, person: state.person
-      });
-    }).then(function (data) {
-      if (!data || !data.ok) throw new Error('bridge not ok');
-      if (!data.duplicate) {
-        state.triedRows.push({
-          '食材中文': name, 'English': enName, 'Indonesia': idName,
-          '首次試食日期': todayLocal(), '試食食譜': '', '加入者': state.person
-        });
-        state.triedNames.push(name);
+
+    var triedParts = parts.filter(function (x) { return x.tried; });
+    var untriedParts = parts.filter(function (x) { return !x.tried; });
+    try {
+      if (!triedParts.length) {
+        // Both red: ask which one (or both), then confirm.
+        var options = parts.map(function (x, i) { return { label: x.display, value: i }; });
+        options.push({ label: t('bothTried'), value: 'both' });
+        options.push({ label: t('cancel'), value: null });
+        var choice = await askChoice(t('askWhichTried'), options);
+        if (choice === null || choice === undefined) return;
+        var toMark = choice === 'both' ? parts : [parts[choice]];
+        var q = toMark.length > 1
+          ? t('confirmMarkBoth').replace('{a}', toMark[0].display).replace('{b}', toMark[1].display)
+          : t('confirmMarkTried').replace('{name}', toMark[0].display);
+        var okMark = await askChoice(q, [
+          { label: t('confirm'), value: true, primary: true },
+          { label: t('cancel'), value: false }
+        ]);
+        if (!okMark) return;
+        await markIngredients(toMark);
+      } else if (!untriedParts.length) {
+        // Both black: ask which to unmark (or both), then confirm.
+        var options2 = parts.map(function (x, i) { return { label: x.display, value: i }; });
+        options2.push({ label: t('bothUnmark'), value: 'both' });
+        options2.push({ label: t('cancel'), value: null });
+        var choice2 = await askChoice(t('askWhichUnmark'), options2);
+        if (choice2 === null || choice2 === undefined) return;
+        var toUnmark = choice2 === 'both' ? parts : [parts[choice2]];
+        var q2 = toUnmark.length > 1
+          ? t('confirmUnmarkBoth').replace('{a}', toUnmark[0].display).replace('{b}', toUnmark[1].display)
+          : t('confirmUnmarkTried').replace('{name}', toUnmark[0].display);
+        var okUnmark = await askChoice(q2, [
+          { label: t('confirm'), value: true, primary: true },
+          { label: t('cancel'), value: false }
+        ]);
+        if (!okUnmark) return;
+        await unmarkIngredients(toUnmark);
+      } else {
+        // One black, one red: default asks about the red one; a "no"
+        // then asks whether to unmark the black one.
+        var red = untriedParts[0];
+        var black = triedParts[0];
+        var yes = await askChoice(t('askTriedRed').replace('{name}', red.display), [
+          { label: t('yesTried'), value: true, primary: true },
+          { label: t('noNotTried'), value: false },
+          { label: t('cancel'), value: null }
+        ]);
+        if (yes === null || yes === undefined) return;
+        if (yes) { await markIngredients([red]); return; }
+        var unmark = await askChoice(t('askUnmarkBlack').replace('{name}', black.display), [
+          { label: t('unmarkIt'), value: true, primary: true },
+          { label: t('noLeaveIt'), value: false }
+        ]);
+        if (unmark) await unmarkIngredients([black]);
       }
-      refreshTriedState();
-    }).catch(function () { alert(t('saveError')); });
+    } catch (err) {
+      alert(t('saveError'));
+    }
   }
 
   function triedDisplayName(row) {
@@ -864,18 +1064,17 @@
     }).then(function () { btn.disabled = false; });
   }
 
-  function onRemoveTried(zh) {
+  async function onRemoveTried(zh) {
     var row = state.triedRows.find(function (r) { return r['食材中文'] === zh; });
     var name = row ? triedDisplayName(row) : zh;
-    if (!window.confirm(t('confirmUnmarkTried').replace('{name}', name))) return;
-    bridgeGet('removeTriedIngredient', { zh: zh, person: state.person })
-      .then(function (data) {
-        if (!data || !data.ok) throw new Error('bridge not ok');
-        state.triedRows = state.triedRows.filter(function (r) { return r['食材中文'] !== zh; });
-        state.triedNames = state.triedNames.filter(function (n) { return n !== zh; });
-        refreshTriedState();
-      })
-      .catch(function () { alert(t('saveError')); });
+    var ok = await askChoice(t('confirmUnmarkTried').replace('{name}', name), [
+      { label: t('confirm'), value: true, primary: true },
+      { label: t('cancel'), value: false }
+    ]);
+    if (!ok) return;
+    try {
+      await unmarkIngredients([{ zh: zh }]);
+    } catch (err) { alert(t('saveError')); }
   }
 
   function onTriedClick(btn) {
