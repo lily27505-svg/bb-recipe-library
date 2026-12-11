@@ -367,6 +367,20 @@
     return recipe['中文' + base] || '';
   }
 
+  // Recipe name / note follow the language; fall back to Chinese when a
+  // translation is missing (new columns 英文名/印尼文名/英文備註/印尼文備註）.
+  function langName(recipe) {
+    if (state.lang === 'en') return recipe['英文名'] || recipe['中文名'] || '';
+    if (state.lang === 'id') return recipe['印尼文名'] || recipe['中文名'] || '';
+    return recipe['中文名'] || '';
+  }
+
+  function langNote(recipe) {
+    if (state.lang === 'en') return recipe['英文備註'] || recipe['備註'] || '';
+    if (state.lang === 'id') return recipe['印尼文備註'] || recipe['備註'] || '';
+    return recipe['備註'] || '';
+  }
+
   function render() {
     var wrap = $('cards');
     var list = filteredRecipes();
@@ -376,21 +390,22 @@
       return;
     }
     wrap.innerHTML = list.map(function (recipe) {
-      var name = recipe['中文名'] || '';
+      var name = recipe['中文名'] || ''; // key for bridge + extra images (stays Chinese)
+      var displayName = langName(recipe);
       var tried = isTried(recipe);
       var ingLines = splitLines(langField(recipe, '材料'));
       var zhIngLines = splitLines(recipe['中文材料']);
       var methodLines = splitLines(langField(recipe, '做法'));
       var extras = (state.extraImages[name] || []).slice().sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
-      var note = recipe['備註'] || '';
+      var note = langNote(recipe);
       var orig = recipe['原文連結'] || '';
 
       var html = '<article class="card">';
       if (recipe['圖片URL']) {
-        html += '<img class="main" src="' + esc(recipe['圖片URL']) + '" alt="' + esc(name) + '" loading="lazy">';
+        html += '<img class="main" src="' + esc(recipe['圖片URL']) + '" alt="' + esc(displayName) + '" loading="lazy">';
       }
       html += '<div class="card-body">';
-      html += '<div class="card-title">' + esc(name) + '</div>';
+      html += '<div class="card-title">' + esc(displayName) + '</div>';
       html += '<div class="tags">';
       if (recipe['月齡']) html += '<span class="tag">' + esc(recipe['月齡']) + '</span>';
       if (recipe['餐別']) html += '<span class="tag">' + esc(recipe['餐別']) + '</span>';
@@ -418,7 +433,7 @@
       if (extras.length) {
         html += '<div class="gallery">';
         extras.forEach(function (im) {
-          html += '<figure><img src="' + esc(im.url) + '" alt="' + esc(im.note || name) + '" loading="lazy">' +
+          html += '<figure><img src="' + esc(im.url) + '" alt="' + esc(im.note || displayName) + '" loading="lazy">' +
             (im.note ? '<figcaption>' + esc(im.note) + '</figcaption>' : '') + '</figure>';
         });
         html += '</div>';
