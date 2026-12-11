@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BB食譜庫</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #fff8f0;
+    --card: #ffffff;
+    --text: #33302c;
+    --muted: #8a8378;
+    --accent: #e8873a;
+    --accent-dark: #c96a1e;
+    --green: #4a9e5c;
+    --red: #d64545;
+    --red-bg: #fdeeee;
+    --border: #eee3d6;
+    --radius: 14px;
+  }
+  body {
+    font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding-bottom: 40px;
+  }
+  header.sticky {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--bg);
+    padding: 12px 16px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  h1 { font-size: 22px; text-align: center; }
+  .subtitle { text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+  .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .seg {
+    display: flex;
+    background: #f3e9dc;
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .seg button {
+    border: none;
+    background: transparent;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 14px;
+    cursor: pointer;
+    color: var(--text);
+    font-family: inherit;
+  }
+  .seg button.active { background: var(--accent); color: #fff; font-weight: bold; }
+  .person-label { font-size: 13px; color: var(--muted); align-self: center; }
+  main { max-width: 640px; margin: 0 auto; padding: 12px 14px 0; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .filters select {
+    flex: 1 1 30%;
+    min-width: 100px;
+    padding: 9px 8px;
+    font-size: 14px;
+    font-family: inherit;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--text);
+  }
+  .legend {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .legend .dot {
+    display: inline-block;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--red-bg);
+    border: 1.5px solid var(--red);
+  }
+  .status { text-align: center; color: var(--muted); padding: 40px 16px; font-size: 15px; }
+  .status.error { color: var(--red); }
+  .status button {
+    margin-top: 14px;
+    padding: 10px 22px;
+    font-size: 15px;
+    font-family: inherit;
+    border: none;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .card img.main {
+    width: 100%;
+    display: block;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    background: #f3e9dc;
+  }
+  .card-body { padding: 14px 16px 16px; }
+  .card-title { font-size: 18px; font-weight: bold; margin-bottom: 6px; }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .tag {
+    font-size: 12px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: #f3e9dc;
+    color: #7a5a34;
+  }
+  .tag.tried { background: #e3f2e6; color: var(--green); font-weight: bold; }
+  .card h3 { font-size: 15px; margin: 12px 0 4px; color: var(--accent-dark); }
+  .card ul, .card ol { padding-left: 20px; font-size: 15px; }
+  .card li { margin-bottom: 2px; }
+  .card li.untried { color: var(--red); font-weight: bold; }
+  .note {
+    background: #fdf3e3;
+    border-left: 3px solid var(--accent);
+    padding: 8px 12px;
+    font-size: 14px;
+    margin-top: 12px;
+    border-radius: 0 8px 8px 0;
+  }
+  .orig { margin-top: 12px; font-size: 14px; }
+  .orig a { color: var(--accent-dark); }
+  .gallery { display: flex; gap: 8px; overflow-x: auto; margin-top: 12px; padding-bottom: 4px; }
+  .gallery figure { flex: 0 0 auto; width: 150px; }
+  .gallery img { width: 150px; height: 110px; object-fit: cover; border-radius: 10px; display: block; }
+  .gallery figcaption { font-size: 12px; color: var(--muted); margin-top: 4px; text-align: center; }
+  .tried-btn {
+    width: 100%;
+    margin-top: 14px;
+    padding: 12px;
+    font-size: 16px;
+    font-family: inherit;
+    font-weight: bold;
+    border: none;
+    border-radius: 10px;
+    background: var(--green);
+    color: #fff;
+    cursor: pointer;
+  }
+  .tried-btn.undo { background: #b9b0a4; }
+  .tried-btn:disabled { opacity: 0.6; cursor: wait; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 8px 16px; }
+</style>
+</head>
+<body>
+<header class="sticky">
+  <h1 id="title">BB食譜庫</h1>
+  <div class="subtitle" id="subtitle"></div>
+  <div class="row">
+    <div class="seg" id="langSeg" role="group" aria-label="Language">
+      <button data-lang="zh" class="active">中文</button>
+      <button data-lang="en">English</button>
+      <button data-lang="id">Indonesia</button>
+    </div>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <span class="person-label" id="personLabel"></span>
+    <div class="seg" id="personSeg" role="group" aria-label="Person">
+      <button data-person="mama" class="active"></button>
+      <button data-person="tini"></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="filters">
+    <select id="filterAge" aria-label="Age"></select>
+    <select id="filterMeal" aria-label="Meal"></select>
+    <select id="filterTried" aria-label="Tried"></select>
+  </div>
+  <div class="legend"><span class="dot"></span><span id="legendText"></span></div>
+  <div id="status" class="status"></div>
+  <div id="cards"></div>
+</main>
+<footer id="footer"></footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
+  var KEY = '7b34767fc86582163af5f906a88f5110';
+
+  var I18N = {
+    zh: {
+      title: 'BB食譜庫',
+      subtitle: 'BB 食譜 · 三語對照',
+      personLabel: '邊個用緊？',
+      personMama: '媽媽',
+      personTini: 'Tini',
+      ageAll: '月齡：全部',
+      mealAll: '餐別：全部',
+      triedAll: '食過未：全部',
+      triedNo: '未試過',
+      triedYes: '已試過',
+      legend: '紅色材料 = 呢隻食材未試過',
+      loading: '載入食譜中…',
+      error: '未能載入食譜，請檢查網絡後再試。',
+      retry: '再試一次',
+      empty: '冇符合條件嘅食譜。',
+      ingredients: '材料',
+      method: '做法',
+      note: '備註',
+      original: '原文連結',
+      triedBtn: '食過啦',
+      undoBtn: '取消食過',
+      triedOn: '已試過',
+      footer: '資料來自 BB食譜庫 · 撳「食過啦」會記錄低邊個試過',
+      saving: '儲存中…'
+    },
+    en: {
+      title: 'BB Recipe Library',
+      subtitle: 'BB recipes · in three languages',
+      personLabel: 'Who is using?',
+      personMama: 'Mum',
+      personTini: 'Tini',
+      ageAll: 'Age: All',
+      mealAll: 'Meal: All',
+      triedAll: 'Tried: All',
+      triedNo: 'Not tried',
+      triedYes: 'Tried',
+      legend: 'Red ingredient = not tried yet',
+      loading: 'Loading recipes…',
+      error: "Couldn't load recipes. Please check your connection and try again.",
+      retry: 'Try again',
+      empty: 'No recipes match.',
+      ingredients: 'Ingredients',
+      method: 'Method',
+      note: 'Note',
+      original: 'Original recipe',
+      triedBtn: 'Tried it!',
+      undoBtn: 'Undo tried',
+      triedOn: 'Tried on',
+      footer: 'Data from BB Recipe Library · tapping "Tried it!" records who tried it',
+      saving: 'Saving…'
+    },
+    id: {
+      title: 'Perpustakaan Resep BB',
+      subtitle: 'Resep BB · tiga bahasa',
+      personLabel: 'Siapa yang memakai?',
+      personMama: 'Ibu',
+      personTini: 'Tini',
+      ageAll: 'Usia: Semua',
+      mealAll: 'Waktu makan: Semua',
+      triedAll: 'Sudah coba: Semua',
+      triedNo: 'Belum coba',
+      triedYes: 'Sudah coba',
+      legend: 'Bahan merah = belum dicoba',
+      loading: 'Memuat resep…',
+      error: 'Gagal memuat resep. Periksa koneksi dan coba lagi.',
+      retry: 'Coba lagi',
+      empty: 'Tidak ada resep yang cocok.',
+      ingredients: 'Bahan',
+      method: 'Cara masak',
+      note: 'Catatan',
+      original: 'Resep asli',
+      triedBtn: 'Sudah coba',
+      undoBtn: 'Batalkan',
+      triedOn: 'Sudah coba pada',
+      footer: 'Data dari Perpustakaan Resep BB · tekan "Sudah coba" untuk mencatat siapa yang mencoba',
+      saving: 'Menyimpan…'
+    }
+  };
+
+  var state = {
+    lang: localStorage.getItem('bbLang') || 'zh',
+    person: localStorage.getItem('bbPerson') || 'mama',
+    recipes: [],
+    extraImages: {},
+    triedNames: [],
+    filterAge: '',
+    filterMeal: '',
+    filterTried: ''
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  function t(key) { return I18N[state.lang][key] || I18N.zh[key] || key; }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function splitLines(text) {
+    return String(text || '').split(/\r?\n/).map(function (s) { return s.trim(); })
+      .filter(function (s) { return s.length > 0; });
+  }
+
+  // An ingredient line is "tried" if it contains a tried ingredient name.
+  function isTriedIngredient(line) {
+    return state.triedNames.some(function (name) {
+      return name && (line.indexOf(name) !== -1 || name.indexOf(line) !== -1);
+    });
+  }
+
+  function isTried(recipe) { return !!(recipe['食過未'] && String(recipe['食過未']).trim()); }
+
+  function applyI18n() {
+    document.documentElement.lang = state.lang === 'zh' ? 'zh-Hant' : state.lang;
+    document.title = t('title');
+    $('title').textContent = t('title');
+    $('subtitle').textContent = t('subtitle');
+    $('personLabel').textContent = t('personLabel');
+    $('legendText').textContent = t('legend');
+    $('footer').textContent = t('footer');
+    document.querySelectorAll('#langSeg button').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.lang === state.lang);
+    });
+    document.querySelectorAll('#personSeg button').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.person === state.person);
+      b.textContent = b.dataset.person === 'mama' ? t('personMama') : t('personTini');
+    });
+    buildFilterOptions();
+    render();
+  }
+
+  function buildFilterOptions() {
+    var ages = [], meals = [];
+    state.recipes.forEach(function (r) {
+      if (r['月齡'] && ages.indexOf(r['月齡']) === -1) ages.push(r['月齡']);
+      if (r['餐別'] && meals.indexOf(r['餐別']) === -1) meals.push(r['餐別']);
+    });
+    ages.sort();
+    meals.sort();
+    var ageSel = $('filterAge'), mealSel = $('filterMeal'), triedSel = $('filterTried');
+    ageSel.innerHTML = '<option value="">' + esc(t('ageAll')) + '</option>' +
+      ages.map(function (a) { return '<option value="' + esc(a) + '"' + (state.filterAge === a ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('');
+    mealSel.innerHTML = '<option value="">' + esc(t('mealAll')) + '</option>' +
+      meals.map(function (m) { return '<option value="' + esc(m) + '"' + (state.filterMeal === m ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('');
+    triedSel.innerHTML = '<option value="">' + esc(t('triedAll')) + '</option>' +
+      '<option value="no"' + (state.filterTried === 'no' ? ' selected' : '') + '>' + esc(t('triedNo')) + '</option>' +
+      '<option value="yes"' + (state.filterTried === 'yes' ? ' selected' : '') + '>' + esc(t('triedYes')) + '</option>';
+  }
+
+  function filteredRecipes() {
+    return state.recipes.filter(function (r) {
+      if (state.filterAge && r['月齡'] !== state.filterAge) return false;
+      if (state.filterMeal && r['餐別'] !== state.filterMeal) return false;
+      if (state.filterTried === 'yes' && !isTried(r)) return false;
+      if (state.filterTried === 'no' && isTried(r)) return false;
+      return true;
+    });
+  }
+
+  function langField(recipe, base) {
+    if (state.lang === 'en') return recipe['English' + base] || recipe['中文' + base] || '';
+    if (state.lang === 'id') return recipe['Indonesia' + base] || recipe['中文' + base] || '';
+    return recipe['中文' + base] || '';
+  }
+
+  function render() {
+    var wrap = $('cards');
+    var list = filteredRecipes();
+    if (!state.recipes.length) { wrap.innerHTML = ''; return; }
+    if (!list.length) {
+      wrap.innerHTML = '<div class="status">' + esc(t('empty')) + '</div>';
+      return;
+    }
+    wrap.innerHTML = list.map(function (recipe) {
+      var name = recipe['中文名'] || '';
+      var tried = isTried(recipe);
+      var ingLines = splitLines(langField(recipe, '材料'));
+      var zhIngLines = splitLines(recipe['中文材料']);
+      var methodLines = splitLines(langField(recipe, '做法'));
+      var extras = (state.extraImages[name] || []).slice().sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+      var note = recipe['備註'] || '';
+      var orig = recipe['原文連結'] || '';
+
+      var html = '<article class="card">';
+      if (recipe['圖片URL']) {
+        html += '<img class="main" src="' + esc(recipe['圖片URL']) + '" alt="' + esc(name) + '" loading="lazy">';
+      }
+      html += '<div class="card-body">';
+      html += '<div class="card-title">' + esc(name) + '</div>';
+      html += '<div class="tags">';
+      if (recipe['月齡']) html += '<span class="tag">' + esc(recipe['月齡']) + '</span>';
+      if (recipe['餐別']) html += '<span class="tag">' + esc(recipe['餐別']) + '</span>';
+      if (tried) html += '<span class="tag tried">' + esc(t('triedYes')) + ' · ' + esc(recipe['食過未']) + '</span>';
+      html += '</div>';
+
+      if (ingLines.length) {
+        html += '<h3>' + esc(t('ingredients')) + '</h3><ul>';
+        ingLines.forEach(function (line, i) {
+          // Untried check always uses the Chinese ingredient text.
+          var zhLine = zhIngLines[i] || line;
+          var cls = isTriedIngredient(zhLine) ? '' : ' class="untried"';
+          html += '<li' + cls + '>' + esc(line) + '</li>';
+        });
+        html += '</ul>';
+      }
+      if (methodLines.length) {
+        html += '<h3>' + esc(t('method')) + '</h3><ol>';
+        methodLines.forEach(function (line) { html += '<li>' + esc(line) + '</li>'; });
+        html += '</ol>';
+      }
+      if (note) {
+        html += '<div class="note"><strong>' + esc(t('note')) + '：</strong>' + esc(note) + '</div>';
+      }
+      if (extras.length) {
+        html += '<div class="gallery">';
+        extras.forEach(function (im) {
+          html += '<figure><img src="' + esc(im.url) + '" alt="' + esc(im.note || name) + '" loading="lazy">' +
+            (im.note ? '<figcaption>' + esc(im.note) + '</figcaption>' : '') + '</figure>';
+        });
+        html += '</div>';
+      }
+      if (orig) {
+        html += '<div class="orig"><a href="' + esc(orig) + '" target="_blank" rel="noopener">' + esc(t('original')) + ' ↗</a></div>';
+      }
+      html += '<button class="tried-btn' + (tried ? ' undo' : '') + '" data-recipe="' + esc(name) + '" data-tried="' + (tried ? '1' : '0') + '">' +
+        esc(tried ? t('undoBtn') : t('triedBtn')) + '</button>';
+      html += '</div></article>';
+      return html;
+    }).join('');
+
+    wrap.querySelectorAll('.tried-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () { onTriedClick(btn); });
+    });
+  }
+
+  function onTriedClick(btn) {
+    var name = btn.dataset.recipe;
+    var wasTried = btn.dataset.tried === '1';
+    var action = wasTried ? 'unmarkTried' : 'markTried';
+    var recipe = state.recipes.find(function (r) { return r['中文名'] === name; });
+    if (!recipe) return;
+    var prevDate = recipe['食過未'];
+    btn.disabled = true;
+    var oldText = btn.textContent;
+    btn.textContent = t('saving');
+    // Optimistic update.
+    recipe['食過未'] = wasTried ? '' : new Date().toISOString().slice(0, 10);
+    render();
+
+    var url = BRIDGE_URL + '?key=' + encodeURIComponent(KEY) +
+      '&action=' + action + '&recipe=' + encodeURIComponent(name) +
+      '&person=' + encodeURIComponent(state.person);
+    fetch(url).then(function (res) { return res.json(); }).then(function (data) {
+      if (data && data.ok) {
+        if (data.triedDate) recipe['食過未'] = data.triedDate;
+        if (wasTried) recipe['食過未'] = '';
+        render();
+      } else {
+        throw new Error('bridge not ok');
+      }
+    }).catch(function () {
+      recipe['食過未'] = prevDate;
+      render();
+      alert(t('error'));
+    });
+  }
+
+  function load() {
+    var statusEl = $('status');
+    statusEl.className = 'status';
+    statusEl.textContent = t('loading');
+    $('cards').innerHTML = '';
+    var url = BRIDGE_URL + '?key=' + encodeURIComponent(KEY) + '&action=recipes';
+    fetch(url).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (data) {
+      if (!data || !data.ok) throw new Error('bridge not ok');
+      state.recipes = data.recipes || [];
+      state.extraImages = data.extraImages || {};
+      state.triedNames = (data.tried || []).map(function (row) { return row['食材中文']; })
+        .filter(function (n) { return n && String(n).trim(); });
+      statusEl.textContent = '';
+      buildFilterOptions();
+      render();
+    }).catch(function () {
+      statusEl.className = 'status error';
+      statusEl.innerHTML = esc(t('error')) + '<br><button id="retryBtn">' + esc(t('retry')) + '</button>';
+      $('retryBtn').addEventListener('click', load);
+    });
+  }
+
+  document.querySelectorAll('#langSeg button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.lang = b.dataset.lang;
+      localStorage.setItem('bbLang', state.lang);
+      applyI18n();
+    });
+  });
+  document.querySelectorAll('#personSeg button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.person = b.dataset.person;
+      localStorage.setItem('bbPerson', state.person);
+      applyI18n();
+    });
+  });
+  $('filterAge').addEventListener('change', function (e) { state.filterAge = e.target.value; render(); });
+  $('filterMeal').addEventListener('change', function (e) { state.filterMeal = e.target.value; render(); });
+  $('filterTried').addEventListener('change', function (e) { state.filterTried = e.target.value; render(); });
+
+  applyI18n();
+  load();
+})();
+</script>
+</body>
+</html>
