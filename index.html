@@ -124,9 +124,17 @@
   }
   .tag.tried { background: #e3f2e6; color: var(--green); font-weight: bold; }
   .card h3 { font-size: 15px; margin: 12px 0 4px; color: var(--accent-dark); }
-  .card ul, .card ol { padding-left: 20px; font-size: 15px; }
-  .card li { margin-bottom: 2px; }
-  .card li.untried { color: var(--red); font-weight: bold; }
+  .card ol { padding-left: 20px; font-size: 15px; }
+  .card ol li { margin-bottom: 2px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    font-size: 14px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #f3e9dc;
+    color: var(--text);
+  }
+  .chip.untried { background: var(--red-bg); color: var(--red); font-weight: bold; }
   .note {
     background: #fdf3e3;
     border-left: 3px solid var(--accent);
@@ -458,14 +466,14 @@
       html += '</div>';
 
       if (ingLines.length) {
-        html += '<h3>' + esc(t('ingredients')) + '</h3><ul>';
+        html += '<h3>' + esc(t('ingredients')) + '</h3><div class="chips">';
         ingLines.forEach(function (line, i) {
           // Untried check always uses the Chinese ingredient text.
           var zhLine = zhIngLines[i] || line;
-          var cls = isTriedIngredient(zhLine) ? '' : ' class="untried"';
-          html += '<li' + cls + '>' + esc(line) + '</li>';
+          var cls = isTriedIngredient(zhLine) ? 'chip' : 'chip untried';
+          html += '<span class="' + cls + '">' + esc(line) + '</span>';
         });
-        html += '</ul>';
+        html += '</div>';
       }
       if (methodLines.length) {
         html += '<h3>' + esc(t('method')) + '</h3><ol>';
