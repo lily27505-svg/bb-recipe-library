@@ -162,8 +162,65 @@
     border-radius: 999px;
     background: #f3e9dc;
     color: var(--text);
+    cursor: pointer;
   }
   .chip.untried { background: var(--red-bg); color: var(--red); font-weight: bold; }
+  /* Tried-ingredients section (manual add + current tried list). */
+  .tried-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin: 4px 16px 16px;
+  }
+  .tried-section h2 { font-size: 16px; margin: 0 0 10px; color: var(--accent-dark); }
+  .tried-add { display: flex; gap: 8px; margin-bottom: 10px; }
+  .tried-add input {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 12px;
+    border: 1.5px solid #e8dcc8;
+    border-radius: 999px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #fff;
+    color: var(--text);
+  }
+  .tried-add button {
+    flex: 0 0 auto;
+    border: none;
+    background: var(--green);
+    color: #fff;
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .tried-add button:disabled { opacity: 0.6; cursor: wait; }
+  .tried-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tried-chip {
+    background: #efe6d4;
+    color: #5a4632;
+    padding: 6px 8px 6px 12px;
+    border-radius: 999px;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tried-chip button {
+    border: none;
+    background: none;
+    color: #a33;
+    font-size: 15px;
+    cursor: pointer;
+    padding: 0 2px;
+    line-height: 1;
+    font-family: inherit;
+  }
+  .tried-empty { font-size: 14px; color: var(--muted); }
+  .tried-msg { font-size: 13px; color: var(--muted); min-height: 18px; margin-top: 8px; }
   .note {
     background: #fdf3e3;
     border-left: 3px solid var(--accent);
@@ -239,6 +296,15 @@
   <div class="legend"><span class="dot"></span><span id="legendText"></span></div>
   <div id="status" class="status"></div>
   <div id="cards"></div>
+  <section class="tried-section" id="triedSection" hidden>
+    <h2 id="triedTitle"></h2>
+    <div class="tried-add">
+      <input id="triedInput" type="text" autocomplete="off">
+      <button id="triedAddBtn" type="button"></button>
+    </div>
+    <div class="tried-list" id="triedList"></div>
+    <div class="tried-msg" id="triedMsg"></div>
+  </section>
 </main>
 <footer id="footer"></footer>
 
@@ -261,7 +327,7 @@
       triedAll: '食過未：全部',
       triedNo: '未試過',
       triedYes: '已試過',
-      legend: '紅色材料 = 呢隻食材未試過',
+      legend: '紅色材料 = 呢隻食材未試過，撳一下可以標記',
       loading: '載入食譜中…',
       error: '未能載入食譜，請檢查網絡後再試。',
       retry: '再試一次',
@@ -274,7 +340,16 @@
       undoBtn: '取消食過',
       triedOn: '已試過',
       footer: '資料來自 BB食譜庫 · 撳「食過啦」會記錄低邊個試過',
-      saving: '儲存中…'
+      saving: '儲存中…',
+      confirmMarkTried: '標記「{name}」為已試過？',
+      confirmUnmarkTried: '取消「{name}」的已試過標記？',
+      triedSection: '已試食材',
+      addTriedPlaceholder: '打食材名，例如：牛肉',
+      addTriedBtn: '加入',
+      addedTried: '已加入「{name}」',
+      alreadyTried: '「{name}」已經試過啦',
+      triedEmpty: '未有已試食材',
+      saveError: '儲存唔到，請再試一次。'
     },
     en: {
       title: 'BB Recipe Library',
@@ -287,7 +362,7 @@
       triedAll: 'Tried: All',
       triedNo: 'Not tried',
       triedYes: 'Tried',
-      legend: 'Red ingredient = not tried yet',
+      legend: 'Red ingredient = not tried yet — tap to mark',
       loading: 'Loading recipes…',
       error: "Couldn't load recipes. Please check your connection and try again.",
       retry: 'Try again',
@@ -300,7 +375,16 @@
       undoBtn: 'Undo tried',
       triedOn: 'Tried on',
       footer: 'Data from BB Recipe Library · tapping "Tried it!" records who tried it',
-      saving: 'Saving…'
+      saving: 'Saving…',
+      confirmMarkTried: 'Mark "{name}" as tried?',
+      confirmUnmarkTried: 'Remove "{name}" from tried ingredients?',
+      triedSection: 'Tried ingredients',
+      addTriedPlaceholder: 'Type an ingredient, e.g. beef',
+      addTriedBtn: 'Add',
+      addedTried: '"{name}" added',
+      alreadyTried: '"{name}" is already in the tried list',
+      triedEmpty: 'No tried ingredients yet',
+      saveError: "Couldn't save. Please try again."
     },
     id: {
       title: 'Perpustakaan Resep BB',
@@ -313,7 +397,7 @@
       triedAll: 'Sudah coba: Semua',
       triedNo: 'Belum coba',
       triedYes: 'Sudah coba',
-      legend: 'Bahan merah = belum dicoba',
+      legend: 'Bahan merah = belum dicoba — ketuk untuk menandai',
       loading: 'Memuat resep…',
       error: 'Gagal memuat resep. Periksa koneksi dan coba lagi.',
       retry: 'Coba lagi',
@@ -326,7 +410,16 @@
       undoBtn: 'Batalkan',
       triedOn: 'Sudah coba pada',
       footer: 'Data dari Perpustakaan Resep BB · tekan "Sudah coba" untuk mencatat siapa yang mencoba',
-      saving: 'Menyimpan…'
+      saving: 'Menyimpan…',
+      confirmMarkTried: 'Tandai "{name}" sebagai sudah dicoba?',
+      confirmUnmarkTried: 'Hapus "{name}" dari bahan yang sudah dicoba?',
+      triedSection: 'Bahan yang sudah dicoba',
+      addTriedPlaceholder: 'Ketik bahan, misal: daging sapi',
+      addTriedBtn: 'Tambah',
+      addedTried: '"{name}" ditambahkan',
+      alreadyTried: '"{name}" sudah ada di daftar',
+      triedEmpty: 'Belum ada bahan yang sudah dicoba',
+      saveError: 'Gagal menyimpan. Coba lagi.'
     }
   };
 
@@ -336,6 +429,7 @@
     recipes: [],
     extraImages: {},
     triedNames: [],
+    triedRows: [],
     bbAgeMonths: null,
     filterAges: [],
     filterMeals: [],
@@ -423,6 +517,7 @@
       b.textContent = b.dataset.person === 'mama' ? t('personMama') : t('personTini');
     });
     buildPillRows();
+    renderTriedSection();
     render();
   }
 
@@ -552,9 +647,23 @@
         html += '<h3>' + esc(t('ingredients')) + '</h3><div class="chips">';
         ingLines.forEach(function (line, i) {
           // Untried check always uses the Chinese ingredient text.
+          // A line with two alternatives ("清水／寶寶高湯10ml") is split
+          // into one chip per ingredient, each counted on its own; the
+          // quantity suffix stays with the last part. If the languages
+          // split into different counts, keep the whole line as one chip.
           var zhLine = zhIngLines[i] || line;
-          var cls = isTriedIngredient(zhLine) ? 'chip' : 'chip untried';
-          html += '<span class="' + cls + '">' + esc(line) + '</span>';
+          var parts = splitAltParts(line, state.lang);
+          var zhParts = splitAltParts(zhLine, 'zh');
+          if (parts.length > 1 && parts.length === zhParts.length) {
+            parts.forEach(function (part, j) {
+              var zhPart = zhParts[j];
+              var pcls = isTriedIngredient(zhPart) ? 'chip' : 'chip untried';
+              html += '<span class="' + pcls + '" data-zh="' + esc(zhPart) + '">' + esc(part) + '</span>';
+            });
+          } else {
+            var cls = isTriedIngredient(zhLine) ? 'chip' : 'chip untried';
+            html += '<span class="' + cls + '" data-zh="' + esc(zhLine) + '">' + esc(line) + '</span>';
+          }
         });
         html += '</div>';
       }
@@ -588,6 +697,185 @@
     wrap.querySelectorAll('.tried-btn').forEach(function (btn) {
       btn.addEventListener('click', function () { onTriedClick(btn); });
     });
+    wrap.querySelectorAll('.chip').forEach(function (chip) {
+      chip.addEventListener('click', function () { onChipClick(chip); });
+    });
+  }
+
+  // Split an ingredient line on its "or" separator (／ in Chinese, / in
+  // English/Indonesian). The quantity suffix stays with the last part.
+  function splitAltParts(line, lang) {
+    var sep = lang === 'zh' ? /[／\/]/ : /\//;
+    return String(line || '').split(sep).map(function (p) { return p.trim(); })
+      .filter(function (p) { return p; });
+  }
+
+  // Strip quantities and units from an ingredient line to get its name:
+  // "雞蛋1隻" -> "雞蛋", "清水約80ml" -> "清水", "BB油少許（掃模用）" -> "BB油".
+  function ingredientName(line) {
+    return String(line || '')
+      .replace(/[（(][^）)]*[）)]/g, '')
+      .replace(/[0-9.]+/g, '')
+      .replace(/(茶匙|湯匙|少許|適量|約)/g, '')
+      .replace(/(g|ml|隻|個|條|粒|杯|碗|片|朵|瓣)/g, '')
+      .replace(/[\/／\s]+/g, ' ')
+      .trim();
+  }
+
+  function bridgeGet(action, params) {
+    var url = BRIDGE_URL + '?key=' + encodeURIComponent(KEY) + '&action=' + action;
+    Object.keys(params || {}).forEach(function (k) {
+      if (params[k] !== undefined && params[k] !== '') {
+        url += '&' + k + '=' + encodeURIComponent(params[k]);
+      }
+    });
+    return fetch(url).then(function (res) { return res.json(); });
+  }
+
+  function translateText(text, from, to) {
+    return bridgeGet('translate', { text: text, from: from, to: to })
+      .then(function (data) {
+        return (data && data.ok && data.translated) ? data.translated : '';
+      })
+      .catch(function () { return ''; });
+  }
+
+  function refreshTriedState() {
+    renderTriedSection();
+    render();
+  }
+
+  function onChipClick(chip) {
+    var zhLine = chip.dataset.zh || '';
+    var name = ingredientName(zhLine);
+    if (!name) return;
+    var tried = isTriedIngredient(zhLine);
+    var msg = t(tried ? 'confirmUnmarkTried' : 'confirmMarkTried').replace('{name}', name);
+    if (!window.confirm(msg)) return;
+    if (tried) {
+      bridgeGet('removeTriedIngredient', { zh: name, person: state.person })
+        .then(function (data) {
+          if (!data || !data.ok) throw new Error('bridge not ok');
+          state.triedRows = state.triedRows.filter(function (r) { return r['食材中文'] !== name; });
+          state.triedNames = state.triedNames.filter(function (n) { return n !== name; });
+          refreshTriedState();
+        })
+        .catch(function () { alert(t('saveError')); });
+      return;
+    }
+    // Translate the name to the other two languages, then add it.
+    var enName = '', idName = '';
+    Promise.all([
+      translateText(name, 'zh-TW', 'en'),
+      translateText(name, 'zh-TW', 'id')
+    ]).then(function (trs) {
+      enName = trs[0] || '';
+      idName = trs[1] || '';
+      return bridgeGet('addTriedIngredient', {
+        zh: name, en: enName, id: idName, person: state.person
+      });
+    }).then(function (data) {
+      if (!data || !data.ok) throw new Error('bridge not ok');
+      if (!data.duplicate) {
+        state.triedRows.push({
+          '食材中文': name, 'English': enName, 'Indonesia': idName,
+          '首次試食日期': todayLocal(), '試食食譜': '', '加入者': state.person
+        });
+        state.triedNames.push(name);
+      }
+      refreshTriedState();
+    }).catch(function () { alert(t('saveError')); });
+  }
+
+  function triedDisplayName(row) {
+    if (state.lang === 'en') return row['English'] || row['食材中文'] || '';
+    if (state.lang === 'id') return row['Indonesia'] || row['食材中文'] || '';
+    return row['食材中文'] || '';
+  }
+
+  function renderTriedSection() {
+    var sec = $('triedSection');
+    if (!sec) return;
+    $('triedTitle').textContent = t('triedSection');
+    $('triedInput').placeholder = t('addTriedPlaceholder');
+    $('triedAddBtn').textContent = t('addTriedBtn');
+    var list = $('triedList');
+    if (!state.triedRows.length) {
+      list.innerHTML = '<span class="tried-empty">' + esc(t('triedEmpty')) + '</span>';
+    } else {
+      list.innerHTML = state.triedRows.map(function (row) {
+        var zh = row['食材中文'] || '';
+        return '<span class="tried-chip">' + esc(triedDisplayName(row)) +
+          '<button type="button" data-zh="' + esc(zh) + '" aria-label="remove">✕</button></span>';
+      }).join('');
+      list.querySelectorAll('button').forEach(function (b) {
+        b.addEventListener('click', function () { onRemoveTried(b.dataset.zh); });
+      });
+    }
+  }
+
+  function showTriedMsg(msg) {
+    var el = $('triedMsg');
+    if (el) el.textContent = msg || '';
+  }
+
+  function onAddTried() {
+    var input = $('triedInput');
+    var btn = $('triedAddBtn');
+    var raw = input.value.trim();
+    if (!raw) return;
+    var dup = state.triedNames.some(function (n) {
+      return n && (raw.indexOf(n) !== -1 || n.indexOf(raw) !== -1);
+    }) || state.triedRows.some(function (r) {
+      var disp = triedDisplayName(r);
+      return disp && (raw.indexOf(disp) !== -1 || disp.indexOf(raw) !== -1);
+    });
+    if (dup) { showTriedMsg(t('alreadyTried').replace('{name}', raw)); return; }
+    var langCode = state.lang === 'zh' ? 'zh-TW' : state.lang;
+    var targets = state.lang === 'zh' ? ['en', 'id'] :
+      state.lang === 'en' ? ['zh-TW', 'id'] : ['zh-TW', 'en'];
+    btn.disabled = true;
+    Promise.all([
+      translateText(raw, langCode, targets[0]),
+      translateText(raw, langCode, targets[1])
+    ]).then(function (trs) {
+      var vals = { zh: '', en: '', id: '' };
+      if (state.lang === 'zh') { vals.zh = raw; vals.en = trs[0] || ''; vals.id = trs[1] || ''; }
+      else if (state.lang === 'en') { vals.en = raw; vals.zh = trs[0] || ''; vals.id = trs[1] || ''; }
+      else { vals.id = raw; vals.zh = trs[0] || ''; vals.en = trs[1] || ''; }
+      if (!vals.zh) vals.zh = raw;
+      return bridgeGet('addTriedIngredient', {
+        zh: vals.zh, en: vals.en, id: vals.id, recipe: '手動加入', person: state.person
+      }).then(function (data) { return { data: data, vals: vals }; });
+    }).then(function (res) {
+      if (!res.data || !res.data.ok) throw new Error('bridge not ok');
+      if (!res.data.duplicate) {
+        state.triedRows.push({
+          '食材中文': res.vals.zh, 'English': res.vals.en, 'Indonesia': res.vals.id,
+          '首次試食日期': todayLocal(), '試食食譜': '手動加入', '加入者': state.person
+        });
+        state.triedNames.push(res.vals.zh);
+      }
+      input.value = '';
+      showTriedMsg(t('addedTried').replace('{name}', raw));
+      refreshTriedState();
+    }).catch(function () {
+      showTriedMsg(t('saveError'));
+    }).then(function () { btn.disabled = false; });
+  }
+
+  function onRemoveTried(zh) {
+    var row = state.triedRows.find(function (r) { return r['食材中文'] === zh; });
+    var name = row ? triedDisplayName(row) : zh;
+    if (!window.confirm(t('confirmUnmarkTried').replace('{name}', name))) return;
+    bridgeGet('removeTriedIngredient', { zh: zh, person: state.person })
+      .then(function (data) {
+        if (!data || !data.ok) throw new Error('bridge not ok');
+        state.triedRows = state.triedRows.filter(function (r) { return r['食材中文'] !== zh; });
+        state.triedNames = state.triedNames.filter(function (n) { return n !== zh; });
+        refreshTriedState();
+      })
+      .catch(function () { alert(t('saveError')); });
   }
 
   function onTriedClick(btn) {
@@ -636,9 +924,12 @@
       state.recipes = data.recipes || [];
       state.extraImages = data.extraImages || {};
       state.bbAgeMonths = (typeof data.bbAgeMonths === 'number') ? data.bbAgeMonths : null;
-      state.triedNames = (data.tried || []).map(function (row) { return row['食材中文']; })
+      state.triedRows = data.tried || [];
+      state.triedNames = state.triedRows.map(function (row) { return row['食材中文']; })
         .filter(function (n) { return n && String(n).trim(); });
       statusEl.textContent = '';
+      $('triedSection').hidden = false;
+      renderTriedSection();
       buildPillRows();
       render();
     }).catch(function () {
@@ -670,6 +961,11 @@
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
+
+  $('triedAddBtn').addEventListener('click', onAddTried);
+  $('triedInput').addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') { ev.preventDefault(); onAddTried(); }
+  });
 
   applyI18n();
   load();
