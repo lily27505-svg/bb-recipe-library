@@ -82,6 +82,7 @@
     padding: 4px 2px 8px;
     scrollbar-width: none;
     -ms-overflow-style: none;
+    justify-content: safe center;
   }
   .pill-row::-webkit-scrollbar { display: none; }
   .pill {
@@ -89,9 +90,9 @@
     border: 1.5px solid #e8dcc8;
     background: #fff;
     color: #8a6d4b;
-    padding: 10px 22px;
+    padding: 8px 18px;
     border-radius: 999px;
-    font-size: 15px;
+    font-size: 14px;
     font-family: inherit;
     cursor: pointer;
     white-space: nowrap;
@@ -336,9 +337,9 @@
     extraImages: {},
     triedNames: [],
     bbAgeMonths: null,
-    filterAge: '',
-    filterMeal: '',
-    filterTried: ''
+    filterAges: [],
+    filterMeals: [],
+    filterTried: []
   };
 
   var $ = function (id) { return document.getElementById(id); };
@@ -446,12 +447,17 @@
     return reached.concat(future);
   }
 
-  function pillRow(el, options, current, onPick, displayFn) {
+  function toggleIn(arr, v) {
+    var i = arr.indexOf(v);
+    if (i === -1) arr.push(v); else arr.splice(i, 1);
+  }
+
+  function pillRow(el, options, selected, onPick, displayFn) {
     el.innerHTML = '';
     options.forEach(function (opt) {
       var b = document.createElement('button');
       b.type = 'button';
-      b.className = 'pill' + (current === opt ? ' active' : '');
+      b.className = 'pill' + (selected.indexOf(opt) !== -1 ? ' active' : '');
       b.textContent = displayFn ? displayFn(opt) : opt;
       b.addEventListener('click', function () { onPick(opt); });
       el.appendChild(b);
@@ -466,26 +472,27 @@
       if (r['月齡'] && ages.indexOf(r['月齡']) === -1) ages.push(r['月齡']);
       if (r['餐別'] && meals.indexOf(r['餐別']) === -1) meals.push(r['餐別']);
     });
-    pillRow($('pillAge'), orderAges(ages), state.filterAge, function (v) {
-      state.filterAge = state.filterAge === v ? '' : v;
+    pillRow($('pillAge'), orderAges(ages), state.filterAges, function (v) {
+      toggleIn(state.filterAges, v);
       buildPillRows(); render();
     });
-    pillRow($('pillMeal'), meals, state.filterMeal, function (v) {
-      state.filterMeal = state.filterMeal === v ? '' : v;
+    pillRow($('pillMeal'), meals, state.filterMeals, function (v) {
+      toggleIn(state.filterMeals, v);
       buildPillRows(); render();
     }, mealName);
     pillRow($('pillTried'), ['yes', 'no'], state.filterTried, function (v) {
-      state.filterTried = state.filterTried === v ? '' : v;
+      toggleIn(state.filterTried, v);
       buildPillRows(); render();
     }, function (v) { return v === 'yes' ? t('triedYes') : t('triedNo'); });
   }
 
+  // Each row supports multi-select: a recipe passes if its value is one of
+  // the selected pills in that row; an empty row means no filtering there.
   function filteredRecipes() {
     return state.recipes.filter(function (r) {
-      if (state.filterAge && r['月齡'] !== state.filterAge) return false;
-      if (state.filterMeal && r['餐別'] !== state.filterMeal) return false;
-      if (state.filterTried === 'yes' && !isTried(r)) return false;
-      if (state.filterTried === 'no' && isTried(r)) return false;
+      if (state.filterAges.length && state.filterAges.indexOf(r['月齡']) === -1) return false;
+      if (state.filterMeals.length && state.filterMeals.indexOf(r['餐別']) === -1) return false;
+      if (state.filterTried.length && state.filterTried.indexOf(isTried(r) ? 'yes' : 'no') === -1) return false;
       return true;
     });
   }
