@@ -327,6 +327,16 @@
       .filter(function (s) { return s.length > 0; });
   }
 
+  // Method text is "1. ...；2. ...；3. ..." (Chinese) or "1. ... 2. ..." (EN/ID),
+  // often on a single line. Split into steps and strip the embedded numbers —
+  // the <ol> numbers them, otherwise each step shows as "1. 1. ...".
+  function splitSteps(text) {
+    return String(text || '')
+      .split(/\r?\n|；(?=\d+\.)|\s+(?=\d+\.)/)
+      .map(function (s) { return s.replace(/^\s*\d+\.\s*/, '').trim(); })
+      .filter(function (s) { return s.length > 0; });
+  }
+
   // Ingredients in the Sheet are one line per recipe, items separated by 、
   // (Chinese) or commas (English/Indonesian). Split them so each ingredient
   // gets its own tried/untried colour instead of the whole line sharing one.
@@ -448,7 +458,7 @@
       var tried = isTried(recipe);
       var ingLines = splitIngredients(langField(recipe, '材料'));
       var zhIngLines = splitIngredients(recipe['中文材料']);
-      var methodLines = splitLines(langField(recipe, '做法'));
+      var methodLines = splitSteps(langField(recipe, '做法'));
       var extras = (state.extraImages[name] || []).slice().sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
       var note = langNote(recipe);
       var orig = recipe['原文連結'] || '';
