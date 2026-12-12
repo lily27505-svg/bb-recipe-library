@@ -940,24 +940,28 @@
     });
   }
 
-  // Filter logic is OR, not AND (Cheng's rule): a recipe shows if it
-  // matches ANY selected pill in any row. Nothing selected = show all.
+  // Filter logic (Cheng's rule): the main category row (adult: cooking
+  // method; BB: age) combines with AND, while the "type" rows below
+  // (adult: occasion/season; BB: meal/tried) combine with OR between
+  // themselves. Within one row, any selected pill matches. Nothing
+  // selected in a group = that group does not filter.
   function filteredRecipes() {
     var isBB = state.audience === 'BB';
     return state.recipes.filter(function (r) {
       if ((r['對象'] || 'BB') !== state.audience) return false;
-      var checks = [];
+      var mainOk = true;
+      var typeChecks = [];
       if (isBB) {
-        if (state.filterAges.length) checks.push(state.filterAges.indexOf(r['月齡']) !== -1);
-        if (state.filterMeals.length) checks.push(state.filterMeals.indexOf(r['餐別']) !== -1);
-        if (state.filterTried.length) checks.push(state.filterTried.indexOf(isTried(r) ? 'yes' : 'no') !== -1);
+        if (state.filterAges.length) mainOk = state.filterAges.indexOf(r['月齡']) !== -1;
+        if (state.filterMeals.length) typeChecks.push(state.filterMeals.indexOf(r['餐別']) !== -1);
+        if (state.filterTried.length) typeChecks.push(state.filterTried.indexOf(isTried(r) ? 'yes' : 'no') !== -1);
       } else {
-        if (state.filterMethods.length) checks.push(state.filterMethods.indexOf(r['烹調方式']) !== -1);
-        if (state.filterOccasions.length) checks.push(state.filterOccasions.indexOf(r['食用場景']) !== -1);
-        if (state.filterSeasons.length) checks.push(state.filterSeasons.indexOf(r['季節']) !== -1);
+        if (state.filterMethods.length) mainOk = state.filterMethods.indexOf(r['烹調方式']) !== -1;
+        if (state.filterOccasions.length) typeChecks.push(state.filterOccasions.indexOf(r['食用場景']) !== -1);
+        if (state.filterSeasons.length) typeChecks.push(state.filterSeasons.indexOf(r['季節']) !== -1);
       }
-      if (!checks.length) return true;
-      return checks.some(function (c) { return c; });
+      var typeOk = !typeChecks.length || typeChecks.some(function (c) { return c; });
+      return mainOk && typeOk;
     });
   }
 
