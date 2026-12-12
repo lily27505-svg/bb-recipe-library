@@ -453,10 +453,19 @@
   .qty { font-weight: 600; color: var(--accent); white-space: nowrap; }
   .plan-empty { color: var(--muted); font-size: 14px; padding: 8px 0; }
   .add-plan-btn {
-    border: 1px solid var(--accent); color: var(--accent); background: none;
-    border-radius: 999px; padding: 8px 14px; font-size: 14px; cursor: pointer;
-    font-family: inherit;
+    flex: 1; border: none; color: #fff; background: var(--accent);
+    border-radius: 999px; padding: 13px 18px; font-size: 16px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
   }
+  .fold-row { display: flex; gap: 8px; margin-top: 14px; }
+  .fold-btn {
+    flex: 1; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    border-radius: 999px; padding: 9px 6px; font-size: 14px; font-weight: 600;
+    cursor: pointer; font-family: inherit; white-space: nowrap;
+  }
+  .fold-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .fold-panel { margin-top: 10px; }
+  .fold-panel[hidden] { display: none; }
   .modal .field { margin: 12px 0; text-align: left; font-size: 14px; }
   .modal .field label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 13px; }
   .modal input[type="date"] {
@@ -717,7 +726,8 @@
       buyTogether: '一併買',
       notTogether: '唔買埋',
       boughtOn: '已於 {date} 購買',
-      alsoNeededFor: '同時用於：{scopes}'
+      alsoNeededFor: '同時用於：{scopes}',
+      photos: '圖片'
     },
     en: {
       title: 'Recipe Library',
@@ -811,7 +821,8 @@
       buyTogether: 'Buy together',
       notTogether: 'Not now',
       boughtOn: 'Bought on {date}',
-      alsoNeededFor: 'Also needed for: {scopes}'
+      alsoNeededFor: 'Also needed for: {scopes}',
+      photos: 'Photos'
     },
     id: {
       title: 'Buku Resep',
@@ -905,7 +916,8 @@
       buyTogether: 'Beli sekalian',
       notTogether: 'Tidak',
       boughtOn: 'Dibeli pada {date}',
-      alsoNeededFor: 'Juga untuk: {scopes}'
+      alsoNeededFor: 'Juga untuk: {scopes}',
+      photos: 'Foto'
     }
   };
 
@@ -1299,14 +1311,30 @@
         html += '<div class="intro">' + esc(recipe['簡介']) + '</div>';
       }
 
-      if (ingLines.length && !isBB) {
-        // Adult ingredients: plain chips, no tried-marking (that is a
-        // BB-only concept). Shopping list will pick these up later.
-        html += '<h3>' + esc(t('ingredients')) + '</h3><div class="chips">';
-        ingLines.forEach(function (line) {
-          html += '<span class="chip static">' + esc(line) + '</span>';
-        });
-        html += '</div>';
+      if (!isBB) {
+        // Adult card: ingredients / method / tips collapsed into one
+        // toggle row; tapping one expands it below the row.
+        var ingPanel = '<div class="chips">' + ingLines.map(function (line) {
+          return '<span class="chip static">' + esc(line) + '</span>';
+        }).join('') + '</div>';
+        var methodPanel = '<ol>' + methodLines.map(function (line) {
+          return '<li>' + esc(line) + '</li>';
+        }).join('') + '</ol>';
+        var tipsPanel = '';
+        if (state.lang === 'zh' && recipe['貼士']) {
+          tipsPanel = '<div class="tips">' + String(recipe['貼士']).split('；')
+            .filter(function (tip) { return tip.trim(); })
+            .map(function (tip) { return '<div>' + esc(tip.trim()) + '</div>'; }).join('') + '</div>';
+        }
+        html += '<div class="fold-group"><div class="fold-row">' +
+          '<button type="button" class="fold-btn" data-fold="ing">' + esc(t('ingredients')) + ' ▸</button>' +
+          '<button type="button" class="fold-btn" data-fold="method">' + esc(t('method')) + ' ▸</button>' +
+          (tipsPanel ? '<button type="button" class="fold-btn" data-fold="tips">' + esc(t('tips')) + ' ▸</button>' : '') +
+          '</div>' +
+          '<div class="fold-panel" data-panel="ing" hidden>' + ingPanel + '</div>' +
+          '<div class="fold-panel" data-panel="method" hidden>' + methodPanel + '</div>' +
+          (tipsPanel ? '<div class="fold-panel" data-panel="tips" hidden>' + tipsPanel + '</div>' : '') +
+          '</div>';
       } else if (ingLines.length) {
         html += '<h3>' + esc(t('ingredients')) + '</h3><div class="chips">';
         ingLines.forEach(function (line, i) {
@@ -1337,22 +1365,10 @@
         });
         html += '</div>';
       }
-      if (methodLines.length && !isBB) {
-        // Adult method starts collapsed; tap the heading to expand.
-        html += '<details class="method-fold"><summary>' + esc(t('method')) + '</summary><ol>';
-        methodLines.forEach(function (line) { html += '<li>' + esc(line) + '</li>'; });
-        html += '</ol></details>';
-      } else if (methodLines.length) {
+      if (isBB && methodLines.length) {
         html += '<h3>' + esc(t('method')) + '</h3><ol>';
         methodLines.forEach(function (line) { html += '<li>' + esc(line) + '</li>'; });
         html += '</ol>';
-      }
-      if (!isBB && state.lang === 'zh' && recipe['貼士']) {
-        html += '<h3>' + esc(t('tips')) + '</h3><div class="tips">';
-        String(recipe['貼士']).split('；').forEach(function (tip) {
-          if (tip.trim()) html += '<div>' + esc(tip.trim()) + '</div>';
-        });
-        html += '</div>';
       }
       if (note) {
         html += '<div class="note"><strong>' + esc(t('note')) + '：</strong>' + esc(note) + '</div>';
@@ -1377,6 +1393,25 @@
     wrap.querySelectorAll('.tried-btn').forEach(function (btn) {
       btn.addEventListener('click', function () { onTriedClick(btn); });
     });
+    wrap.querySelectorAll('.fold-group').forEach(function (group) {
+      group.querySelectorAll('.fold-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var panel = group.querySelector('[data-panel="' + btn.dataset.fold + '"]');
+          var opening = panel.hidden;
+          group.querySelectorAll('.fold-panel').forEach(function (p) { p.hidden = true; });
+          group.querySelectorAll('.fold-btn').forEach(function (b) {
+            b.classList.remove('on');
+            b.textContent = b.textContent.replace('▾', '▸');
+          });
+          if (opening) {
+            panel.hidden = false;
+            btn.classList.add('on');
+            btn.textContent = btn.textContent.replace('▸', '▾');
+          }
+        });
+      });
+    });
+
     wrap.querySelectorAll('.add-plan-btn').forEach(function (btn) {
       btn.addEventListener('click', function () { onAddToPlan(btn.dataset.recipe); });
     });
@@ -2000,7 +2035,9 @@
       });
     });
     listEl.querySelectorAll('[data-plan-detail]').forEach(function (b) {
-      b.addEventListener('click', function () { openDetail(b.dataset.planDetail); });
+      b.addEventListener('click', function () {
+        openDetail(b.dataset.planDetail, parseInt(b.dataset.servings, 10) || null);
+      });
     });
     listEl.querySelectorAll('[data-plan-remove]').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -2019,7 +2056,8 @@
     if (p.audience !== 'BB' && p.servings) meta.push(t('servingsN').replace('{n}', p.servings));
     if (p.person) meta.push(t('suggestedBy').replace('{person}', personName(p.person)));
     return '<div class="plan-item' + (done ? ' done' : '') + '">' +
-      '<div class="grow"><div class="name" data-plan-detail="' + esc(p.recipe) + '">' + esc(displayName) + ' ›</div>' +
+      '<div class="grow"><div class="name" data-plan-detail="' + esc(p.recipe) +
+      '" data-servings="' + esc(p.servings || '') + '">' + esc(displayName) + ' ›</div>' +
       '<div class="meta">' + esc(meta.join(' · ')) + '</div></div>' +
       '<button type="button" class="mini-btn' + (done ? ' on' : '') + '" data-plan-cooked="' + (done ? '1' : '0') +
       '" data-recipe="' + esc(p.recipe) + '" data-date="' + esc(p.date || '') + '">' +
