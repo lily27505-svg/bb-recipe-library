@@ -79,7 +79,7 @@
   }
   .seg button.active { background: var(--accent); color: #fff; font-weight: bold; }
   .person-label { font-size: 13px; color: var(--muted); align-self: center; }
-  main { max-width: 640px; margin: 0 auto; padding: 12px 14px 0; }
+  main { max-width: 640px; margin: 0 auto; padding: 12px 14px 45vh; }
   .pill-rows { margin-bottom: 12px; }
   .pill-row {
     display: flex;
@@ -2544,8 +2544,16 @@ alsoFor: '亦用於：{names}',
      shopEl.querySelectorAll('[data-shop-group]').forEach(function (h) {
        h.addEventListener('click', function () {
          if (!state.shopCollapsed) state.shopCollapsed = {};
-         state.shopCollapsed[h.dataset.shopGroup] = !state.shopCollapsed[h.dataset.shopGroup];
+         var expanding = state.shopCollapsed[h.dataset.shopGroup];
+         state.shopCollapsed[h.dataset.shopGroup] = !expanding;
          renderPlan();
+         if (expanding) {
+           var head = shopEl.querySelector('[data-shop-group="' + h.dataset.shopGroup + '"]');
+           if (head) {
+             var y = head.getBoundingClientRect().top + window.scrollY - 70;
+             window.scrollTo({ top: y, behavior: 'smooth' });
+           }
+         }
        });
      });
      shopEl.querySelectorAll('[data-shop-set]').forEach(function (b) {
