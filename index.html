@@ -2481,7 +2481,132 @@
     $('detailBackdrop').hidden = false;
   }
 
-function load() {
+// Recipe detail opened from a plan item, for cooking reference.
+  // Ingredient quantities scale to the plan item's servings (cap 6);
+  // photos / ingredients / tips sit collapsed in one toggle row,
+  // method stays expanded. Photos open in the lightbox on tap.
+  function openDetail(name, servings) {
+    var recipe = recipeByName(name);
+    if (!recipe) return;
+    var isBB = (recipe['對象'] || 'BB') === 'BB';
+    var baseline = parseInt(recipe['人數基準'], 10) || (isBB ? 1 : 3);
+    var serv = isBB ? 1 : Math.min(6, servings || baseline);
+    var scale = serv / baseline;
+    var displayName = langName(recipe);
+    var zhLines = splitIngredients(recipe['中文材料']);
+    var langLines = splitIngredients(langField(recipe, '材料'));
+    var methodLines = splitSteps(langField(recipe, '做法'));
+    var note = langNote(recipe);
+    var orig = recipe['原文連結'] || '';
+    var extras = (state.extraImages[name] || []).slice()
+      .sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+    var photos = [];
+    if (recipe['圖片URL']) photos.push({ url: recipe['圖片URL'], note: '' });
+    extras.forEach(function (im) { photos.push({ url: im.url, note: im.note || '' }); });
+
+    var photosPanel = '';
+    if (photos.length === 1) {
+      photosPanel = '<img class="main detail-photo" src="' + esc(photos[0].url) + '" alt="' + esc(displayName) + '">';
+    } else if (photos.length > 1) {
+      photosPanel = '<div class="carousel"><div class="slides">' + photos.map(function (ph) {
+        return '<img class="detail-photo" src="' + esc(ph.url) + '" alt="' + esc(displayName) +
+          '" data-note="' + esc(ph.note) + '">';
+      }).join('') + '</div><div class="dots">' + photos.map(function (ph, i) {
+        return '<button type="button" data-dot="' + i + '"' + (i === 0 ? ' class="active"' : '') +
+          ' aria-label="' + (i + 1) + ' / ' + photos.length + '"></button>';
+      }).join('') + '</div><div class="slide-caption"></div></div>';
+    }
+    var ingPanel = '<div class="chips">' + zhLines.map(function (line, i) {
+      var parsed = parseIngredient(line);
+      var display = parsed.name;
+      if (state.lang !== 'zh' && langLines[i]) {
+        display = String(langLines[i]).replace(/[0-9].*$/, '').trim() || parsed.name;
+      }
+      var qtyText = parsed.qty !== null ? formatQty(parsed.qty * scale) + parsed.unit : '';
+      return '<span class="chip static">' + esc(display + (qtyText ? ' ' + qtyText : '')) + '</span>';
+    }).join('') + '</div>';
+    var tipsPanel = '';
+    if (!isBB && state.lang === 'zh' && recipe['貼士']) {
+      tipsPanel = '<div class="tips">' + String(recipe['貼士']).split('；')
+        .filter(function (tip) { return tip.trim(); })
+        .map(function (tip) { return '<div>' + esc(tip.trim()) + '</div>'; }).join('') + '</div>';
+    }
+
+    var html = '<div class="card-title">' + esc(displayName) + '</div>';
+    if (!isBB) {
+      html += '<div class="meta" style="color:var(--muted);font-size:13px">' +
+        esc(t('servingsN').replace('{n}', serv) + ' (×' + (Math.round(scale * 100) / 100) + ')') + '</div>';
+    }
+    html += '<div class="fold-group"><div class="fold-row">' +
+      (photosPanel ? '<button type="button" class="fold-btn" data-fold="photos">' + esc(t('photos')) + ' ▸</button>' : '') +
+      '<button type="button" class="fold-btn" data-fold="ing">' + esc(t('ingredients')) + ' ▸</button>' +
+      (tipsPanel ? '<button type="button" class="fold-btn" data-fold="tips">' + esc(t('tips')) + ' ▸</button>' : '') +
+      '</div>' +
+      (photosPanel ? '<div class="fold-panel" data-panel="photos" hidden>' + photosPanel + '</div>' : '') +
+      '<div class="fold-panel" data-panel="ing" hidden>' + ingPanel + '</div>' +
+      (tipsPanel ? '<div class="fold-panel" data-panel="tips" hidden>' + tipsPanel + '</div>' : '') +
+      '</div>';
+    if (methodLines.length) {
+      html += '<h3>' + esc(t('method')) + '</h3><ol>' + methodLines.map(function (line) {
+        return '<li>' + esc(line) + '</li>';
+      }).join('') + '</ol>';
+    }
+    if (note) {
+      html += '<div class="note"><strong>' + esc(t('note')) + '：</strong>' + esc(note) + '</div>';
+    }
+    if (orig) {
+      html += '<div class="actions"><a class="orig-btn" href="' + esc(orig) +
+        '" target="_blank" rel="noopener">' + esc(t('original')) + ' ↗</a></div>';
+    }
+    $('detailBody').innerHTML = html;
+    $('detailBackdrop').hidden = false;
+    // Fold toggles + carousel + lightbox, same behaviour as cards.
+    var group = $('detailBody').querySelector('.fold-group');
+    group.querySelectorAll('.fold-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var panel = group.querySelector('[data-panel="' + btn.dataset.fold + '"]');
+        var opening = panel.hidden;
+        group.querySelectorAll('.fold-panel').forEach(function (p) { p.hidden = true; });
+        group.querySelectorAll('.fold-btn').forEach(function (b) {
+          b.classList.remove('on');
+          b.textContent = b.textContent.replace('▾', '▸');
+        });
+        if (opening) {
+          panel.hidden = false;
+          btn.classList.add('on');
+          btn.textContent = btn.textContent.replace('▸', '▾');
+        }
+      });
+    });
+    var car = $('detailBody').querySelector('.carousel');
+    if (car) {
+      var slides = car.querySelector('.slides');
+      var dots = Array.prototype.slice.call(car.querySelectorAll('.dots button'));
+      var caption = car.querySelector('.slide-caption');
+      var imgs = slides.querySelectorAll('img');
+      var syncDots = function () {
+        var i = Math.round(slides.scrollLeft / slides.clientWidth) || 0;
+        if (i >= imgs.length) i = imgs.length - 1;
+        dots.forEach(function (d, j) { d.classList.toggle('active', j === i); });
+        if (caption) caption.textContent = imgs[i] ? (imgs[i].dataset.note || '') : '';
+      };
+      slides.addEventListener('scroll', syncDots, { passive: true });
+      dots.forEach(function (d, i) {
+        d.addEventListener('click', function () {
+          slides.scrollTo({ left: i * slides.clientWidth, behavior: 'smooth' });
+        });
+      });
+      syncDots();
+    }
+    var detailImgs = Array.prototype.slice.call($('detailBody').querySelectorAll('.detail-photo'));
+    detailImgs.forEach(function (img, i) {
+      img.addEventListener('click', function () {
+        openLightbox(detailImgs.map(function (x) { return x.src; }), i);
+      });
+    });
+  }
+
+  function load() {
     var statusEl = $('status');
     statusEl.className = 'status';
     statusEl.textContent = t('loading');
