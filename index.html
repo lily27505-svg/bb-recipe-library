@@ -457,13 +457,13 @@
     border-radius: 999px; padding: 13px 18px; font-size: 16px; font-weight: 700;
     cursor: pointer; font-family: inherit;
   }
-  .fold-row { display: flex; gap: 8px; margin-top: 14px; }
+  .fold-row { display: flex; gap: 22px; margin-top: 12px; }
   .fold-btn {
-    flex: 1; border: 1px solid var(--border); background: var(--bg); color: var(--text);
-    border-radius: 999px; padding: 9px 6px; font-size: 14px; font-weight: 600;
-    cursor: pointer; font-family: inherit; white-space: nowrap;
+    border: none; background: none; color: var(--text); padding: 2px 0;
+    font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit;
+    white-space: nowrap;
   }
-  .fold-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .fold-btn.on { color: var(--accent); }
   .fold-panel { margin-top: 10px; }
   .fold-panel[hidden] { display: none; }
   .modal .field { margin: 12px 0; text-align: left; font-size: 14px; }
@@ -1321,8 +1321,10 @@
           return '<li>' + esc(line) + '</li>';
         }).join('') + '</ol>';
         var tipsPanel = '';
-        if (state.lang === 'zh' && recipe['貼士']) {
-          tipsPanel = '<div class="tips">' + String(recipe['貼士']).split('；')
+        var tipsText = state.lang === 'en' ? recipe['英文貼士']
+          : state.lang === 'id' ? recipe['印尼文貼士'] : recipe['貼士'];
+        if (tipsText) {
+          tipsPanel = '<div class="tips">' + String(tipsText).split('；')
             .filter(function (tip) { return tip.trim(); })
             .map(function (tip) { return '<div>' + esc(tip.trim()) + '</div>'; }).join('') + '</div>';
         }
@@ -2526,8 +2528,10 @@
       return '<span class="chip static">' + esc(display + (qtyText ? ' ' + qtyText : '')) + '</span>';
     }).join('') + '</div>';
     var tipsPanel = '';
-    if (!isBB && state.lang === 'zh' && recipe['貼士']) {
-      tipsPanel = '<div class="tips">' + String(recipe['貼士']).split('；')
+    var tipsText = state.lang === 'en' ? recipe['英文貼士']
+      : state.lang === 'id' ? recipe['印尼文貼士'] : recipe['貼士'];
+    if (!isBB && tipsText) {
+      tipsPanel = '<div class="tips">' + String(tipsText).split('；')
         .filter(function (tip) { return tip.trim(); })
         .map(function (tip) { return '<div>' + esc(tip.trim()) + '</div>'; }).join('') + '</div>';
     }
@@ -2554,10 +2558,11 @@
     if (note) {
       html += '<div class="note"><strong>' + esc(t('note')) + '：</strong>' + esc(note) + '</div>';
     }
-    if (orig) {
-      html += '<div class="actions"><a class="orig-btn" href="' + esc(orig) +
-        '" target="_blank" rel="noopener">' + esc(t('original')) + ' ↗</a></div>';
-    }
+    html += '<div class="actions">' +
+      (orig ? '<a class="orig-btn" href="' + esc(orig) +
+        '" target="_blank" rel="noopener">' + esc(t('original')) + ' ↗</a>' : '') +
+      '<button type="button" class="report-btn" data-recipe="' + esc(name) + '">' +
+      esc(t('reportBtn')) + '</button></div>';
     $('detailBody').innerHTML = html;
     $('detailBackdrop').hidden = false;
     // Fold toggles + carousel + lightbox, same behaviour as cards.
@@ -2597,6 +2602,10 @@
         });
       });
       syncDots();
+    }
+    var reportBtn = $('detailBody').querySelector('.report-btn');
+    if (reportBtn) {
+      reportBtn.addEventListener('click', function () { onReportClick(reportBtn.dataset.recipe); });
     }
     var detailImgs = Array.prototype.slice.call($('detailBody').querySelectorAll('.detail-photo'));
     detailImgs.forEach(function (img, i) {
