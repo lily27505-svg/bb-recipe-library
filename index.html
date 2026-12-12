@@ -412,6 +412,23 @@
   }
   .modal textarea[hidden] { display: none; }
   .pill-row[hidden], .legend[hidden] { display: none; }
+  /* Floating back-to-top button, appears once scrolled down. */
+  .to-top {
+    position: fixed;
+    right: 16px;
+    bottom: 20px;
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.22);
+    z-index: 40;
+    font-family: inherit;
+  }
+  .to-top[hidden] { display: none; }
   footer { text-align: center; color: var(--muted); font-size: 12px; padding: 8px 16px; }
 </style>
 </head>
@@ -478,6 +495,7 @@
   <span class="lb-count" id="lightboxCount"></span>
 </div>
 <footer id="footer"></footer>
+<button type="button" class="to-top" id="toTopBtn" aria-label="Back to top" hidden>↑</button>
 
 <script>
 (function () {
@@ -1664,9 +1682,13 @@
   function onScroll() {
     var header = document.querySelector('header.sticky');
     if (header) header.classList.toggle('compact', window.scrollY > 60);
+    $('toTopBtn').hidden = window.scrollY <= 400;
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
+  $('toTopBtn').addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
 
   $('triedAddBtn').addEventListener('click', onAddTried);
   $('triedInput').addEventListener('keydown', function (ev) {
