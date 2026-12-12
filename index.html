@@ -505,7 +505,7 @@
       triedBtn: '食過啦',
       undoBtn: '取消食過',
       triedOn: '已試過',
-      footer: '撳「食過啦／煮過啦」會記錄低邊個試過',
+      footer: 'BB 區撳「食過啦」會記錄低邊個試過',
       saving: '儲存中…',
       confirmMarkTried: '標記「{name}」為已試過？',
       confirmUnmarkTried: '取消「{name}」的已試過標記？',
@@ -570,7 +570,7 @@
       triedBtn: 'Tried it!',
       undoBtn: 'Undo tried',
       triedOn: 'Tried on',
-      footer: 'Tapping "Tried it!" / "Cooked it!" records who tried it',
+      footer: 'Tapping "Tried it!" in the Baby section records who tried it',
       saving: 'Saving…',
       confirmMarkTried: 'Mark "{name}" as tried?',
       confirmUnmarkTried: 'Remove "{name}" from tried ingredients?',
@@ -635,7 +635,7 @@
       triedBtn: 'Sudah coba',
       undoBtn: 'Batalkan',
       triedOn: 'Sudah coba pada',
-      footer: 'Tekan "Sudah coba" / "Sudah dimasak" untuk mencatat siapa yang mencoba',
+      footer: 'Tekan "Sudah coba" di bagian Bayi untuk mencatat siapa yang mencoba',
       saving: 'Menyimpan…',
       confirmMarkTried: 'Tandai "{name}" sebagai sudah dicoba?',
       confirmUnmarkTried: 'Hapus "{name}" dari bahan yang sudah dicoba?',
@@ -900,6 +900,9 @@
     $('pillMethod').hidden = isBB;
     $('pillOccasion').hidden = isBB;
     $('pillSeason').hidden = isBB;
+    // Tried marking is BB-only; adult recipes never write to 食過未,
+    // so the BB database stays clean.
+    $('pillTried').hidden = !isBB;
     pillRow($('pillAge'), orderAges(ages), state.filterAges, function (v) {
       toggleIn(state.filterAges, v);
       buildPillRows(); render();
@@ -943,7 +946,7 @@
         if (state.filterOccasions.length && state.filterOccasions.indexOf(r['食用場景']) === -1) return false;
         if (state.filterSeasons.length && state.filterSeasons.indexOf(r['季節']) === -1) return false;
       }
-      if (state.filterTried.length && state.filterTried.indexOf(isTried(r) ? 'yes' : 'no') === -1) return false;
+      if (state.filterTried.length && isBB && state.filterTried.indexOf(isTried(r) ? 'yes' : 'no') === -1) return false;
       return true;
     });
   }
@@ -1033,7 +1036,6 @@
         if (recipe['烹調方式']) html += '<span class="tag">' + esc(metaName(recipe['烹調方式'])) + '</span>';
         if (recipe['食用場景']) html += '<span class="tag">' + esc(metaName(recipe['食用場景'])) + '</span>';
         if (recipe['季節']) html += '<span class="tag">' + esc(metaName(recipe['季節'])) + '</span>';
-        if (tried) html += '<span class="tag tried">' + esc(t('cookedYes')) + ' · ' + esc(recipe['食過未']) + '</span>';
       }
       html += '</div>';
       // Adult intro/tips are stored in Chinese only for now.
@@ -1095,11 +1097,12 @@
         html += '<div class="note"><strong>' + esc(t('note')) + '：</strong>' + esc(note) + '</div>';
       }
       html += '<div class="actions">';
-      var btnLabel = isBB
-        ? (tried ? t('undoBtn') : t('triedBtn'))
-        : (tried ? t('undoCookedBtn') : t('cookedBtn'));
+      // Only BB cards get the tried button. Adult cards have no marking
+      // at all, so nothing adult ever writes into the BB data.
+      if (isBB) {
       html += '<button class="tried-btn' + (tried ? ' undo' : '') + '" data-recipe="' + esc(name) + '" data-tried="' + (tried ? '1' : '0') + '">' +
-        esc(btnLabel) + '</button>';
+          esc(tried ? t('undoBtn') : t('triedBtn')) + '</button>';
+      }
       if (orig) {
         html += '<a class="orig-btn" href="' + esc(orig) + '" target="_blank" rel="noopener">' + esc(t('original')) + ' ↗</a>';
       }
