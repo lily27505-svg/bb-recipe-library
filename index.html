@@ -2103,6 +2103,19 @@
     return { name: name, qty: qty, unit: m[2] };
   }
 
+  // Units: weight/volume/spoon in English everywhere; count units
+  // Chinese in zh mode, English in en/id mode.
+  var UNIT_EN = { '克': 'g', '毫升': 'ml', '公升': 'L', '茶匙': 'tsp', '湯匙': 'tbsp',
+    '安士': 'oz', '磅': 'lb', '斤': 'catty', '両': 'tael' };
+  var UNIT_COUNT_EN = { '隻': 'pc', '個': 'pc', '條': 'pc', '粒': 'pc', '片': 'slice',
+    '朵': 'pc', '瓣': 'clove', '棵': 'pc', '束': 'bunch', '塊': 'pc', '件': 'pc',
+    '尾': 'pc', '包': 'pack', '盒': 'box', '罐': 'can', '杯': 'cup', '碗': 'bowl' };
+  function displayUnit(unit) {
+    if (!unit) return '';
+    if (UNIT_EN[unit]) return UNIT_EN[unit];
+    if (state.lang !== 'zh' && UNIT_COUNT_EN[unit]) return UNIT_COUNT_EN[unit];
+    return unit;
+  }
   function formatQty(q) {
     var r = Math.round(q * 10) / 10;
     return String(r % 1 === 0 ? Math.round(r) : r);
@@ -2160,7 +2173,7 @@
     shopEl.innerHTML = items.map(function (it) {
       var st = state.shoppingStates[it.name] || '';
       var cls = st === '已有' ? ' have' : (st === '已購' ? ' bought' : '');
-      var qtyText = it.hasQty ? formatQty(it.qty) + it.unit : '';
+      var qtyText = it.hasQty ? formatQty(it.qty) + displayUnit(it.unit) : '';
       var aud = Object.keys(it.audiences).map(function (a) {
         return a === 'BB' ? t('audienceBB') : t('audienceAdult');
       }).join(' + ');
@@ -2351,7 +2364,7 @@
     shopEl.innerHTML = visible.map(function (it) {
       var st = shopStateOf(it.name);
       var cls = it.allCovered || st === '已購' ? ' bought' : (st === '已有' ? ' have' : '');
-      var qtyText = it.hasQty && it.qtyToBuy > 0 ? formatQty(it.qtyToBuy) + it.unit : '';
+      var qtyText = it.hasQty && it.qtyToBuy > 0 ? formatQty(it.qtyToBuy) + displayUnit(it.unit) : '';
       var aud = Object.keys(it.audiences).map(function (a) {
         return a === 'BB' ? t('audienceBB') : t('audienceAdult');
       }).join(' + ');
@@ -2388,7 +2401,7 @@
     if (state.overlapOpen) {
       html += '<div class="ob-body">' + overlaps.map(function (o) {
         var together = o.note.together.indexOf(o.scope) !== -1;
-        var qtyText = o.item.hasQty ? formatQty(o.item.scopes[o.scope]) + o.item.unit : '';
+        var qtyText = o.item.hasQty ? formatQty(o.item.scopes[o.scope]) + displayUnit(o.item.unit) : '';
         return '<div class="overlap-item"><div class="grow">' +
           '<div>' + esc(o.item.display) + (qtyText ? ' <span class="qty">' + esc(qtyText) + '</span>' : '') + '</div>' +
           '<div class="meta">' + esc(t('alsoNeededFor').replace('{scopes}', scopeLabel(o.scope))) + '</div></div>' +
@@ -2524,7 +2537,7 @@
       if (state.lang !== 'zh' && langLines[i]) {
         display = String(langLines[i]).replace(/[0-9].*$/, '').trim() || parsed.name;
       }
-      var qtyText = parsed.qty !== null ? formatQty(parsed.qty * scale) + parsed.unit : '';
+      var qtyText = parsed.qty !== null ? formatQty(parsed.qty * scale) + displayUnit(parsed.unit) : '';
       return '<span class="chip static">' + esc(display + (qtyText ? ' ' + qtyText : '')) + '</span>';
     }).join('') + '</div>';
     var tipsPanel = '';
