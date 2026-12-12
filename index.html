@@ -35,22 +35,28 @@
     border-bottom: 1px solid var(--border);
     transition: padding 0.2s ease;
   }
-  /* Scrolled down: shrink the header so it stops hogging the screen.
-     Title, subtitle and the "who is using" label hide; the two switcher
-     rows sit side by side (wrapping on narrow phones). Back at the top
-     the full header returns. */
+  /* Scrolled down: shrink the header to ONE line so it stops hogging
+     the screen. Title, subtitle and the "who is using" label hide; the
+     three switchers sit side by side with smaller buttons, scrolling
+     sideways if the phone is too narrow. Back at the top the full
+     header returns. */
   header.sticky.compact {
-    padding: 8px 12px 6px;
+    padding: 6px 8px;
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
-    justify-content: center;
-    gap: 6px 10px;
+    justify-content: flex-start;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
+  header.sticky.compact::-webkit-scrollbar { display: none; }
   header.sticky.compact h1,
   header.sticky.compact .subtitle,
   header.sticky.compact .person-label { display: none; }
-  header.sticky.compact .row { margin-top: 0 !important; }
+  header.sticky.compact .row { margin-top: 0 !important; flex: 0 0 auto; }
+  header.sticky.compact .seg button { padding: 4px 9px; font-size: 12px; white-space: nowrap; }
   h1 { font-size: 22px; text-align: center; }
   .subtitle { text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 10px; }
   .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
@@ -425,6 +431,8 @@
       <button data-audience="大人"></button>
       <button data-audience="BB"></button>
     </div>
+  </div>
+  <div class="row" style="margin-top:8px">
     <span class="person-label" id="personLabel"></span>
     <div class="seg" id="personSeg" role="group" aria-label="Person">
       <button data-person="mama" class="active"></button>
@@ -483,8 +491,8 @@
       title: '食譜庫',
       subtitleBB: 'BB 食譜 · 三語對照',
       subtitleAdult: '大人食譜 · 三語對照',
-      audienceBB: 'BB',
-      audienceAdult: '大人',
+      audienceBB: 'BB菜單',
+      audienceAdult: '大人菜單',
       personLabel: '邊個用緊？',
       personMama: '媽媽',
       personTini: 'Tini',
@@ -548,8 +556,8 @@
       title: 'Recipe Library',
       subtitleBB: 'BB recipes · in three languages',
       subtitleAdult: 'Adult recipes · in three languages',
-      audienceBB: 'Baby',
-      audienceAdult: 'Adults',
+      audienceBB: 'Baby menu',
+      audienceAdult: 'Adult menu',
       personLabel: 'Who is using?',
       personMama: 'Mum',
       personTini: 'Tini',
@@ -613,8 +621,8 @@
       title: 'Buku Resep',
       subtitleBB: 'Resep BB · tiga bahasa',
       subtitleAdult: 'Resep dewasa · tiga bahasa',
-      audienceBB: 'Bayi',
-      audienceAdult: 'Dewasa',
+      audienceBB: 'Menu bayi',
+      audienceAdult: 'Menu dewasa',
       personLabel: 'Siapa yang memakai?',
       personMama: 'Ibu',
       personTini: 'Tini',
@@ -932,22 +940,24 @@
     });
   }
 
-  // Each row supports multi-select: a recipe passes if its value is one of
-  // the selected pills in that row; an empty row means no filtering there.
+  // Filter logic is OR, not AND (Cheng's rule): a recipe shows if it
+  // matches ANY selected pill in any row. Nothing selected = show all.
   function filteredRecipes() {
     var isBB = state.audience === 'BB';
     return state.recipes.filter(function (r) {
       if ((r['對象'] || 'BB') !== state.audience) return false;
+      var checks = [];
       if (isBB) {
-        if (state.filterAges.length && state.filterAges.indexOf(r['月齡']) === -1) return false;
-        if (state.filterMeals.length && state.filterMeals.indexOf(r['餐別']) === -1) return false;
+        if (state.filterAges.length) checks.push(state.filterAges.indexOf(r['月齡']) !== -1);
+        if (state.filterMeals.length) checks.push(state.filterMeals.indexOf(r['餐別']) !== -1);
+        if (state.filterTried.length) checks.push(state.filterTried.indexOf(isTried(r) ? 'yes' : 'no') !== -1);
       } else {
-        if (state.filterMethods.length && state.filterMethods.indexOf(r['烹調方式']) === -1) return false;
-        if (state.filterOccasions.length && state.filterOccasions.indexOf(r['食用場景']) === -1) return false;
-        if (state.filterSeasons.length && state.filterSeasons.indexOf(r['季節']) === -1) return false;
+        if (state.filterMethods.length) checks.push(state.filterMethods.indexOf(r['烹調方式']) !== -1);
+        if (state.filterOccasions.length) checks.push(state.filterOccasions.indexOf(r['食用場景']) !== -1);
+        if (state.filterSeasons.length) checks.push(state.filterSeasons.indexOf(r['季節']) !== -1);
       }
-      if (state.filterTried.length && isBB && state.filterTried.indexOf(isTried(r) ? 'yes' : 'no') === -1) return false;
-      return true;
+      if (!checks.length) return true;
+      return checks.some(function (c) { return c; });
     });
   }
 
