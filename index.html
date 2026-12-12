@@ -861,7 +861,10 @@
     filterMethods: [],
     filterOccasions: [],
     filterSeasons: [],
-    filterTried: []
+    filterTried: [],
+    view: 'recipes',
+    plan: [],
+    shoppingStates: {}
   };
 
   var $ = function (id) { return document.getElementById(id); };
@@ -1001,11 +1004,20 @@
       b.classList.toggle('active', b.dataset.person === state.person);
       b.textContent = b.dataset.person === 'mama' ? t('personMama') : t('personTini');
     });
+    document.querySelectorAll('#viewSeg button').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.view === state.view);
+      b.textContent = b.dataset.view === 'plan' ? t('viewPlan') : t('viewRecipes');
+    });
     // Tried-ingredients section belongs to the BB section only.
-    if (state.recipes.length) $('triedSection').hidden = state.audience !== 'BB';
+    if (state.recipes.length) $('triedSection').hidden = state.audience !== 'BB' || state.view !== 'recipes';
+    $('planSection').hidden = state.view !== 'plan';
+    $('cards').hidden = state.view !== 'recipes';
+    document.querySelector('.pill-rows').hidden = state.view !== 'recipes';
+    if (state.view !== 'recipes') $('legend').hidden = true;
     buildPillRows();
     renderTriedSection();
     render();
+    renderPlan();
   }
 
   function ageMonths(label) {
@@ -1274,6 +1286,7 @@
       html += '<button class="tried-btn' + (tried ? ' undo' : '') + '" data-recipe="' + esc(name) + '" data-tried="' + (tried ? '1' : '0') + '">' +
           esc(tried ? t('undoBtn') : t('triedBtn')) + '</button>';
       }
+      html += '<button type="button" class="add-plan-btn" data-recipe="' + esc(name) + '">' + esc(t('addToPlan')) + '</button>';
       if (orig) {
         html += '<a class="orig-btn" href="' + esc(orig) + '" target="_blank" rel="noopener">' + esc(t('original')) + ' ↗</a>';
       }
@@ -1285,6 +1298,9 @@
 
     wrap.querySelectorAll('.tried-btn').forEach(function (btn) {
       btn.addEventListener('click', function () { onTriedClick(btn); });
+    });
+    wrap.querySelectorAll('.add-plan-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () { onAddToPlan(btn.dataset.recipe); });
     });
     wrap.querySelectorAll('.report-btn').forEach(function (btn) {
       btn.addEventListener('click', function () { onReportClick(btn.dataset.recipe); });
@@ -1783,11 +1799,14 @@
       state.triedRows = data.tried || [];
       state.triedNames = state.triedRows.map(function (row) { return row['食材中文']; })
         .filter(function (n) { return n && String(n).trim(); });
+      state.plan = data.plan || [];
+      state.shoppingStates = data.shoppingStates || {};
       statusEl.textContent = '';
-      $('triedSection').hidden = state.audience !== 'BB';
+      $('triedSection').hidden = state.audience !== 'BB' || state.view !== 'recipes';
       renderTriedSection();
       buildPillRows();
       render();
+      renderPlan();
     }).catch(function () {
       statusEl.className = 'status error';
       statusEl.innerHTML = esc(t('error')) + '<br><button id="retryBtn">' + esc(t('retry')) + '</button>';
@@ -1816,6 +1835,13 @@
       applyI18n();
     });
   });
+  document.querySelectorAll('#viewSeg button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.view = b.dataset.view;
+      applyI18n();
+      window.scrollTo({ top: 0 });
+    });
+  });
   // Shrink the sticky header once the user scrolls down, so the title and
   // switchers stop hogging the screen; full header returns at the top.
   function onScroll() {
@@ -1842,6 +1868,18 @@
   $('lightboxNext').addEventListener('click', function (ev) { ev.stopPropagation(); stepLightbox(1); });
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape' && !$('lightbox').hidden) closeLightbox();
+  });
+
+  $('servMinus').addEventListener('click', function () {
+    if (planModalServings > 1) { planModalServings--; updateServVal(); }
+  });
+  $('servPlus').addEventListener('click', function () {
+    if (planModalServings < 6) { planModalServings++; updateServVal(); }
+  });
+  $('planModalCancel').addEventListener('click', closePlanModal);
+  $('planModalOk').addEventListener('click', submitPlanModal);
+  $('planModalBackdrop').addEventListener('click', function (ev) {
+    if (ev.target === $('planModalBackdrop')) closePlanModal();
   });
 
   applyI18n();
