@@ -471,6 +471,23 @@
   }
   .stepper .val { font-size: 16px; font-weight: 600; min-width: 86px; text-align: center; }
   .cap-note { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .shop-scopes { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
+  .scope-chip {
+    border: 1px solid var(--border); background: var(--card); color: var(--muted);
+    border-radius: 999px; padding: 7px 14px; font-size: 13px; cursor: pointer; font-family: inherit;
+  }
+  .scope-chip.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .overlap-banner { border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; font-size: 14px; }
+  .overlap-banner.red { background: #fdeeee; border: 1px solid #f3c2c2; color: #8c2b2b; }
+  .overlap-banner.yellow { background: #fdf6e0; border: 1px solid #eee0ae; color: #7a6414; padding: 8px 14px; font-size: 13px; }
+  .overlap-banner .ob-head { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; }
+  .overlap-banner .ob-body { margin-top: 10px; }
+  .overlap-item {
+    display: flex; align-items: center; gap: 8px; padding: 8px 0;
+    border-top: 1px solid rgba(0,0,0,0.08);
+  }
+  .overlap-item .grow { flex: 1; min-width: 0; }
+  .overlap-item .meta { font-size: 12px; opacity: 0.8; }
   footer { text-align: center; color: var(--muted); font-size: 12px; padding: 8px 16px; }
 </style>
 </head>
@@ -531,6 +548,8 @@
     <h2 id="planTitle"></h2>
     <div id="planList"></div>
     <h2 id="shoppingTitle"></h2>
+    <div class="shop-scopes" id="shopScopes"></div>
+    <div id="overlapBanner"></div>
     <div id="shoppingList"></div>
   </section>
 </main>
@@ -665,7 +684,14 @@
       stateNeed: '未買',
       stateHave: '屋企有',
       stateBought: '已買',
-      fromRecipes: '用於：{names}'
+      fromRecipes: '用於：{names}',
+      scopeThisWeek: '本週',
+      overlapTitle: '有 {n} 樣食材同未揀嘅範圍重覆，撳開逐樣決定一併買定唔買',
+      overlapHandled: '重覆食材已處理（{n} 樣），撳開可以修改',
+      buyTogether: '一併買',
+      notTogether: '唔買埋',
+      boughtOn: '已於 {date} 購買',
+      alsoNeededFor: '同時用於：{scopes}'
     },
     en: {
       title: 'Recipe Library',
@@ -751,7 +777,14 @@
       stateNeed: 'To buy',
       stateHave: 'Have it',
       stateBought: 'Bought',
-      fromRecipes: 'For: {names}'
+      fromRecipes: 'For: {names}',
+      scopeThisWeek: 'This week',
+      overlapTitle: '{n} ingredients overlap with unselected scopes — tap to decide each',
+      overlapHandled: 'Overlaps handled ({n}) — tap to change',
+      buyTogether: 'Buy together',
+      notTogether: 'Not now',
+      boughtOn: 'Bought on {date}',
+      alsoNeededFor: 'Also needed for: {scopes}'
     },
     id: {
       title: 'Buku Resep',
@@ -837,7 +870,14 @@
       stateNeed: 'Belum beli',
       stateHave: 'Sudah ada',
       stateBought: 'Sudah beli',
-      fromRecipes: 'Untuk: {names}'
+      fromRecipes: 'Untuk: {names}',
+      scopeThisWeek: 'Minggu ini',
+      overlapTitle: '{n} bahan tumpang tindih dengan rentang lain — ketuk untuk memutuskan',
+      overlapHandled: 'Tumpang tindih sudah diatur ({n}) — ketuk untuk mengubah',
+      buyTogether: 'Beli sekalian',
+      notTogether: 'Tidak',
+      boughtOn: 'Dibeli pada {date}',
+      alsoNeededFor: 'Juga untuk: {scopes}'
     }
   };
 
@@ -864,7 +904,9 @@
     filterTried: [],
     view: 'recipes',
     plan: [],
-    shoppingStates: {}
+    shoppingStates: {},
+    shopScopes: null,
+    overlapOpen: false
   };
 
   var $ = function (id) { return document.getElementById(id); };
