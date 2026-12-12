@@ -368,8 +368,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 12px 18px;
-    font-size: 16px;
+    padding: 12px 14px;
+    font-size: 15px;
     font-weight: bold;
     border-radius: 10px;
     border: 1.5px solid var(--border);
@@ -390,6 +390,7 @@
     background: var(--green);
     color: #fff;
     cursor: pointer;
+   white-space: nowrap;
   }
   .tried-btn.undo { background: #b9b0a4; }
   .tried-btn:disabled { opacity: 0.6; cursor: wait; }
@@ -454,8 +455,8 @@
   .plan-empty { color: var(--muted); font-size: 14px; padding: 8px 0; }
   .add-plan-btn {
     flex: 1; border: none; color: #fff; background: var(--accent);
-    border-radius: 999px; padding: 13px 18px; font-size: 16px; font-weight: 700;
-    cursor: pointer; font-family: inherit;
+    border-radius: 999px; padding: 13px 14px; font-size: 16px; font-weight: 700;
+    cursor: pointer; font-family: inherit; white-space: nowrap;
   }
   .fold-row { display: flex; gap: 22px; margin-top: 12px; }
   .fold-btn {
@@ -751,7 +752,7 @@
       ingredients: 'Ingredients',
       method: 'Method',
       note: 'Note',
-      original: 'View original',
+      original: 'Original',
       triedBtn: 'Tried it!',
       undoBtn: 'Undo tried',
       triedOn: 'Tried on',
@@ -796,7 +797,7 @@
       viewRecipes: 'Recipes',
       viewPlan: 'Plan',
       viewShopping: 'Shopping',
-      addToPlan: 'Add to plan',
+      addToPlan: '+ Plan',
       planTitle: 'Meal plan',
       shoppingTitle: 'Shopping list (auto)',
       thisWeek: 'Want to try this week (no date yet)',
@@ -846,8 +847,8 @@
       ingredients: 'Bahan',
       method: 'Cara masak',
       note: 'Catatan',
-      original: 'Lihat asli',
-      triedBtn: 'Sudah coba',
+      original: 'Asli',
+      triedBtn: 'Sudah!',
       undoBtn: 'Batalkan',
       triedOn: 'Sudah coba pada',
       footer: 'Tekan "Sudah coba" di bagian Bayi untuk mencatat siapa yang mencoba',
@@ -891,7 +892,7 @@
       viewRecipes: 'Resep',
       viewPlan: 'Rencana',
       viewShopping: 'Belanja',
-      addToPlan: 'Tambah ke rencana',
+      addToPlan: '+ Rencana',
       planTitle: 'Rencana makan',
       shoppingTitle: 'Daftar belanja (otomatis)',
       thisWeek: 'Mau coba minggu ini (belum ada tanggal)',
