@@ -495,6 +495,14 @@
   .method-fold summary::-webkit-details-marker { display: none; }
   .method-fold summary::after { content: ' ▸'; color: var(--accent); }
   .method-fold[open] summary::after { content: ' ▾'; }
+  .detail-modal { max-height: 88vh; overflow-y: auto; text-align: left; position: relative; }
+  .detail-close {
+    position: sticky; top: 0; float: right; width: 34px; height: 34px;
+    border-radius: 50%; border: 1px solid var(--border); background: var(--card);
+    color: var(--text); font-size: 15px; cursor: pointer; font-family: inherit; z-index: 2;
+  }
+  .detail-modal img.main { width: 100%; border-radius: 12px; }
+  .plan-item .name { cursor: pointer; }
   footer { text-align: center; color: var(--muted); font-size: 12px; padding: 8px 16px; }
 </style>
 </head>
@@ -519,6 +527,7 @@
     <div class="seg" id="viewSeg" role="group" aria-label="View">
       <button data-view="recipes"></button>
       <button data-view="plan"></button>
+      <button data-view="shopping"></button>
     </div>
   </div>
   <div class="row" style="margin-top:8px">
@@ -553,7 +562,10 @@
   </section>
   <section class="plan-section" id="planSection" hidden>
     <h2 id="planTitle"></h2>
+    <div class="shop-scopes" id="planScopes"></div>
     <div id="planList"></div>
+  </section>
+  <section class="plan-section" id="shoppingSection" hidden>
     <h2 id="shoppingTitle"></h2>
     <div class="shop-scopes" id="shopScopes"></div>
     <div id="overlapBanner"></div>
@@ -587,6 +599,12 @@
       <button type="button" id="planModalCancel"></button>
       <button type="button" id="planModalOk" class="primary"></button>
     </div>
+  </div>
+</div>
+<div class="modal-backdrop" id="detailBackdrop" hidden>
+  <div class="modal detail-modal" role="dialog">
+    <button type="button" class="detail-close" id="detailClose" aria-label="close">✕</button>
+    <div id="detailBody"></div>
   </div>
 </div>
 <div class="lightbox" id="lightbox" hidden>
@@ -672,7 +690,8 @@
       reportSend: '傳送',
       reportThanks: '收到，謝謝！我哋會跟進修正。',
       viewRecipes: '食譜',
-      viewPlan: '計劃＋購物',
+      viewPlan: '計劃',
+      viewShopping: '購物清單',
       addToPlan: '加入計劃',
       planTitle: '食飯計劃',
       shoppingTitle: '購物清單（自動計）',
@@ -765,7 +784,8 @@
       reportSend: 'Send',
       reportThanks: 'Got it, thank you! We will fix it.',
       viewRecipes: 'Recipes',
-      viewPlan: 'Plan + Shopping',
+      viewPlan: 'Plan',
+      viewShopping: 'Shopping',
       addToPlan: 'Add to plan',
       planTitle: 'Meal plan',
       shoppingTitle: 'Shopping list (auto)',
@@ -858,7 +878,8 @@
       reportSend: 'Kirim',
       reportThanks: 'Terima kasih! Akan kami perbaiki.',
       viewRecipes: 'Resep',
-      viewPlan: 'Rencana + Belanja',
+      viewPlan: 'Rencana',
+      viewShopping: 'Belanja',
       addToPlan: 'Tambah ke rencana',
       planTitle: 'Rencana makan',
       shoppingTitle: 'Daftar belanja (otomatis)',
@@ -913,6 +934,7 @@
     plan: [],
     shoppingStates: {},
     shopScopes: null,
+    planScopes: null,
     overlapOpen: false
   };
 
@@ -1055,11 +1077,13 @@
     });
     document.querySelectorAll('#viewSeg button').forEach(function (b) {
       b.classList.toggle('active', b.dataset.view === state.view);
-      b.textContent = b.dataset.view === 'plan' ? t('viewPlan') : t('viewRecipes');
+      b.textContent = b.dataset.view === 'plan' ? t('viewPlan')
+        : (b.dataset.view === 'shopping' ? t('viewShopping') : t('viewRecipes'));
     });
     // Tried-ingredients section belongs to the BB section only.
     if (state.recipes.length) $('triedSection').hidden = state.audience !== 'BB' || state.view !== 'recipes';
     $('planSection').hidden = state.view !== 'plan';
+    $('shoppingSection').hidden = state.view !== 'shopping';
     $('cards').hidden = state.view !== 'recipes';
     document.querySelector('.pill-rows').hidden = state.view !== 'recipes';
     if (state.view !== 'recipes') $('legend').hidden = true;
