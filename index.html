@@ -1450,7 +1450,7 @@
       .replace(/[（(][^）)]*[）)]/g, '')
       .replace(/[0-9.]+/g, '')
       .replace(/(茶匙|湯匙|少許|適量|約)/g, '')
-      .replace(/(g|ml|隻|個|條|粒|杯|碗|片|朵|瓣)/g, '')
+      .replace(/(克|毫升|公升|安士|g|ml|隻|個|條|粒|杯|碗|片|朵|瓣)/g, '')
       .replace(/[\/／\s]+/g, ' ')
       .trim();
   }
@@ -1995,7 +1995,7 @@
   // Alternatives ("清水／寶寶高湯10ml") use the first option.
   function parseIngredient(line) {
     var first = String(line || '').split(/[／\/]/)[0].trim();
-    var m = first.match(/(\d+\s*\/\s*\d+|\d+(?:\.\d+)?)\s*(g|ml|茶匙|湯匙|隻|個|條|粒|杯|碗|片|朵|瓣|斤|両|包|盒|罐|棵|束|塊|件|尾|磅|kg|L)/i);
+    var m = first.match(/(\d+\s*\/\s*\d+|\d+(?:\.\d+)?)\s*(克|毫升|g|ml|茶匙|湯匙|隻|個|條|粒|杯|碗|片|朵|瓣|斤|両|包|盒|罐|棵|束|塊|件|尾|磅|kg|L)/i);
     var name = ingredientName(first);
     if (!m) return { name: name, qty: null, unit: '' };
     var qtyText = m[1].replace(/\s/g, '');
