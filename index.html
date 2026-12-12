@@ -1782,6 +1782,259 @@
     showLightbox();
   }
 
+  // ---- Meal plan + shopping list (Phase B) ----
+  // Plan items live in the Sheet (食飯計劃); blank date = "want to try
+  // this week". Servings cap at 6 per dish: more people means more
+  // dishes, not a bigger pot. The shopping list is computed here from
+  // uncooked plan items, BB and adult combined; only each ingredient's
+  // state (to buy / have it / bought) is stored in the Sheet.
+
+  function recipeByName(name) {
+    return state.recipes.find(function (r) { return r['中文名'] === name; });
+  }
+
+  function personName(code) {
+    return code === 'mama' ? t('personMama') : t('personTini');
+  }
+
+  var planModalRecipe = null;
+  var planModalServings = 3;
+
+  function onAddToPlan(name) {
+    var recipe = recipeByName(name);
+    if (!recipe) return;
+    planModalRecipe = recipe;
+    var isBB = (recipe['對象'] || 'BB') === 'BB';
+    var baseline = parseInt(recipe['人數基準'], 10) || (isBB ? 1 : 3);
+    planModalServings = isBB ? 1 : baseline;
+    $('planModalTitle').textContent = t('addPlanTitle').replace('{name}', langName(recipe));
+    $('planDateLabel').textContent = t('dateOptional');
+    $('planDateInput').value = '';
+    $('planServingsLabel').textContent = t('servingsLabel');
+    $('capNote').textContent = t('capNote');
+    $('planServingsField').hidden = isBB;
+    $('planModalCancel').textContent = t('cancel');
+    $('planModalOk').textContent = t('confirm');
+    updateServVal();
+    $('planModalBackdrop').hidden = false;
+  }
+
+  function updateServVal() {
+    var recipe = planModalRecipe;
+    var baseline = recipe ? (parseInt(recipe['人數基準'], 10) || 3) : 3;
+    var mult = planModalServings / baseline;
+    var multText = '×' + (Math.round(mult * 100) / 100);
+    $('servVal').textContent = t('servingsN').replace('{n}', planModalServings) + ' (' + multText + ')';
+  }
+
+  function closePlanModal() {
+    $('planModalBackdrop').hidden = true;
+    planModalRecipe = null;
+  }
+
+  function submitPlanModal() {
+    var recipe = planModalRecipe;
+    if (!recipe) return;
+    var isBB = (recipe['對象'] || 'BB') === 'BB';
+    var item = {
+      date: $('planDateInput').value || '',
+      recipe: recipe['中文名'],
+      audience: recipe['對象'] || 'BB',
+      person: state.person,
+      status: '想試',
+      servings: isBB ? 1 : planModalServings
+    };
+    var okBtn = $('planModalOk');
+    okBtn.disabled = true;
+    bridgeGet('addPlan', item).then(function (data) {
+      if (!data || !data.ok) throw new Error('bridge not ok');
+      state.plan.push(item);
+      closePlanModal();
+      state.view = 'plan';
+      applyI18n();
+      window.scrollTo({ top: 0 });
+    }).catch(function () {
+      $('planModalTitle').textContent = t('saveError');
+    }).then(function () { okBtn.disabled = false; });
+  }
+
+  function renderPlan() {
+    var listEl = $('planList');
+    var shopEl = $('shoppingList');
+    if (!listEl || !shopEl) return;
+    $('planTitle').textContent = t('planTitle');
+    $('shoppingTitle').textContent = t('shoppingTitle');
+    if (!state.plan.length) {
+      listEl.innerHTML = '<div class="plan-empty">' + esc(t('planEmpty')) + '</div>';
+    } else {
+      var noDate = state.plan.filter(function (p) { return !p.date; });
+      var dated = state.plan.filter(function (p) { return p.date; })
+        .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+      var html = '';
+      if (noDate.length) {
+        html += '<div class="plan-group-title">' + esc(t('thisWeek')) + '</div>';
+        html += noDate.map(planItemHtml).join('');
+      }
+      var lastDate = '';
+      dated.forEach(function (p) {
+        if (p.date !== lastDate) {
+          html += '<div class="plan-group-title">' + esc(p.date) + '</div>';
+          lastDate = p.date;
+        }
+        html += planItemHtml(p);
+      });
+      listEl.innerHTML = html;
+    }
+    listEl.querySelectorAll('[data-plan-cooked]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        onPlanStatus(b.dataset.recipe, b.dataset.date, b.dataset.planCooked === '1' ? '想試' : '煮咗');
+      });
+    });
+    listEl.querySelectorAll('[data-plan-remove]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        onPlanRemove(b.dataset.recipe, b.dataset.date);
+      });
+    });
+    renderShopping(shopEl);
+  }
+
+  function planItemHtml(p) {
+    var recipe = recipeByName(p.recipe);
+    var displayName = recipe ? langName(recipe) : p.recipe;
+    var done = p.status === '煮咗';
+    var meta = [];
+    meta.push(p.audience === 'BB' ? t('audienceBB') : t('audienceAdult'));
+    if (p.audience !== 'BB' && p.servings) meta.push(t('servingsN').replace('{n}', p.servings));
+    if (p.person) meta.push(t('suggestedBy').replace('{person}', personName(p.person)));
+    return '<div class="plan-item' + (done ? ' done' : '') + '">' +
+      '<div class="grow"><div class="name">' + esc(displayName) + '</div>' +
+      '<div class="meta">' + esc(meta.join(' · ')) + '</div></div>' +
+      '<button type="button" class="mini-btn' + (done ? ' on' : '') + '" data-plan-cooked="' + (done ? '1' : '0') +
+      '" data-recipe="' + esc(p.recipe) + '" data-date="' + esc(p.date || '') + '">' +
+      esc(done ? t('cookedPlan') : t('undoCookedPlan')) + '</button>' +
+      '<button type="button" class="mini-btn" data-plan-remove="1" data-recipe="' + esc(p.recipe) +
+      '" data-date="' + esc(p.date || '') + '" aria-label="' + esc(t('removeItem')) + '">✕</button></div>';
+  }
+
+  function onPlanStatus(recipe, date, status) {
+    bridgeGet('setPlanStatus', { recipe: recipe, date: date, status: status, person: state.person })
+      .then(function (data) {
+        if (!data || !data.ok) throw new Error('bridge not ok');
+        var item = state.plan.find(function (p) { return p.recipe === recipe && (p.date || '') === date; });
+        if (item) item.status = status;
+        renderPlan();
+      }).catch(function () { /* keep UI as-is; user can retry */ });
+  }
+
+  function onPlanRemove(recipe, date) {
+    bridgeGet('removePlan', { recipe: recipe, date: date, person: state.person })
+      .then(function (data) {
+        if (!data || !data.ok) throw new Error('bridge not ok');
+        state.plan = state.plan.filter(function (p) {
+          return !(p.recipe === recipe && (p.date || '') === date);
+        });
+        renderPlan();
+      }).catch(function () { /* keep UI as-is; user can retry */ });
+  }
+
+  // Parse "雞蛋1隻" / "清水約80ml" / "鹽1/2茶匙" into name + qty + unit.
+  // Alternatives ("清水／寶寶高湯10ml") use the first option.
+  function parseIngredient(line) {
+    var first = String(line || '').split(/[／\/]/)[0].trim();
+    var m = first.match(/(\d+\s*\/\s*\d+|\d+(?:\.\d+)?)\s*(g|ml|茶匙|湯匙|隻|個|條|粒|杯|碗|片|朵|瓣|斤|両|包|盒|罐|棵|束|塊|件|尾|磅|kg|L)/i);
+    var name = ingredientName(first);
+    if (!m) return { name: name, qty: null, unit: '' };
+    var qtyText = m[1].replace(/\s/g, '');
+    var qty = qtyText.indexOf('/') !== -1
+      ? parseFloat(qtyText.split('/')[0]) / parseFloat(qtyText.split('/')[1])
+      : parseFloat(qtyText);
+    return { name: name, qty: qty, unit: m[2] };
+  }
+
+  function formatQty(q) {
+    var r = Math.round(q * 10) / 10;
+    return String(r % 1 === 0 ? Math.round(r) : r);
+  }
+
+  function computeShopping() {
+    var byKey = {};
+    var order = [];
+    state.plan.forEach(function (p) {
+      if (p.status === '煮咗') return;
+      var recipe = recipeByName(p.recipe);
+      if (!recipe) return;
+      var isBB = (recipe['對象'] || 'BB') === 'BB';
+      var baseline = parseInt(recipe['人數基準'], 10) || (isBB ? 1 : 3);
+      var servings = isBB ? 1 : Math.min(6, parseInt(p.servings, 10) || baseline);
+      var scale = servings / baseline;
+      var zhLines = splitIngredients(recipe['中文材料']);
+      var langLines = splitIngredients(langField(recipe, '材料'));
+      zhLines.forEach(function (line, i) {
+        var parsed = parseIngredient(line);
+        if (!parsed.name) return;
+        var key = parsed.name + '|' + parsed.unit;
+        if (!byKey[key]) {
+          var display = parsed.name;
+          if (state.lang !== 'zh' && langLines[i]) {
+            display = String(langLines[i]).replace(/[0-9].*$/, '').trim() || parsed.name;
+          }
+          byKey[key] = {
+            name: parsed.name, display: display, unit: parsed.unit,
+            qty: 0, hasQty: false, sources: [], audiences: {}
+          };
+          order.push(key);
+        }
+        var entry = byKey[key];
+        if (parsed.qty !== null) { entry.qty += parsed.qty * scale; entry.hasQty = true; }
+        var srcName = langName(recipe);
+        if (entry.sources.indexOf(srcName) === -1) entry.sources.push(srcName);
+        entry.audiences[p.audience || recipe['對象'] || 'BB'] = true;
+      });
+    });
+    return order.map(function (k) { return byKey[k]; });
+  }
+
+  function renderShopping(shopEl) {
+    var items = computeShopping();
+    if (!items.length) {
+      shopEl.innerHTML = '<div class="plan-empty">' + esc(t('shoppingEmpty')) + '</div>';
+      return;
+    }
+    var stateOrder = { '': 0, '未買': 0, '已有': 1, '已購': 2 };
+    items.sort(function (a, b) {
+      return (stateOrder[state.shoppingStates[a.name] || ''] || 0) -
+             (stateOrder[state.shoppingStates[b.name] || ''] || 0);
+    });
+    shopEl.innerHTML = items.map(function (it) {
+      var st = state.shoppingStates[it.name] || '';
+      var cls = st === '已有' ? ' have' : (st === '已購' ? ' bought' : '');
+      var qtyText = it.hasQty ? formatQty(it.qty) + it.unit : '';
+      var aud = Object.keys(it.audiences).map(function (a) {
+        return a === 'BB' ? t('audienceBB') : t('audienceAdult');
+      }).join(' + ');
+      var stateLabel = st === '已有' ? t('stateHave') : (st === '已購' ? t('stateBought') : t('stateNeed'));
+      return '<div class="shop-item' + cls + '">' +
+        '<div class="grow"><div class="name">' + esc(it.display) +
+        (qtyText ? ' <span class="qty">' + esc(qtyText) + '</span>' : '') + '</div>' +
+        '<div class="meta">' + esc(aud) + ' · ' +
+        esc(t('fromRecipes').replace('{names}', it.sources.join('、'))) + '</div></div>' +
+        '<button type="button" class="mini-btn' + (st ? ' on' : '') + '" data-shop-state="' +
+        esc(it.name) + '">' + esc(stateLabel) + '</button></div>';
+    }).join('');
+    shopEl.querySelectorAll('[data-shop-state]').forEach(function (b) {
+      b.addEventListener('click', function () { onShopState(b.dataset.shopState); });
+    });
+  }
+
+  function onShopState(name) {
+    var cur = state.shoppingStates[name] || '';
+    var next = cur === '' || cur === '未買' ? '已有' : (cur === '已有' ? '已購' : '');
+    state.shoppingStates[name] = next;
+    renderPlan();
+    bridgeGet('setShoppingState', { ingredient: name, state: next || '未買' })
+      .catch(function () { /* state stays local; next load may differ */ });
+  }
+
   function load() {
     var statusEl = $('status');
     statusEl.className = 'status';
