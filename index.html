@@ -647,7 +647,7 @@
   // the <ol> numbers them, otherwise each step shows as "1. 1. ...".
   function splitSteps(text) {
     return String(text || '')
-      .split(/\r?\n|；(?=\d+\.)|\s+(?=\d+\.))/
+      .split(/\r?\n|；(?=\d+\.)|\s+(?=\d+\.)/)
       .map(function (s) { return s.replace(/^\s*\d+\.\s*/, '').trim(); })
       .filter(function (s) { return s.length > 0; });
   }
