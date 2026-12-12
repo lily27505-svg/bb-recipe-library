@@ -2077,7 +2077,266 @@
       .catch(function () { /* state stays local; next load may differ */ });
   }
 
-  function load() {
+    // Shopping scopes: '' = this week (undated), otherwise a plan date.
+  // Per-ingredient decisions live in the Sheet note as JSON:
+  // {covered: {scope: boughtDate}, together: [scope], declined: [scope]}.
+  function shopNote(name) {
+    var rec = state.shoppingStates[name];
+    var note = { covered: {}, together: [], declined: [] };
+    if (rec && rec.note) {
+      try {
+        var parsed = JSON.parse(rec.note);
+        if (parsed.covered) note.covered = parsed.covered;
+        if (parsed.together) note.together = parsed.together;
+        if (parsed.declined) note.declined = parsed.declined;
+      } catch (e) { /* ignore bad note */ }
+    }
+    return note;
+  }
+
+  function shopStateOf(name) {
+    var rec = state.shoppingStates[name];
+    return rec ? (rec.state || '') : '';
+  }
+
+  function saveShop(name) {
+    var rec = state.shoppingStates[name] || { state: '', note: '' };
+    bridgeGet('setShoppingState', {
+      ingredient: name, state: rec.state || '未買', note: rec.note || '{}'
+    }).catch(function () { /* stays local; next load may differ */ });
+  }
+
+  function planScopes() {
+    var scopes = [];
+    state.plan.forEach(function (p) {
+      if (p.status === '煮咗') return;
+      var key = p.date || '';
+      if (scopes.indexOf(key) === -1) scopes.push(key);
+    });
+    scopes.sort(function (a, b) { return a < b ? -1 : 1; });
+    return scopes;
+  }
+
+  function selectedScopes() {
+    var all = planScopes();
+    if (!state.shopScopes) return all;
+    return all.filter(function (s) { return state.shopScopes.indexOf(s) !== -1; });
+  }
+
+  function scopeLabel(key) {
+    return key === '' ? t('scopeThisWeek') : key;
+  }
+
+  // Entries carry per-scope quantities so scope selection, overlap
+  // decisions and already-bought coverage can all be applied at render.
+  function computeShopping() {
+    var byKey = {};
+    var order = [];
+    state.plan.forEach(function (p) {
+      if (p.status === '煮咗') return;
+      var recipe = recipeByName(p.recipe);
+      if (!recipe) return;
+      var isBB = (recipe['對象'] || 'BB') === 'BB';
+      var baseline = parseInt(recipe['人數基準'], 10) || (isBB ? 1 : 3);
+      var servings = isBB ? 1 : Math.min(6, parseInt(p.servings, 10) || baseline);
+      var scale = servings / baseline;
+      var scope = p.date || '';
+      var zhLines = splitIngredients(recipe['中文材料']);
+      var langLines = splitIngredients(langField(recipe, '材料'));
+      zhLines.forEach(function (line, i) {
+        var parsed = parseIngredient(line);
+        if (!parsed.name) return;
+        var key = parsed.name + '|' + parsed.unit;
+        if (!byKey[key]) {
+          var display = parsed.name;
+          if (state.lang !== 'zh' && langLines[i]) {
+            display = String(langLines[i]).replace(/[0-9].*$/, '').trim() || parsed.name;
+          }
+          byKey[key] = {
+            name: parsed.name, display: display, unit: parsed.unit,
+            scopes: {}, hasQty: false, sources: [], audiences: {}
+          };
+          order.push(key);
+        }
+        var entry = byKey[key];
+        if (!entry.scopes[scope]) entry.scopes[scope] = 0;
+        if (parsed.qty !== null) { entry.scopes[scope] += parsed.qty * scale; entry.hasQty = true; }
+        var srcName = langName(recipe);
+        if (entry.sources.indexOf(srcName) === -1) entry.sources.push(srcName);
+        entry.audiences[p.audience || recipe['對象'] || 'BB'] = true;
+      });
+    });
+    return order.map(function (k) { return byKey[k]; });
+  }
+
+  function renderShopping(shopEl) {
+    var scopesEl = $('shopScopes');
+    var bannerEl = $('overlapBanner');
+    var allScopes = planScopes();
+    var selected = selectedScopes();
+    // Scope chips (multi-select): this week and/or specific dates.
+    scopesEl.innerHTML = allScopes.map(function (s) {
+      var on = selected.indexOf(s) !== -1;
+      return '<button type="button" class="scope-chip' + (on ? ' on' : '') +
+        '" data-scope="' + esc(s) + '">' + esc(scopeLabel(s)) + '</button>';
+    }).join('');
+    scopesEl.querySelectorAll('[data-scope]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var cur = selectedScopes().slice();
+        var key = b.dataset.scope;
+        var idx = cur.indexOf(key);
+        if (idx === -1) cur.push(key); else cur.splice(idx, 1);
+        state.shopScopes = cur;
+        renderPlan();
+      });
+    });
+
+    var items = computeShopping();
+    // Overlaps: in a selected scope AND an unselected, not-yet-covered scope.
+    var overlaps = [];
+    items.forEach(function (it) {
+      var note = shopNote(it.name);
+      var inSelected = selected.some(function (s) { return it.scopes[s] !== undefined; });
+      if (!inSelected) return;
+      allScopes.forEach(function (s) {
+        if (selected.indexOf(s) !== -1) return;
+        if (it.scopes[s] === undefined) return;
+        if (note.covered[s]) return;
+        overlaps.push({ item: it, scope: s, note: note });
+      });
+    });
+    renderOverlapBanner(bannerEl, overlaps);
+
+    var visible = items.filter(function (it) {
+      return selected.some(function (s) { return it.scopes[s] !== undefined; });
+    });
+    if (!visible.length) {
+      shopEl.innerHTML = '<div class="plan-empty">' + esc(t('shoppingEmpty')) + '</div>';
+      return;
+    }
+    visible.forEach(function (it) {
+      var note = shopNote(it.name);
+      var qty = 0;
+      var coveredDates = [];
+      selected.forEach(function (s) {
+        if (it.scopes[s] === undefined) return;
+        if (note.covered[s]) coveredDates.push(note.covered[s]);
+        else qty += it.scopes[s];
+      });
+      // Buy-together quantities from unselected scopes join the total.
+      note.together.forEach(function (s) {
+        if (selected.indexOf(s) !== -1) return;
+        if (it.scopes[s] !== undefined && !note.covered[s]) qty += it.scopes[s];
+      });
+      it.qtyToBuy = qty;
+      it.coveredDates = coveredDates;
+      it.allCovered = coveredDates.length > 0 && qty === 0;
+    });
+    var stateOrder = { '': 0, '未買': 0, '已有': 1, '已購': 2 };
+    visible.sort(function (a, b) {
+      var ao = a.allCovered ? 3 : (stateOrder[shopStateOf(a.name)] || 0);
+      var bo = b.allCovered ? 3 : (stateOrder[shopStateOf(b.name)] || 0);
+      return ao - bo;
+    });
+    shopEl.innerHTML = visible.map(function (it) {
+      var st = shopStateOf(it.name);
+      var cls = it.allCovered || st === '已購' ? ' bought' : (st === '已有' ? ' have' : '');
+      var qtyText = it.hasQty && it.qtyToBuy > 0 ? formatQty(it.qtyToBuy) + it.unit : '';
+      var aud = Object.keys(it.audiences).map(function (a) {
+        return a === 'BB' ? t('audienceBB') : t('audienceAdult');
+      }).join(' + ');
+      var meta = aud + ' · ' + t('fromRecipes').replace('{names}', it.sources.join('、'));
+      if (it.coveredDates.length) {
+        var latest = it.coveredDates.sort()[it.coveredDates.length - 1];
+        meta += ' · ' + t('boughtOn').replace('{date}', latest);
+      }
+      var stateLabel = st === '已有' ? t('stateHave') : (st === '已購' || it.allCovered ? t('stateBought') : t('stateNeed'));
+      return '<div class="shop-item' + cls + '">' +
+        '<div class="grow"><div class="name">' + esc(it.display) +
+        (qtyText ? ' <span class="qty">' + esc(qtyText) + '</span>' : '') + '</div>' +
+        '<div class="meta">' + esc(meta) + '</div></div>' +
+        '<button type="button" class="mini-btn' + (st || it.allCovered ? ' on' : '') + '" data-shop-state="' +
+        esc(it.name) + '">' + esc(stateLabel) + '</button></div>';
+    }).join('');
+    shopEl.querySelectorAll('[data-shop-state]').forEach(function (b) {
+      b.addEventListener('click', function () { onShopState(b.dataset.shopState); });
+    });
+  }
+
+  function renderOverlapBanner(bannerEl, overlaps) {
+    if (!overlaps.length) { bannerEl.innerHTML = ''; return; }
+    var undecided = overlaps.filter(function (o) {
+      return o.note.together.indexOf(o.scope) === -1 && o.note.declined.indexOf(o.scope) === -1;
+    });
+    var handled = undecided.length === 0;
+    var title = handled
+      ? t('overlapHandled').replace('{n}', overlaps.length)
+      : t('overlapTitle').replace('{n}', undecided.length);
+    var html = '<div class="overlap-banner ' + (handled ? 'yellow' : 'red') + '">' +
+      '<div class="ob-head" id="overlapHead"><span>' + esc(title) + '</span>' +
+      '<span>' + (state.overlapOpen ? '▾' : '▸') + '</span></div>';
+    if (state.overlapOpen) {
+      html += '<div class="ob-body">' + overlaps.map(function (o) {
+        var together = o.note.together.indexOf(o.scope) !== -1;
+        var qtyText = o.item.hasQty ? formatQty(o.item.scopes[o.scope]) + o.item.unit : '';
+        return '<div class="overlap-item"><div class="grow">' +
+          '<div>' + esc(o.item.display) + (qtyText ? ' <span class="qty">' + esc(qtyText) + '</span>' : '') + '</div>' +
+          '<div class="meta">' + esc(t('alsoNeededFor').replace('{scopes}', scopeLabel(o.scope))) + '</div></div>' +
+          '<button type="button" class="mini-btn' + (together ? ' on' : '') + '" data-overlap-together="' +
+          esc(o.item.name) + '" data-scope="' + esc(o.scope) + '">' + esc(t('buyTogether')) + '</button>' +
+          '<button type="button" class="mini-btn' + (!together && o.note.declined.indexOf(o.scope) !== -1 ? ' on' : '') +
+          '" data-overlap-decline="' + esc(o.item.name) + '" data-scope="' + esc(o.scope) + '">' +
+          esc(t('notTogether')) + '</button></div>';
+      }).join('') + '</div>';
+    }
+    html += '</div>';
+    bannerEl.innerHTML = html;
+    $('overlapHead').addEventListener('click', function () {
+      state.overlapOpen = !state.overlapOpen;
+      renderPlan();
+    });
+    bannerEl.querySelectorAll('[data-overlap-together]').forEach(function (b) {
+      b.addEventListener('click', function () { onOverlapDecision(b.dataset.overlapTogether, b.dataset.scope, true); });
+    });
+    bannerEl.querySelectorAll('[data-overlap-decline]').forEach(function (b) {
+      b.addEventListener('click', function () { onOverlapDecision(b.dataset.overlapDecline, b.dataset.scope, false); });
+    });
+  }
+
+  function onOverlapDecision(name, scope, together) {
+    var note = shopNote(name);
+    note.together = note.together.filter(function (s) { return s !== scope; });
+    note.declined = note.declined.filter(function (s) { return s !== scope; });
+    if (together) note.together.push(scope); else note.declined.push(scope);
+    if (!state.shoppingStates[name]) state.shoppingStates[name] = { state: '', note: '' };
+    state.shoppingStates[name].note = JSON.stringify(note);
+    saveShop(name);
+    renderPlan();
+  }
+
+  function onShopState(name) {
+    var cur = shopStateOf(name);
+    var next = cur === '' || cur === '未買' ? '已有' : (cur === '已有' ? '已購' : '');
+    var note = shopNote(name);
+    var selected = selectedScopes();
+    if (next === '已購') {
+      // Buying now covers the selected scopes plus any buy-together scopes.
+      var today = todayLocal();
+      selected.forEach(function (s) { note.covered[s] = today; });
+      note.together.forEach(function (s) { note.covered[s] = today; });
+    }
+    if (next === '') {
+      // Un-marking removes coverage for the scopes on screen.
+      selected.forEach(function (s) { delete note.covered[s]; });
+    }
+    if (!state.shoppingStates[name]) state.shoppingStates[name] = { state: '', note: '' };
+    state.shoppingStates[name].state = next;
+    state.shoppingStates[name].note = JSON.stringify(note);
+    saveShop(name);
+    renderPlan();
+  }
+
+function load() {
     var statusEl = $('status');
     statusEl.className = 'status';
     statusEl.textContent = t('loading');
