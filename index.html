@@ -139,6 +139,9 @@
     display: block;
     aspect-ratio: 16 / 9;
     object-fit: cover;
+    /* Recipe-card images are tall; show the top (title + finished dish),
+       not the middle. Per-recipe offset overrides this inline. */
+    object-position: center top;
     background: #f3e9dc;
     cursor: zoom-in;
   }
@@ -158,6 +161,7 @@
     width: 100%;
     aspect-ratio: 16 / 9;
     object-fit: cover;
+    object-position: center top;
     background: #f3e9dc;
     scroll-snap-align: start;
     cursor: zoom-in;
@@ -185,6 +189,28 @@
     padding: 4px 8px 0;
     min-height: 18px;
   }
+  /* Image-position adjuster (Mum only): slider previews live, Save stores
+     the offset in the Sheet so everyone sees the same framing. */
+  .img-adjust { padding: 6px 16px 0; font-size: 13px; color: var(--muted); }
+  .img-adjust .adj-toggle {
+    border: none; background: none; padding: 2px 0;
+    color: var(--accent-dark); font-size: 13px;
+    font-family: inherit; cursor: pointer;
+  }
+  .img-adjust .adj-row {
+    display: flex; gap: 8px; align-items: center; margin-top: 4px;
+  }
+  .img-adjust .adj-row[hidden] { display: none; }
+  .img-adjust input[type=range] { flex: 1; min-width: 0; }
+  .img-adjust .adj-save, .img-adjust .adj-cancel {
+    flex: 0 0 auto;
+    border: none; border-radius: 999px;
+    padding: 6px 14px; font-size: 13px;
+    font-family: inherit; cursor: pointer;
+  }
+  .img-adjust .adj-save { background: var(--green); color: #fff; }
+  .img-adjust .adj-cancel { background: #f0ead9; color: #5a4632; }
+  .img-adjust .adj-msg { margin-left: 8px; }
   .card-body { padding: 14px 16px 16px; }
   .card-title { font-size: 18px; font-weight: bold; margin-bottom: 6px; }
   .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
@@ -319,6 +345,7 @@
     line-height: 1;
     font-family: inherit;
   }
+  .tried-chip button:disabled { opacity: 0.6; cursor: wait; }
   .tried-empty { font-size: 14px; color: var(--muted); }
   .tried-msg { font-size: 13px; color: var(--muted); min-height: 18px; margin-top: 8px; }
   .note {
@@ -328,8 +355,7 @@
     font-size: 14px;
     margin-top: 12px;
     border-radius: 0 8px 8px 0;
-
-   }
+  }
   .actions { display: flex; gap: 10px; margin-top: 14px; }
   .orig-btn {
     flex: 0 0 auto;
@@ -473,7 +499,10 @@
       addedTried: '已加入「{name}」',
       alreadyTried: '「{name}」已經試過啦',
       triedEmpty: '未有已試食材',
-      saveError: '儲存唔到，請再試一次。'
+      saveError: '儲存唔到，請再試一次。',
+      adjustImage: '調整圖片位置',
+      save: '儲存',
+      saved: '已儲存'
     },
     en: {
       title: 'BB Recipe Library',
@@ -522,7 +551,10 @@
       addedTried: '"{name}" added',
       alreadyTried: '"{name}" is already in the tried list',
       triedEmpty: 'No tried ingredients yet',
-      saveError: "Couldn't save. Please try again."
+      saveError: "Couldn't save. Please try again.",
+      adjustImage: 'Adjust image position',
+      save: 'Save',
+      saved: 'Saved'
     },
     id: {
       title: 'Perpustakaan Resep BB',
@@ -571,13 +603,20 @@
       addedTried: '"{name}" ditambahkan',
       alreadyTried: '"{name}" sudah ada di daftar',
       triedEmpty: 'Belum ada bahan yang sudah dicoba',
-      saveError: 'Gagal menyimpan. Coba lagi.'
+      saveError: 'Gagal menyimpan. Coba lagi.',
+      adjustImage: 'Atur posisi gambar',
+      save: 'Simpan',
+      saved: 'Tersimpan'
     }
   };
 
+  // Defaults: Tini is the main user, so first load opens as Tini + English
+  // (she does not have to remember to switch). Keys are versioned (…2) so
+  // the new defaults also apply on phones that visited before; each phone
+  // then remembers its own choice again.
   var state = {
-    lang: localStorage.getItem('bbLang') || 'zh',
-    person: localStorage.getItem('bbPerson') || 'mama',
+    lang: localStorage.getItem('bbLang2') || 'en',
+    person: localStorage.getItem('bbPerson2') || 'tini',
     recipes: [],
     extraImages: {},
     triedNames: [],
@@ -608,7 +647,7 @@
   // the <ol> numbers them, otherwise each step shows as "1. 1. ...".
   function splitSteps(text) {
     return String(text || '')
-      .split(/\r?\n|；(?=\d+\.)|\s+(?=\d+\.)/)
+      .split(/\r?\n|；(?=\d+\.)|\s+(?=\d+\.))/
       .map(function (s) { return s.replace(/^\s*\d+\.\s*/, '').trim(); })
       .filter(function (s) { return s.length > 0; });
   }
@@ -653,13 +692,22 @@
 
   function isTried(recipe) { return !!(recipe['食過未'] && String(recipe['食過未']).trim()); }
 
+  // Saved image framing offset (Sheet column 圖片位置): 0 = top of the
+  // photo, 100 = bottom. Blank means top, so the card title and the
+  // finished dish show by default.
+  function imagePos(recipe) {
+    var p = parseInt(recipe['圖片位置'], 10);
+    if (isNaN(p)) return 0;
+    return Math.max(0, Math.min(100, p));
+  }
+
   function applyI18n() {
     document.documentElement.lang = state.lang === 'zh' ? 'zh-Hant' : state.lang;
     document.title = t('title');
     $('title').textContent = t('title');
     $('subtitle').textContent = t('subtitle');
     $('personLabel').textContent = t('personLabel');
-       $('legendText').textContent = t('legend');
+    $('legendText').textContent = t('legend');
     $('footer').textContent = t('footer');
     document.querySelectorAll('#langSeg button').forEach(function (b) {
       b.classList.toggle('active', b.dataset.lang === state.lang);
@@ -788,19 +836,33 @@
       var photos = [];
       if (recipe['圖片URL']) photos.push({ url: recipe['圖片URL'], note: '' });
       extras.forEach(function (im) { photos.push({ url: im.url, note: im.note || '' }); });
+      var pos = imagePos(recipe);
+      var posStyle = ' style="object-position:center ' + pos + '%"';
       var html = '<article class="card">';
       if (photos.length === 1) {
-        html += '<img class="main" src="' + esc(photos[0].url) + '" alt="' + esc(displayName) + '" loading="lazy">';
+        html += '<img class="main" src="' + esc(photos[0].url) + '" alt="' + esc(displayName) + '" loading="lazy"' + posStyle + '>';
       } else if (photos.length > 1) {
         html += '<div class="carousel"><div class="slides">';
         photos.forEach(function (ph) {
-          html += '<img src="' + esc(ph.url) + '" alt="' + esc(displayName) + '" loading="lazy" data-note="' + esc(ph.note) + '">';
+          html += '<img src="' + esc(ph.url) + '" alt="' + esc(displayName) + '" loading="lazy" data-note="' + esc(ph.note) + '"' + posStyle + '>';
         });
         html += '</div><div class="dots">';
         photos.forEach(function (ph, i) {
           html += '<button type="button" data-dot="' + i + '"' + (i === 0 ? ' class="active"' : '') + ' aria-label="' + (i + 1) + ' / ' + photos.length + '"></button>';
         });
         html += '</div><div class="slide-caption"></div></div>';
+      }
+      // Image-position adjuster: Mum only, so Tini cannot change it by
+      // accident. Saving writes to the Sheet; everyone sees the result.
+      if (photos.length && state.person === 'mama') {
+        html += '<div class="img-adjust" data-recipe="' + esc(name) + '" data-pos="' + pos + '">' +
+          '<button type="button" class="adj-toggle">' + esc(t('adjustImage')) + '</button>' +
+          '<span class="adj-msg"></span>' +
+          '<div class="adj-row" hidden>' +
+          '<input type="range" min="0" max="100" step="1" value="' + pos + '">' +
+          '<button type="button" class="adj-save">' + esc(t('save')) + '</button>' +
+          '<button type="button" class="adj-cancel">' + esc(t('cancel')) + '</button>' +
+          '</div></div>';
       }
       html += '<div class="card-body">';
       html += '<div class="card-title">' + esc(displayName) + '</div>';
@@ -892,6 +954,48 @@
         img.addEventListener('click', function () {
           openLightbox(imgs.map(function (x) { return x.src; }), i);
         });
+      });
+    });
+    // Image-position adjuster (Mum only): slider previews live; Save
+    // stores the offset in the Sheet so everyone sees the same framing.
+    wrap.querySelectorAll('.img-adjust').forEach(function (box) {
+      var card = box.closest('.card');
+      var imgs = card.querySelectorAll('img.main, .slides img');
+      var row = box.querySelector('.adj-row');
+      var slider = box.querySelector('input[type=range]');
+      var msg = box.querySelector('.adj-msg');
+      var saveBtn = box.querySelector('.adj-save');
+      function applyPos(v) {
+        imgs.forEach(function (img) { img.style.objectPosition = 'center ' + v + '%'; });
+      }
+      box.querySelector('.adj-toggle').addEventListener('click', function () {
+        row.hidden = !row.hidden;
+        msg.textContent = '';
+      });
+      slider.addEventListener('input', function () { applyPos(slider.value); });
+      box.querySelector('.adj-cancel').addEventListener('click', function () {
+        slider.value = box.dataset.pos;
+        applyPos(box.dataset.pos);
+        row.hidden = true;
+        msg.textContent = '';
+      });
+      saveBtn.addEventListener('click', function () {
+        var name = box.dataset.recipe;
+        var val = slider.value;
+        saveBtn.disabled = true;
+        msg.textContent = t('saving');
+        bridgeGet('setImagePos', { recipe: name, pos: val, person: state.person })
+          .then(function (data) {
+            if (!data || !data.ok) throw new Error('bridge not ok');
+            box.dataset.pos = val;
+            var recipe = state.recipes.find(function (r) { return r['中文名'] === name; });
+            if (recipe) recipe['圖片位置'] = val;
+            msg.textContent = t('saved');
+          })
+          .catch(function () {
+            msg.textContent = t('saveError');
+          })
+          .then(function () { saveBtn.disabled = false; });
       });
     });
   }
@@ -989,7 +1093,7 @@
             '首次試食日期': todayLocal(), '試食食譜': '', '加入者': state.person
           });
           state.triedNames.push(p.zh);
-                 }
+        }
       });
     });
     return Promise.all(jobs).then(refreshTriedState);
@@ -1275,14 +1379,14 @@
   document.querySelectorAll('#langSeg button').forEach(function (b) {
     b.addEventListener('click', function () {
       state.lang = b.dataset.lang;
-      localStorage.setItem('bbLang', state.lang);
+      localStorage.setItem('bbLang2', state.lang);
       applyI18n();
     });
   });
   document.querySelectorAll('#personSeg button').forEach(function (b) {
     b.addEventListener('click', function () {
       state.person = b.dataset.person;
-      localStorage.setItem('bbPerson', state.person);
+      localStorage.setItem('bbPerson2', state.person);
       applyI18n();
     });
   });
