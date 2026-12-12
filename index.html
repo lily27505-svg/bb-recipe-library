@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BB食譜庫</title>
+<title>食譜庫</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
@@ -387,12 +387,31 @@
   }
   .tried-btn.undo { background: #b9b0a4; }
   .tried-btn:disabled { opacity: 0.6; cursor: wait; }
+  /* Adult cards: plain ingredient chips (no tried-marking), intro, tips,
+     and the small translation-report link under the actions. */
+  .chip.static { cursor: default; }
+  .intro { font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+  .tips { font-size: 14px; margin-top: 4px; }
+  .tips div { margin-bottom: 4px; }
+  .report-btn {
+    border: none; background: none; padding: 8px 0 0;
+    color: var(--muted); font-size: 13px;
+    font-family: inherit; cursor: pointer; text-decoration: underline;
+  }
+  .modal textarea {
+    width: 100%; min-height: 72px; resize: vertical;
+    border: 1.5px solid #e8dcc8; border-radius: 10px;
+    padding: 10px 12px; font-size: 14px; font-family: inherit;
+    margin-bottom: 14px; color: var(--text);
+  }
+  .modal textarea[hidden] { display: none; }
+  .pill-row[hidden], .legend[hidden] { display: none; }
   footer { text-align: center; color: var(--muted); font-size: 12px; padding: 8px 16px; }
 </style>
 </head>
 <body>
 <header class="sticky">
-  <h1 id="title">BB食譜庫</h1>
+  <h1 id="title">食譜庫</h1>
   <div class="subtitle" id="subtitle"></div>
   <div class="row">
     <div class="seg" id="langSeg" role="group" aria-label="Language">
@@ -402,6 +421,10 @@
     </div>
   </div>
   <div class="row" style="margin-top:8px">
+    <div class="seg" id="audienceSeg" role="group" aria-label="Audience">
+      <button data-audience="大人"></button>
+      <button data-audience="BB"></button>
+    </div>
     <span class="person-label" id="personLabel"></span>
     <div class="seg" id="personSeg" role="group" aria-label="Person">
       <button data-person="mama" class="active"></button>
@@ -414,9 +437,12 @@
   <div class="pill-rows">
     <div class="pill-row" id="pillAge"></div>
     <div class="pill-row" id="pillMeal"></div>
+    <div class="pill-row" id="pillMethod"></div>
+    <div class="pill-row" id="pillOccasion"></div>
+    <div class="pill-row" id="pillSeason"></div>
     <div class="pill-row" id="pillTried"></div>
   </div>
-  <div class="legend"><span class="dot"></span><span id="legendText"></span></div>
+  <div class="legend" id="legend"><span class="dot"></span><span id="legendText"></span></div>
   <div id="status" class="status"></div>
   <div id="cards"></div>
   <section class="tried-section" id="triedSection" hidden>
@@ -432,6 +458,7 @@
 <div class="modal-backdrop" id="modalBackdrop" hidden>
   <div class="modal" role="dialog">
     <p id="modalText"></p>
+    <textarea id="modalInput" hidden></textarea>
     <div class="modal-btns" id="modalBtns"></div>
   </div>
 </div>
@@ -453,8 +480,11 @@
 
   var I18N = {
     zh: {
-      title: 'BB食譜庫',
-      subtitle: 'BB 食譜 · 三語對照',
+      title: '食譜庫',
+      subtitleBB: 'BB 食譜 · 三語對照',
+      subtitleAdult: '大人食譜 · 三語對照',
+      audienceBB: 'BB',
+      audienceAdult: '大人',
       personLabel: '邊個用緊？',
       personMama: '媽媽',
       personTini: 'Tini',
@@ -475,7 +505,7 @@
       triedBtn: '食過啦',
       undoBtn: '取消食過',
       triedOn: '已試過',
-      footer: '資料來自 BB食譜庫 · 撳「食過啦」會記錄低邊個試過',
+      footer: '撳「食過啦／煮過啦」會記錄低邊個試過',
       saving: '儲存中…',
       confirmMarkTried: '標記「{name}」為已試過？',
       confirmUnmarkTried: '取消「{name}」的已試過標記？',
@@ -502,11 +532,24 @@
       saveError: '儲存唔到，請再試一次。',
       adjustImage: '調整圖片位置',
       save: '儲存',
-      saved: '已儲存'
+      saved: '已儲存',
+      cookedBtn: '煮過啦',
+      undoCookedBtn: '取消煮過',
+      cookedYes: '已煮過',
+      cookedNo: '未煮過',
+      tips: '貼士',
+      reportBtn: '翻譯有問題',
+      reportTitle: '邊度譯錯咗？（可以唔寫，直接傳送）',
+      reportPlaceholder: '例如：材料嗰度譯錯咗',
+      reportSend: '傳送',
+      reportThanks: '收到，謝謝！我哋會跟進修正。'
     },
     en: {
-      title: 'BB Recipe Library',
-      subtitle: 'BB recipes · in three languages',
+      title: 'Recipe Library',
+      subtitleBB: 'BB recipes · in three languages',
+      subtitleAdult: 'Adult recipes · in three languages',
+      audienceBB: 'Baby',
+      audienceAdult: 'Adults',
       personLabel: 'Who is using?',
       personMama: 'Mum',
       personTini: 'Tini',
@@ -527,7 +570,7 @@
       triedBtn: 'Tried it!',
       undoBtn: 'Undo tried',
       triedOn: 'Tried on',
-      footer: 'Data from BB Recipe Library · tapping "Tried it!" records who tried it',
+      footer: 'Tapping "Tried it!" / "Cooked it!" records who tried it',
       saving: 'Saving…',
       confirmMarkTried: 'Mark "{name}" as tried?',
       confirmUnmarkTried: 'Remove "{name}" from tried ingredients?',
@@ -554,11 +597,24 @@
       saveError: "Couldn't save. Please try again.",
       adjustImage: 'Adjust image position',
       save: 'Save',
-      saved: 'Saved'
+      saved: 'Saved',
+      cookedBtn: 'Cooked it!',
+      undoCookedBtn: 'Undo cooked',
+      cookedYes: 'Cooked',
+      cookedNo: 'Not cooked',
+      tips: 'Tips',
+      reportBtn: 'Translation problem',
+      reportTitle: 'What is wrong with the translation? (you can leave it blank)',
+      reportPlaceholder: 'e.g. an ingredient is translated wrongly',
+      reportSend: 'Send',
+      reportThanks: 'Got it, thank you! We will fix it.'
     },
     id: {
-      title: 'Perpustakaan Resep BB',
-      subtitle: 'Resep BB · tiga bahasa',
+      title: 'Buku Resep',
+      subtitleBB: 'Resep BB · tiga bahasa',
+      subtitleAdult: 'Resep dewasa · tiga bahasa',
+      audienceBB: 'Bayi',
+      audienceAdult: 'Dewasa',
       personLabel: 'Siapa yang memakai?',
       personMama: 'Ibu',
       personTini: 'Tini',
@@ -579,7 +635,7 @@
       triedBtn: 'Sudah coba',
       undoBtn: 'Batalkan',
       triedOn: 'Sudah coba pada',
-      footer: 'Data dari Perpustakaan Resep BB · tekan "Sudah coba" untuk mencatat siapa yang mencoba',
+      footer: 'Tekan "Sudah coba" / "Sudah dimasak" untuk mencatat siapa yang mencoba',
       saving: 'Menyimpan…',
       confirmMarkTried: 'Tandai "{name}" sebagai sudah dicoba?',
       confirmUnmarkTried: 'Hapus "{name}" dari bahan yang sudah dicoba?',
@@ -606,7 +662,17 @@
       saveError: 'Gagal menyimpan. Coba lagi.',
       adjustImage: 'Atur posisi gambar',
       save: 'Simpan',
-      saved: 'Tersimpan'
+      saved: 'Tersimpan',
+      cookedBtn: 'Sudah dimasak',
+      undoCookedBtn: 'Batalkan',
+      cookedYes: 'Sudah dimasak',
+      cookedNo: 'Belum dimasak',
+      tips: 'Tips',
+      reportBtn: 'Masalah terjemahan',
+      reportTitle: 'Apa yang salah dengan terjemahannya? (boleh dikosongkan)',
+      reportPlaceholder: 'misal: ada bahan yang salah diterjemahkan',
+      reportSend: 'Kirim',
+      reportThanks: 'Terima kasih! Akan kami perbaiki.'
     }
   };
 
@@ -617,6 +683,9 @@
   var state = {
     lang: localStorage.getItem('bbLang2') || 'en',
     person: localStorage.getItem('bbPerson2') || 'tini',
+    // BB and adult recipes are separate sections with their own filters;
+    // only the shopping list (later) mixes them. Default: adult section.
+    audience: localStorage.getItem('bbAudience') || '大人',
     recipes: [],
     extraImages: {},
     triedNames: [],
@@ -624,6 +693,9 @@
     bbAgeMonths: null,
     filterAges: [],
     filterMeals: [],
+    filterMethods: [],
+    filterOccasions: [],
+    filterSeasons: [],
     filterTried: []
   };
 
@@ -674,6 +746,49 @@
     return MEAL_NAMES[v][state.lang] || v;
   }
 
+  // Adult metadata values are stored in Chinese (from myTV SUPER); display
+  // names follow the page language, filtering still uses the Chinese value.
+  var META_NAMES = {
+    '炒': { en: 'Stir-fry', id: 'Tumis' },
+    '煎': { en: 'Pan-fry', id: 'Goreng wajan' },
+    '蒸': { en: 'Steam', id: 'Kukus' },
+    '炆 / 燜': { en: 'Braise', id: 'Semur' },
+    '煮 / 汆': { en: 'Boil', id: 'Rebus' },
+    '焗 / 烤': { en: 'Bake / Roast', id: 'Panggang' },
+    '炸': { en: 'Deep-fry', id: 'Goreng' },
+    '慢火煮': { en: 'Slow-cook', id: 'Masak lambat' },
+    '慢煮': { en: 'Slow cook', id: 'Masak pelan' },
+    '免煮': { en: 'No-cook', id: 'Tanpa masak' },
+    '家常晚餐': { en: 'Family dinner', id: 'Makan malam keluarga' },
+    '家庭聚會': { en: 'Family gathering', id: 'Kumpul keluarga' },
+    '朋友聚會': { en: 'Friends gathering', id: 'Kumpul teman' },
+    '寒流日推薦': { en: 'Cold day', id: 'Hari dingin' },
+    '夏日清爽餐': { en: 'Summer light', id: 'Menu segar musim panas' },
+    '宵夜': { en: 'Late-night snack', id: 'Camilan malam' },
+    '節日大餐': { en: 'Festive feast', id: 'Hidangan pesta' },
+    '四季皆宜': { en: 'All year', id: 'Sepanjang tahun' },
+    '冬季': { en: 'Winter', id: 'Musim dingin' },
+    '寒冷天氣': { en: 'Cold weather', id: 'Cuaca dingin' },
+    '炎夏': { en: 'Hot summer', id: 'Musim panas' },
+    '夏季': { en: 'Summer', id: 'Musim panas' },
+    '秋冬': { en: 'Autumn–winter', id: 'Musim gugur–dingin' },
+    '秋季': { en: 'Autumn', id: 'Musim gugur' },
+    '春季': { en: 'Spring', id: 'Musim semi' },
+    '潮濕天氣': { en: 'Humid weather', id: 'Cuaca lembap' },
+    '節慶時節': { en: 'Festive season', id: 'Musim perayaan' }
+  };
+  function metaName(v) {
+    if (state.lang === 'zh' || !v || !META_NAMES[v]) return v;
+    return META_NAMES[v][state.lang] || v;
+  }
+  function timeName(v) {
+    if (!v || state.lang === 'zh') return v;
+    return String(v)
+      .replace(/小時/g, state.lang === 'en' ? 'h ' : ' jam ')
+      .replace(/分鐘/g, state.lang === 'en' ? ' min' : ' mnt')
+      .trim();
+  }
+
   // Local date (YYYY-MM-DD) for the optimistic tried badge. toISOString is
   // UTC, which shows the previous day after midnight in Hong Kong.
   function todayLocal() {
@@ -705,17 +820,24 @@
     document.documentElement.lang = state.lang === 'zh' ? 'zh-Hant' : state.lang;
     document.title = t('title');
     $('title').textContent = t('title');
-    $('subtitle').textContent = t('subtitle');
+    $('subtitle').textContent = t(state.audience === 'BB' ? 'subtitleBB' : 'subtitleAdult');
     $('personLabel').textContent = t('personLabel');
     $('legendText').textContent = t('legend');
+    $('legend').hidden = state.audience !== 'BB';
     $('footer').textContent = t('footer');
     document.querySelectorAll('#langSeg button').forEach(function (b) {
       b.classList.toggle('active', b.dataset.lang === state.lang);
+    });
+    document.querySelectorAll('#audienceSeg button').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.audience === state.audience);
+      b.textContent = b.dataset.audience === 'BB' ? t('audienceBB') : t('audienceAdult');
     });
     document.querySelectorAll('#personSeg button').forEach(function (b) {
       b.classList.toggle('active', b.dataset.person === state.person);
       b.textContent = b.dataset.person === 'mama' ? t('personMama') : t('personTini');
     });
+    // Tried-ingredients section belongs to the BB section only.
+    if (state.recipes.length) $('triedSection').hidden = state.audience !== 'BB';
     buildPillRows();
     renderTriedSection();
     render();
@@ -760,13 +882,24 @@
   }
 
   // No "All" pill and no row titles: nothing selected means show everything.
-  // Tapping a selected pill again clears it.
+  // Tapping a selected pill again clears it. BB and adult sections have
+  // their own filter rows; only the tried/cooked row is shared.
   function buildPillRows() {
-    var ages = [], meals = [];
+    var isBB = state.audience === 'BB';
+    var ages = [], meals = [], methods = [], occasions = [], seasons = [];
     state.recipes.forEach(function (r) {
+      if ((r['對象'] || 'BB') !== state.audience) return;
       if (r['月齡'] && ages.indexOf(r['月齡']) === -1) ages.push(r['月齡']);
       if (r['餐別'] && meals.indexOf(r['餐別']) === -1) meals.push(r['餐別']);
+      if (r['烹調方式'] && methods.indexOf(r['烹調方式']) === -1) methods.push(r['烹調方式']);
+      if (r['食用場景'] && occasions.indexOf(r['食用場景']) === -1) occasions.push(r['食用場景']);
+      if (r['季節'] && seasons.indexOf(r['季節']) === -1) seasons.push(r['季節']);
     });
+    $('pillAge').hidden = !isBB;
+    $('pillMeal').hidden = !isBB;
+    $('pillMethod').hidden = isBB;
+    $('pillOccasion').hidden = isBB;
+    $('pillSeason').hidden = isBB;
     pillRow($('pillAge'), orderAges(ages), state.filterAges, function (v) {
       toggleIn(state.filterAges, v);
       buildPillRows(); render();
@@ -775,18 +908,41 @@
       toggleIn(state.filterMeals, v);
       buildPillRows(); render();
     }, mealName);
+    pillRow($('pillMethod'), methods, state.filterMethods, function (v) {
+      toggleIn(state.filterMethods, v);
+      buildPillRows(); render();
+    }, metaName);
+    pillRow($('pillOccasion'), occasions, state.filterOccasions, function (v) {
+      toggleIn(state.filterOccasions, v);
+      buildPillRows(); render();
+    }, metaName);
+    pillRow($('pillSeason'), seasons, state.filterSeasons, function (v) {
+      toggleIn(state.filterSeasons, v);
+      buildPillRows(); render();
+    }, metaName);
     pillRow($('pillTried'), ['yes', 'no'], state.filterTried, function (v) {
       toggleIn(state.filterTried, v);
       buildPillRows(); render();
-    }, function (v) { return v === 'yes' ? t('triedYes') : t('triedNo'); });
+    }, function (v) {
+      if (isBB) return v === 'yes' ? t('triedYes') : t('triedNo');
+      return v === 'yes' ? t('cookedYes') : t('cookedNo');
+    });
   }
 
   // Each row supports multi-select: a recipe passes if its value is one of
   // the selected pills in that row; an empty row means no filtering there.
   function filteredRecipes() {
+    var isBB = state.audience === 'BB';
     return state.recipes.filter(function (r) {
-      if (state.filterAges.length && state.filterAges.indexOf(r['月齡']) === -1) return false;
-      if (state.filterMeals.length && state.filterMeals.indexOf(r['餐別']) === -1) return false;
+      if ((r['對象'] || 'BB') !== state.audience) return false;
+      if (isBB) {
+        if (state.filterAges.length && state.filterAges.indexOf(r['月齡']) === -1) return false;
+        if (state.filterMeals.length && state.filterMeals.indexOf(r['餐別']) === -1) return false;
+      } else {
+        if (state.filterMethods.length && state.filterMethods.indexOf(r['烹調方式']) === -1) return false;
+        if (state.filterOccasions.length && state.filterOccasions.indexOf(r['食用場景']) === -1) return false;
+        if (state.filterSeasons.length && state.filterSeasons.indexOf(r['季節']) === -1) return false;
+      }
       if (state.filterTried.length && state.filterTried.indexOf(isTried(r) ? 'yes' : 'no') === -1) return false;
       return true;
     });
@@ -799,7 +955,7 @@
   }
 
   // Recipe name / note follow the language; fall back to Chinese when a
-  // translation is missing (new columns 英文名/印尼文名/英文備註/印尼文備註）.
+  // translation is missing (new columns 英文名/印尼文名/英文備註/印尼文備註）。
   function langName(recipe) {
     if (state.lang === 'en') return recipe['英文名'] || recipe['中文名'] || '';
     if (state.lang === 'id') return recipe['印尼文名'] || recipe['中文名'] || '';
@@ -866,13 +1022,34 @@
       }
       html += '<div class="card-body">';
       html += '<div class="card-title">' + esc(displayName) + '</div>';
+      var isBB = (recipe['對象'] || 'BB') === 'BB';
       html += '<div class="tags">';
-      if (recipe['月齡']) html += '<span class="tag">' + esc(recipe['月齡']) + '</span>';
-      if (recipe['餐別']) html += '<span class="tag">' + esc(mealName(recipe['餐別'])) + '</span>';
-      if (tried) html += '<span class="tag tried">' + esc(t('triedYes')) + ' · ' + esc(recipe['食過未']) + '</span>';
+      if (isBB) {
+        if (recipe['月齡']) html += '<span class="tag">' + esc(recipe['月齡']) + '</span>';
+        if (recipe['餐別']) html += '<span class="tag">' + esc(mealName(recipe['餐別'])) + '</span>';
+        if (tried) html += '<span class="tag tried">' + esc(t('triedYes')) + ' · ' + esc(recipe['食過未']) + '</span>';
+      } else {
+        if (recipe['時間']) html += '<span class="tag">' + esc(timeName(recipe['時間'])) + '</span>';
+        if (recipe['烹調方式']) html += '<span class="tag">' + esc(metaName(recipe['烹調方式'])) + '</span>';
+        if (recipe['食用場景']) html += '<span class="tag">' + esc(metaName(recipe['食用場景'])) + '</span>';
+        if (recipe['季節']) html += '<span class="tag">' + esc(metaName(recipe['季節'])) + '</span>';
+        if (tried) html += '<span class="tag tried">' + esc(t('cookedYes')) + ' · ' + esc(recipe['食過未']) + '</span>';
+      }
       html += '</div>';
+      // Adult intro/tips are stored in Chinese only for now.
+      if (!isBB && state.lang === 'zh' && recipe['簡介']) {
+        html += '<div class="intro">' + esc(recipe['簡介']) + '</div>';
+      }
 
-      if (ingLines.length) {
+      if (ingLines.length && !isBB) {
+        // Adult ingredients: plain chips, no tried-marking (that is a
+        // BB-only concept). Shopping list will pick these up later.
+        html += '<h3>' + esc(t('ingredients')) + '</h3><div class="chips">';
+        ingLines.forEach(function (line) {
+          html += '<span class="chip static">' + esc(line) + '</span>';
+        });
+        html += '</div>';
+      } else if (ingLines.length) {
         html += '<h3>' + esc(t('ingredients')) + '</h3><div class="chips">';
         ingLines.forEach(function (line, i) {
           // Untried check always uses the Chinese ingredient text.
@@ -907,16 +1084,27 @@
         methodLines.forEach(function (line) { html += '<li>' + esc(line) + '</li>'; });
         html += '</ol>';
       }
+      if (!isBB && state.lang === 'zh' && recipe['貼士']) {
+        html += '<h3>' + esc(t('tips')) + '</h3><div class="tips">';
+        String(recipe['貼士']).split('；').forEach(function (tip) {
+          if (tip.trim()) html += '<div>' + esc(tip.trim()) + '</div>';
+        });
+        html += '</div>';
+      }
       if (note) {
         html += '<div class="note"><strong>' + esc(t('note')) + '：</strong>' + esc(note) + '</div>';
       }
       html += '<div class="actions">';
+      var btnLabel = isBB
+        ? (tried ? t('undoBtn') : t('triedBtn'))
+        : (tried ? t('undoCookedBtn') : t('cookedBtn'));
       html += '<button class="tried-btn' + (tried ? ' undo' : '') + '" data-recipe="' + esc(name) + '" data-tried="' + (tried ? '1' : '0') + '">' +
-        esc(tried ? t('undoBtn') : t('triedBtn')) + '</button>';
+        esc(btnLabel) + '</button>';
       if (orig) {
         html += '<a class="orig-btn" href="' + esc(orig) + '" target="_blank" rel="noopener">' + esc(t('original')) + ' ↗</a>';
       }
       html += '</div>';
+      html += '<button type="button" class="report-btn" data-recipe="' + esc(name) + '">' + esc(t('reportBtn')) + '</button>';
       html += '</div></article>';
       return html;
     }).join('');
@@ -924,7 +1112,10 @@
     wrap.querySelectorAll('.tried-btn').forEach(function (btn) {
       btn.addEventListener('click', function () { onTriedClick(btn); });
     });
-    wrap.querySelectorAll('.chip').forEach(function (chip) {
+    wrap.querySelectorAll('.report-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () { onReportClick(btn.dataset.recipe); });
+    });
+    wrap.querySelectorAll('.chip:not(.static)').forEach(function (chip) {
       chip.addEventListener('click', function () { onChipClick(chip); });
     });
     // Carousels: dots follow the swipe; tapping a dot jumps to that photo.
@@ -1049,6 +1240,7 @@
     return new Promise(function (resolve) {
       var backdrop = $('modalBackdrop');
       $('modalText').textContent = question;
+      $('modalInput').hidden = true;
       var btns = $('modalBtns');
       btns.innerHTML = '';
       var done = false;
@@ -1071,6 +1263,59 @@
       backdrop.addEventListener('click', onBackdrop);
       backdrop.hidden = false;
     });
+  }
+
+  // Translation-report modal: optional free text, Send records it in the
+  // Sheet log via the bridge so Muse can follow up and fix the wording.
+  function askReport() {
+    return new Promise(function (resolve) {
+      var backdrop = $('modalBackdrop');
+      var input = $('modalInput');
+      $('modalText').textContent = t('reportTitle');
+      input.value = '';
+      input.placeholder = t('reportPlaceholder');
+      input.hidden = false;
+      var btns = $('modalBtns');
+      btns.innerHTML = '';
+      var done = false;
+      function close(val) {
+        if (done) return;
+        done = true;
+        backdrop.hidden = true;
+        input.hidden = true;
+        backdrop.removeEventListener('click', onBackdrop);
+        resolve(val);
+      }
+      function onBackdrop(ev) { if (ev.target === backdrop) close(null); }
+      var send = document.createElement('button');
+      send.type = 'button';
+      send.textContent = t('reportSend');
+      send.className = 'btn-primary';
+      send.addEventListener('click', function () { close(input.value.trim()); });
+      var cancel = document.createElement('button');
+      cancel.type = 'button';
+      cancel.textContent = t('cancel');
+      cancel.className = 'btn-secondary';
+      cancel.addEventListener('click', function () { close(null); });
+      btns.appendChild(cancel);
+      btns.appendChild(send);
+      backdrop.addEventListener('click', onBackdrop);
+      backdrop.hidden = false;
+    });
+  }
+
+  async function onReportClick(name) {
+    var note = await askReport();
+    if (note === null) return;
+    try {
+      var data = await bridgeGet('reportTranslation', {
+        recipe: name, lang: state.lang, note: note, person: state.person
+      });
+      if (!data || !data.ok) throw new Error('bridge not ok');
+      await askChoice(t('reportThanks'), [{ label: t('confirm'), value: true, primary: true }]);
+    } catch (err) {
+      alert(t('saveError'));
+    }
   }
 
   function markIngredients(parts) {
@@ -1365,7 +1610,7 @@
       state.triedNames = state.triedRows.map(function (row) { return row['食材中文']; })
         .filter(function (n) { return n && String(n).trim(); });
       statusEl.textContent = '';
-      $('triedSection').hidden = false;
+      $('triedSection').hidden = state.audience !== 'BB';
       renderTriedSection();
       buildPillRows();
       render();
@@ -1387,6 +1632,13 @@
     b.addEventListener('click', function () {
       state.person = b.dataset.person;
       localStorage.setItem('bbPerson2', state.person);
+      applyI18n();
+    });
+  });
+  document.querySelectorAll('#audienceSeg button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.audience = b.dataset.audience;
+      localStorage.setItem('bbAudience', state.audience);
       applyI18n();
     });
   });
