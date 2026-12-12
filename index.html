@@ -488,6 +488,13 @@
   }
   .overlap-item .grow { flex: 1; min-width: 0; }
   .overlap-item .meta { font-size: 12px; opacity: 0.8; }
+  .method-fold summary {
+    font-size: 15px; font-weight: 700; margin: 14px 0 6px; cursor: pointer;
+    list-style: none; color: var(--text);
+  }
+  .method-fold summary::-webkit-details-marker { display: none; }
+  .method-fold summary::after { content: ' ▸'; color: var(--accent); }
+  .method-fold[open] summary::after { content: ' ▾'; }
   footer { text-align: center; color: var(--muted); font-size: 12px; padding: 8px 16px; }
 </style>
 </head>
@@ -1306,7 +1313,12 @@
         });
         html += '</div>';
       }
-      if (methodLines.length) {
+      if (methodLines.length && !isBB) {
+        // Adult method starts collapsed; tap the heading to expand.
+        html += '<details class="method-fold"><summary>' + esc(t('method')) + '</summary><ol>';
+        methodLines.forEach(function (line) { html += '<li>' + esc(line) + '</li>'; });
+        html += '</ol></details>';
+      } else if (methodLines.length) {
         html += '<h3>' + esc(t('method')) + '</h3><ol>';
         methodLines.forEach(function (line) { html += '<li>' + esc(line) + '</li>'; });
         html += '</ol>';
