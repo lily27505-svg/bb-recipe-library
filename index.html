@@ -439,6 +439,29 @@
     background: var(--card); border: 1px solid var(--border);
     border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;
   }
+  .shop-group {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 6px 14px 10px; margin-bottom: 10px;
+  }
+  .shop-group-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-weight: 700; font-size: 15px; padding: 10px 0 6px; cursor: pointer;
+  }
+  .shop-group-head .count { color: var(--muted); font-weight: 400; font-size: 13px; }
+  .shop-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 0; border-top: 1px solid var(--border);
+  }
+  .shop-row .grow { flex: 1; min-width: 0; font-size: 15px; }
+  .shop-row .meta { font-size: 12px; color: var(--muted); }
+  .shop-row.have .grow, .shop-row.bought .grow { color: var(--muted); text-decoration: line-through; }
+  .shop-btn {
+    border: 1px solid var(--border); background: var(--bg); color: var(--muted);
+    border-radius: 999px; padding: 5px 10px; font-size: 13px; cursor: pointer;
+    font-family: inherit; white-space: nowrap;
+  }
+  .shop-btn.on-have { background: #e3f0e6; border-color: var(--green); color: var(--green); font-weight: 700; }
+  .shop-btn.on-bought { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
   .plan-item .grow, .shop-item .grow { flex: 1; min-width: 0; }
   .plan-item .name, .shop-item .name { font-weight: 600; font-size: 15px; }
   .plan-item .meta, .shop-item .meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
@@ -728,7 +751,8 @@
       notTogether: '唔買埋',
       boughtOn: '已於 {date} 購買',
       alsoNeededFor: '同時用於：{scopes}',
-      photos: '圖片'
+      photos: '圖片',
+      alsoFor: '亦用於：{names}'
     },
     en: {
       title: 'Recipe Library',
@@ -823,7 +847,8 @@
       notTogether: 'Not now',
       boughtOn: 'Bought on {date}',
       alsoNeededFor: 'Also needed for: {scopes}',
-      photos: 'Photos'
+      photos: 'Photos',
+      alsoFor: 'Also for: {names}'
     },
     id: {
       title: 'Buku Resep',
@@ -918,7 +943,8 @@
       notTogether: 'Tidak',
       boughtOn: 'Dibeli pada {date}',
       alsoNeededFor: 'Juga untuk: {scopes}',
-      photos: 'Foto'
+      photos: 'Foto',
+      alsoFor: 'Juga untuk: {names}'
     }
   };
 
@@ -2438,9 +2464,10 @@
     renderPlan();
   }
 
-  function onShopState(name) {
+  function onShopState(name, target) {
     var cur = shopStateOf(name);
-    var next = cur === '' || cur === '未買' ? '已有' : (cur === '已有' ? '已購' : '');
+    var next = target ? (cur === target ? '' : target)
+      : (cur === '' || cur === '未買' ? '已有' : (cur === '已有' ? '已購' : ''));
     var note = shopNote(name);
     var selected = selectedScopes();
     if (next === '已購') {
