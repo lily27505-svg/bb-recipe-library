@@ -1542,10 +1542,12 @@ alsoFor: '亦用於：{names}',
   function ingredientName(line) {
     return String(line || '')
       .replace(/[（(][^）)]*[）)]/g, '')
+      .replace(/([一二兩三四五六七八九十半0-9./]+)\s*(斤半|斤|兩|両|茶匙|湯匙|克|毫升|公升|安士|g|ml|隻|個|條|粒|杯|碗|片|朵|瓣|包|盒|罐|棵|束|塊|件|尾|磅|kg|L)/gi, '')
       .replace(/[0-9.]+/g, '')
       .replace(/(茶匙|湯匙|少許|適量|約)/g, '')
       .replace(/(克|毫升|公升|安士|g|ml|隻|個|條|粒|杯|碗|片|朵|瓣)/g, '')
       .replace(/[\/／\s]+/g, ' ')
+      .replace(/至\s*$/, '')
       .trim();
   }
 
@@ -2123,23 +2125,70 @@ alsoFor: '亦用於：{names}',
   }
 
   // Parse "雞蛋1隻" / "清水約80ml" / "鹽1/2茶匙" into name + qty + unit.
+  // Chinese numerals work too: "腩肉一斤半" / "梅乾菜一兩" / "鹽半茶匙" /
+  // "老抽兩茶匙" (兩 = 2 before spoon/count units, a tael only at line end).
+  // 斤/兩 convert to grams (1斤≈605g, 1兩≈38g) so shopping and EN/ID
+  // displays show grams and merge with other gram quantities.
   // Alternatives ("清水／寶寶高湯10ml") use the first option.
+  var ZH_DIGITS = { '一': 1, '二': 2, '兩': 2, '三': 3, '四': 4, '五': 5,
+    '六': 6, '七': 7, '八': 8, '九': 9 };
+  function zhNumValue(text) {
+    if (!text) return null;
+    if (text === '半') return 0.5;
+    var half = 0;
+    if (text.slice(-1) === '半') { half = 0.5; text = text.slice(0, -1); }
+    var ten = text.indexOf('十');
+    if (ten !== -1) {
+      var tens = ten === 0 ? 1 : ZH_DIGITS[text.charAt(ten - 1)];
+      var ones = ten === text.length - 1 ? 0 : ZH_DIGITS[text.charAt(ten + 1)];
+      if (tens === undefined || ones === undefined) return null;
+      return tens * 10 + ones + half;
+    }
+    if (text.length === 1 && ZH_DIGITS[text] !== undefined) {
+      return ZH_DIGITS[text] + half;
+    }
+    return null;
+  }
   function parseIngredient(line) {
-    var first = String(line || '').split(/[／\/]/)[0].trim();
-    var m = first.match(/(\d+\s*\/\s*\d+|\d+(?:\.\d+)?)\s*(克|毫升|g|ml|茶匙|湯匙|隻|個|條|粒|杯|碗|片|朵|瓣|斤|両|包|盒|罐|棵|束|塊|件|尾|磅|kg|L)/i);
+    // Split alternatives on ／ or " / " only, so fractions (1/2茶匙) survive.
+    var first = String(line || '').split(/／|\s\/\s/)[0].trim();
     var name = ingredientName(first);
-    if (!m) return { name: name, qty: null, unit: '' };
-    var qtyText = m[1].replace(/\s/g, '');
-    var qty = qtyText.indexOf('/') !== -1
-      ? parseFloat(qtyText.split('/')[0]) / parseFloat(qtyText.split('/')[1])
-      : parseFloat(qtyText);
-    return { name: name, qty: qty, unit: m[2] };
+    // Catty, optionally with 半 or a tael remainder: 一斤半 / 15斤 / 一斤二兩.
+    var m = first.match(/([一二兩三四五六七八九十]+|\d+(?:\.\d+)?)\s*斤\s*(半|[一二兩三四五六七八九十]+兩)?/);
+    if (m) {
+      var catties = /^\d/.test(m[1]) ? parseFloat(m[1]) : zhNumValue(m[1]);
+      var extra = 0;
+      if (m[2] === '半') extra = 0.5 * 605;
+      else if (m[2]) extra = (zhNumValue(m[2].slice(0, -1)) || 0) * 38;
+      if (catties !== null) return { name: name, qty: catties * 605 + extra, unit: '克' };
+    }
+    // Tael at line end: 梅乾菜一兩 / 薑2兩 (not 兩茶匙, where 兩 means 2).
+    m = first.match(/([一二三四五六七八九十]+|\d+(?:\.\d+)?)\s*(兩|両)\s*$/);
+    if (m) {
+      var taels = /^\d/.test(m[1]) ? parseFloat(m[1]) : zhNumValue(m[1]);
+      if (taels !== null) return { name: name, qty: taels * 38, unit: '克' };
+    }
+    m = first.match(/(\d+\s*\/\s*\d+|\d+(?:\.\d+)?)\s*(克|毫升|g|ml|茶匙|湯匙|隻|個|條|粒|杯|碗|片|朵|瓣|包|盒|罐|棵|束|塊|件|尾|磅|kg|L)/i);
+    if (m) {
+     var qtyText = m[1].replace(/\s/g, '');
+     var qty = qtyText.indexOf('/') !== -1
+       ? parseFloat(qtyText.split('/')[0]) / parseFloat(qtyText.split('/')[1])
+       : parseFloat(qtyText);
+     return { name: name, qty: qty, unit: m[2] };
+    }
+    // Chinese numeral + other unit: 鹽一茶匙 / 雞湯半碗 / 蠔油一湯匙.
+    m = first.match(/([一二兩三四五六七八九十半]+)\s*(克|毫升|茶匙|湯匙|隻|個|條|粒|杯|碗|片|朵|瓣|包|盒|罐|棵|束|塊|件|尾|磅)/);
+    if (m) {
+      var zhQty = zhNumValue(m[1]);
+      if (zhQty !== null) return { name: name, qty: zhQty, unit: m[2] };
+    }
+    return { name: name, qty: null, unit: '' };
   }
 
   // Units: weight/volume/spoon in English everywhere; count units
   // Chinese in zh mode, English in en/id mode.
   var UNIT_EN = { '克': 'g', '毫升': 'ml', '公升': 'L', '茶匙': 'tsp', '湯匙': 'tbsp',
-    '安士': 'oz', '磅': 'lb', '斤': 'catty', '両': 'tael' };
+    '安士': 'oz', '磅': 'lb', '斤': 'catty', '兩': 'tael', '両': 'tael' };
   var UNIT_COUNT_EN = { '隻': 'pc', '個': 'pc', '條': 'pc', '粒': 'pc', '片': 'slice',
     '朵': 'pc', '瓣': 'clove', '棵': 'pc', '束': 'bunch', '塊': 'pc', '件': 'pc',
     '尾': 'pc', '包': 'pack', '盒': 'box', '罐': 'can', '杯': 'cup', '碗': 'bowl' };
