@@ -752,7 +752,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261217-12';
+  var APP_VERSION = '20261217-13';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -1802,16 +1802,16 @@ alsoFor: '亦用於：{names}',
     '白腐乳': '腐乳',
     '粟米粒': '粟米',
     '上湯': '雞湯', '高湯': '雞湯',
-    '生曬臘腸': '臘腸', '揉麵水': '水', '糖不甩配料': '熟芝麻',
+    '頭瑤柱': '瑤柱', '生曬臘腸': '臘腸', '揉麵水': '水', '糖不甩配料': '熟芝麻',
     '意大利青瓜': '翠玉瓜', '意大利黃瓜': '黃色翠玉瓜',
     '白飯': '飯', '米飯': '飯', '熟飯': '飯', '白米飯': '飯'
   };
   function canonicalIngredient(name) {
     var n = String(name || '').trim()
       .replace(/^(新鮮|急凍|冰鮮|本地|有機)/, '')
-      .replace(/(切碎|切粒|切絲|切片|切段|切塊|洗淨|去皮|去骨|適量|少許)$/, '')
+      .replace(/(切碎|切粒|切絲|切片|切段|切塊|洗淨|去皮|去骨|適量|少許|少量)$/, '')
       .trim();
-    n = n.replace(/數$/, '').replace(/約$/, '');
+    n = n.replace(/數$/, '').replace(/約$/, '').replace(/[-–—]$/, '').replace(/^\d+頭/, '').replace(/^連皮/, '');
     var useM = n.match(/^.+用(.{1,4})$/);
     if (useM && (ING_ALIASES[useM[1]] || useM[1].length <= 3)) n = useM[1];
     if (/油$/.test(n) && /用油$/.test(n)) return '油';
@@ -1821,15 +1821,16 @@ alsoFor: '亦用於：{names}',
 
   function ingredientName(line) {
     var _rawName = String(line || '')
+      .replace(/片糖/g, '\u0001').replace(/冰糖/g, '\u0002')
       .replace(/[（(][^）)]*[）)]/g, '')
-      .replace(/([一二兩三四五六七八九十半0-9./]+)\s*(斤半|斤|兩|両|茶匙|湯匙|克|毫升|公升|安士|g|ml|隻|個|條|粒|杯|碗|片|朵|瓣|包|盒|罐|棵|束|塊|件|尾|磅|kg|L)/gi, '')
+      .replace(/([一二兩三四五六七八九十半0-9./]+)\s*(斤半|斤|兩|両|茶匙|湯匙|克|毫升|公升|安士|g|ml|隻|個|條|粒|杯|碗|片|朵|瓣|包|盒|罐|棵|束|塊|件|尾|磅|磚|kg|L)/gi, '')
       .replace(/[0-9.]+/g, '')
       .replace(/(茶匙|湯匙|少許|適量|約)/g, '')
       .replace(/(克|毫升|公升|安士|g|ml|隻|個|條|粒|杯|碗|片|朵|瓣)/g, '')
       .replace(/[\/／\s]+/g, ' ')
       .replace(/至\s*$/, '')
       .trim();
-    return canonicalIngredient(_rawName);
+    return canonicalIngredient(_rawName.replace(/\u0001/g, '片糖').replace(/\u0002/g, '冰糖'));
   }
 
   function bridgeGet(action, params) {
@@ -2783,9 +2784,14 @@ alsoFor: '亦用於：{names}',
   }
   function parseIngredient(line) {
     // Split alternatives on ／ or " / " only, so fractions (1/2茶匙) survive.
-    var first = String(line || '').split(/／|\s\/\s/)[0].trim();
+    var altParts = String(line || '').split(/／|\s\/\s/);
+    var first = altParts[0].trim();
+    if (altParts.length > 1 && !/[0-9一二兩三四五六七八九十半]/.test(first)) {
+      var qm = altParts[altParts.length - 1].match(/([0-9./]+\s*(?:克|毫升|g|ml|茶匙|湯匙|隻|個|條|粒|杯|碗|片|塊|件|罐|包|盒))/i);
+      if (qm) first = first + qm[1];
+    }
     var name = ingredientName(first);
-    var rawName = first.replace(/[（(][^）)]*[）)]/g, '').replace(/([一二兩三四五六七八九十半0-9./]+)\s*(斤半|斤|兩|両|茶匙|湯匙|克|毫升|公升|安士|g|ml|隻|個|條|粒|杯|碗|片|朵|瓣|包|盒|罐|棵|束|塊|件|尾|磅|kg|L)/gi, '').replace(/[0-9.]+/g, '').replace(/(茶匙|湯匙|少許|適量|約)/g, '').trim() || name;
+    var rawName = first.replace(/[（(][^）)]*[）)]/g, '').replace(/([一二兩三四五六七八九十半0-9./]+)\s*(斤半|斤|兩|両|茶匙|湯匙|克|毫升|公升|安士|g|ml|隻|個|條|粒|杯|碗|片|朵|瓣|包|盒|罐|棵|束|塊|件|尾|磅|磚|kg|L)/gi, '').replace(/[0-9.]+/g, '').replace(/(茶匙|湯匙|少許|適量|約)/g, '').trim() || name;
     // Catty, optionally with 半 or a tael remainder: 一斤半 / 15斤 / 一斤二兩.
     var m = first.match(/([一二兩三四五六七八九十]+|\d+(?:\.\d+)?)\s*斤\s*(半|[一二兩三四五六七八九十]+兩)?/);
     if (m) {
@@ -2801,7 +2807,7 @@ alsoFor: '亦用於：{names}',
       var taels = /^\d/.test(m[1]) ? parseFloat(m[1]) : zhNumValue(m[1]);
       if (taels !== null) return convUnit(name, rawName, taels * 38, '克');
     }
-    m = first.match(/(\d+\s*\/\s*\d+|\d+(?:\.\d+)?)\s*(克|毫升|g|ml|茶匙|湯匙|隻|個|條|粒|杯|碗|片|朵|瓣|包|盒|罐|棵|束|塊|件|尾|磅|kg|L)/i);
+    m = first.match(/(\d+\s*\/\s*\d+|\d+(?:\.\d+)?)\s*(克|毫升|g|ml|茶匙|湯匙|隻|個|條|粒|杯|碗|片|朵|瓣|包|盒|罐|棵|束|塊|件|尾|磅|磚|kg|L)/i);
     if (m) {
       var qtyText = m[1].replace(/\s/g, '');
       var qty = qtyText.indexOf('/') !== -1
@@ -2810,7 +2816,7 @@ alsoFor: '亦用於：{names}',
       return convUnit(name, rawName, qty, m[2]);
     }
     // Chinese numeral + other unit: 鹽一茶匙 / 雞湯半碗 / 蠔油一湯匙.
-    m = first.match(/([一二兩三四五六七八九十半]+)\s*(克|毫升|茶匙|湯匙|隻|個|條|粒|杯|碗|片|朵|瓣|包|盒|罐|棵|束|塊|件|尾|磅)/);
+    m = first.match(/([一二兩三四五六七八九十半]+)\s*(克|毫升|茶匙|湯匙|隻|個|條|粒|杯|碗|片|朵|瓣|包|盒|罐|棵|束|塊|件|尾|磅|磚)/);
     if (m) {
       var zhQty = zhNumValue(m[1]);
       if (zhQty !== null) return convUnit(name, rawName, zhQty, m[2]);
@@ -2824,7 +2830,7 @@ alsoFor: '亦用於：{names}',
     '安士': 'oz', '磅': 'lb', '斤': 'catty', '兩': 'tael', '両': 'tael' };
   var UNIT_COUNT_EN = { '隻': 'pc', '個': 'pc', '條': 'pc', '粒': 'pc', '片': 'slice',
     '朵': 'pc', '瓣': 'clove', '棵': 'pc', '束': 'bunch', '塊': 'pc', '件': 'pc',
-    '尾': 'pc', '包': 'pack', '盒': 'box', '罐': 'can', '杯': 'cup', '碗': 'bowl' };
+    '尾': 'pc', '磚': 'pc', '包': 'pack', '盒': 'box', '罐': 'can', '杯': 'cup', '碗': 'bowl' };
   function displayUnit(unit) {
     if (!unit) return '';
     if (UNIT_EN[unit]) return UNIT_EN[unit];
