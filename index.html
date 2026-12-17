@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="dns-prefetch" href="https://script.google.com">
 <title>食譜庫</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -767,7 +769,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261217-31';
+  var APP_VERSION = '20261217-32';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -3535,7 +3537,7 @@ alsoFor: '亦用於：{names}',
     renderTriedSection();
     buildPillRows();
     render();
-    renderPlan();
+    setTimeout(renderPlan, 0);
   }
   window.__pageStart = Date.now();
   function load() {
