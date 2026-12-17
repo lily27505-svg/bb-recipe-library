@@ -752,7 +752,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261217-8';
+  var APP_VERSION = '20261217-10';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -1420,10 +1420,15 @@ alsoFor: '亦用於：{names}',
     });
   }
 
+  function renameZh(text) {
+    return String(text || '')
+      .replace(/意大利黃瓜/g, '黃色翠玉瓜')
+      .replace(/意大利青瓜/g, '翠玉瓜');
+  }
   function langField(recipe, base) {
     if (state.lang === 'en') return recipe['English' + base] || recipe['中文' + base] || '';
     if (state.lang === 'id') return recipe['Indonesia' + base] || recipe['中文' + base] || '';
-    return recipe['中文' + base] || '';
+    return renameZh(recipe['中文' + base] || '');
   }
 
   // Recipe name / note follow the language; fall back to Chinese when a
@@ -1431,7 +1436,7 @@ alsoFor: '亦用於：{names}',
   function langName(recipe) {
     if (state.lang === 'en') return recipe['英文名'] || recipe['中文名'] || '';
     if (state.lang === 'id') return recipe['印尼文名'] || recipe['中文名'] || '';
-    return recipe['中文名'] || '';
+    return renameZh(recipe['中文名'] || '');
   }
 
   function langNote(recipe) {
@@ -1528,7 +1533,7 @@ alsoFor: '亦用於：{names}',
           var parsed = parseIngredient(line);
           var disp = parsed.rawName || parsed.name;
           if (state.lang !== 'zh' && ingLines[i]) disp = String(ingLines[i]).replace(/[0-9].*$/, '').trim() || parsed.name;
-          var q = parsed.qty !== null ? ' ' + formatQty(parsed.qty * cardScale) + displayUnit(parsed.unit) : '';
+          var q = parsed.qty !== null ? ' ' + formatQty((parsed.dispQty !== undefined ? parsed.dispQty : parsed.qty) * cardScale) + displayUnit(parsed.dispUnit || parsed.unit) : '';
           return '<span class="chip static" data-ing-pop="' + esc(parsed.name) + '">' + esc(disp + q) + '</span>';
         }).join('') + '</div>';
         var methodPanel = '<ol>' + methodLines.map(function (line) {
@@ -1783,6 +1788,8 @@ alsoFor: '亦用於：{names}',
     '白腐乳': '腐乳',
     '粟米粒': '粟米',
     '上湯': '雞湯', '高湯': '雞湯',
+    '生曬臘腸': '臘腸', '揉麵水': '水', '糖不甩配料': '熟芝麻',
+    '意大利青瓜': '翠玉瓜', '意大利黃瓜': '黃色翠玉瓜',
     '白飯': '飯', '米飯': '飯', '熟飯': '飯', '白米飯': '飯'
   };
   function canonicalIngredient(name) {
@@ -1790,6 +1797,9 @@ alsoFor: '亦用於：{names}',
       .replace(/^(新鮮|急凍|冰鮮|本地|有機)/, '')
       .replace(/(切碎|切粒|切絲|切片|切段|切塊|洗淨|去皮|去骨|適量|少許)$/, '')
       .trim();
+    n = n.replace(/數$/, '');
+    var useM = n.match(/^.+用(.{1,4})$/);
+    if (useM && (ING_ALIASES[useM[1]] || useM[1].length <= 3)) n = useM[1];
     if (/油$/.test(n) && /用油$/.test(n)) return '油';
     if (/^清水/.test(n)) return '水';
     return ING_ALIASES[n] || n;
@@ -2752,6 +2762,17 @@ alsoFor: '亦用於：{names}',
     }
     return null;
   }
+  // Convert spoon/volume/weight units so the same ingredient in
+  // different units merges (料酒 1湯匙 + 2茶匙 -> 25ml).
+  function convUnit(name, rawName, qty, unit) {
+    var conv = { '湯匙': [15, '毫升'], '茶匙': [5, '毫升'], '公升': [1000, '毫升'],
+      'L': [1000, '毫升'], 'ml': [1, '毫升'], 'g': [1, '克'], 'kg': [1000, '克'],
+      '磅': [454, '克'], '安士': [28, '克'] };
+    var c = conv[unit];
+    return { name: name, rawName: rawName,
+      qty: c ? qty * c[0] : qty, unit: c ? c[1] : unit,
+      dispQty: qty, dispUnit: unit };
+  }
   function parseIngredient(line) {
     // Split alternatives on ／ or " / " only, so fractions (1/2茶匙) survive.
     var first = String(line || '').split(/／|\s\/\s/)[0].trim();
@@ -2764,13 +2785,13 @@ alsoFor: '亦用於：{names}',
       var extra = 0;
       if (m[2] === '半') extra = 0.5 * 605;
       else if (m[2]) extra = (zhNumValue(m[2].slice(0, -1)) || 0) * 38;
-      if (catties !== null) return { name: name, rawName: rawName, qty: catties * 605 + extra, unit: '克' };
+      if (catties !== null) return convUnit(name, rawName, catties * 605 + extra, '克');
     }
     // Tael at line end: 梅乾菜一兩 / 薑2兩 (not 兩茶匙, where 兩 means 2).
     m = first.match(/([一二三四五六七八九十]+|\d+(?:\.\d+)?)\s*(兩|両)\s*$/);
     if (m) {
       var taels = /^\d/.test(m[1]) ? parseFloat(m[1]) : zhNumValue(m[1]);
-      if (taels !== null) return { name: name, rawName: rawName, qty: taels * 38, unit: '克' };
+      if (taels !== null) return convUnit(name, rawName, taels * 38, '克');
     }
     m = first.match(/(\d+\s*\/\s*\d+|\d+(?:\.\d+)?)\s*(克|毫升|g|ml|茶匙|湯匙|隻|個|條|粒|杯|碗|片|朵|瓣|包|盒|罐|棵|束|塊|件|尾|磅|kg|L)/i);
     if (m) {
@@ -2778,15 +2799,15 @@ alsoFor: '亦用於：{names}',
       var qty = qtyText.indexOf('/') !== -1
         ? parseFloat(qtyText.split('/')[0]) / parseFloat(qtyText.split('/')[1])
         : parseFloat(qtyText);
-      return { name: name, rawName: rawName, qty: qty, unit: m[2] };
+      return convUnit(name, rawName, qty, m[2]);
     }
     // Chinese numeral + other unit: 鹽一茶匙 / 雞湯半碗 / 蠔油一湯匙.
     m = first.match(/([一二兩三四五六七八九十半]+)\s*(克|毫升|茶匙|湯匙|隻|個|條|粒|杯|碗|片|朵|瓣|包|盒|罐|棵|束|塊|件|尾|磅)/);
     if (m) {
       var zhQty = zhNumValue(m[1]);
-      if (zhQty !== null) return { name: name, rawName: rawName, qty: zhQty, unit: m[2] };
+      if (zhQty !== null) return convUnit(name, rawName, zhQty, m[2]);
     }
-    return { name: name, rawName: rawName, qty: null, unit: '' };
+    return { name: name, rawName: rawName, qty: null, unit: '', dispQty: null, dispUnit: '' };
   }
 
   // Units: weight/volume/spoon in English everywhere; count units
@@ -2890,7 +2911,7 @@ alsoFor: '亦用於：{names}',
   // Per-ingredient decisions live in the Sheet note as JSON:
   // {covered: {scope: boughtDate}, together: [scope], declined: [scope]}.
   function shopNote(name) {
-    var rec = state.shoppingStates[name];
+    var rec = shopRecOf(name);
     var note = { covered: {}, together: [], declined: [] };
     if (rec && rec.note) {
       try {
@@ -2903,8 +2924,16 @@ alsoFor: '亦用於：{names}',
     return note;
   }
 
+  function shopRecOf(name) {
+    if (state.shoppingStates[name]) return state.shoppingStates[name];
+    var keys = Object.keys(state.shoppingStates);
+    for (var i = 0; i < keys.length; i++) {
+      if (canonicalIngredient(keys[i]) === name) return state.shoppingStates[keys[i]];
+    }
+    return null;
+  }
   function shopStateOf(name) {
-    var rec = state.shoppingStates[name];
+    var rec = shopRecOf(name);
     return rec ? (rec.state || '') : '';
   }
 
@@ -2962,26 +2991,36 @@ alsoFor: '亦用於：{names}',
       var zhLines = splitIngredients(recipe['中文材料']);
       var langLines = splitIngredients(langField(recipe, '材料'));
       zhLines.forEach(function (line, i) {
-        var parsed = parseIngredient(line);
+        // Split combined lines: 蔥花及芫荽 -> 蔥 + 芫荽; 醋鹽水 -> 醋 + 鹽.
+        var subLines = [line];
+        if (/醋鹽水/.test(line)) subLines = ['醋', '鹽'];
+        else if (line.indexOf('及') !== -1) subLines = line.split('及');
+        subLines.forEach(function (sub) {
+        var parsed = parseIngredient(sub);
         if (!parsed.name || parsed.name === '水') return;
-        var key = parsed.name + '|' + parsed.unit;
+        var key = parsed.name;
         if (!byKey[key]) {
           var display = parsed.name;
-          if (state.lang !== 'zh' && langLines[i]) {
+          if (state.lang !== 'zh' && langLines[i] && subLines.length === 1) {
             display = String(langLines[i]).replace(/[0-9].*$/, '').trim() || parsed.name;
           }
           byKey[key] = {
-            name: parsed.name, display: display, unit: parsed.unit,
+            name: parsed.name, display: display,
             scopes: {}, hasQty: false, sources: [], audiences: {}
           };
           order.push(key);
         }
         var entry = byKey[key];
-        if (!entry.scopes[scope]) entry.scopes[scope] = 0;
-        if (parsed.qty !== null) { entry.scopes[scope] += parsed.qty * scale; entry.hasQty = true; }
+        if (!entry.scopes[scope]) entry.scopes[scope] = { units: {}, noQty: false };
+        if (parsed.qty !== null) {
+          var u = parsed.unit || '';
+          entry.scopes[scope].units[u] = (entry.scopes[scope].units[u] || 0) + parsed.qty * scale;
+          entry.hasQty = true;
+        } else entry.scopes[scope].noQty = true;
         var srcName = langName(recipe);
         if (entry.sources.indexOf(srcName) === -1) entry.sources.push(srcName);
         entry.audiences[p.audience || recipe['對象'] || 'BB'] = true;
+        });
       });
     });
     return order.map(function (k) { return byKey[k]; });
@@ -3140,20 +3179,30 @@ alsoFor: '亦用於：{names}',
      }
      visible.forEach(function (it) {
        var note = shopNote(it.name);
-       var qty = 0;
+       var units = {}; var noQty = false;
        var coveredDates = [];
+       var addScope = function (s) {
+         var sc = it.scopes[s];
+         if (!sc) return;
+         Object.keys(sc.units).forEach(function (u) { units[u] = (units[u] || 0) + sc.units[u]; });
+         if (sc.noQty) noQty = true;
+       };
        selected.forEach(function (s) {
          if (it.scopes[s] === undefined) return;
          if (note.covered[s]) coveredDates.push(note.covered[s]);
-         else qty += it.scopes[s];
+         else addScope(s);
        });
        note.together.forEach(function (s) {
          if (selected.indexOf(s) !== -1) return;
-         if (it.scopes[s] !== undefined && !note.covered[s]) qty += it.scopes[s];
+         if (it.scopes[s] !== undefined && !note.covered[s]) addScope(s);
        });
-       it.qtyToBuy = qty;
+       var parts = Object.keys(units).filter(function (u) { return units[u] > 0; })
+         .map(function (u) { return formatQty(units[u]) + displayUnit(u); });
+       // '+' = plus some unmeasured amount (少許/適量) on top.
+       it.qtyText = parts.join(' + ') + (noQty ? (parts.length ? ' +' : '+') : '');
+       it.qtyToBuy = parts.length;
        it.coveredDates = coveredDates;
-       it.allCovered = coveredDates.length > 0 && qty === 0;
+       it.allCovered = coveredDates.length > 0 && !parts.length && !noQty;
      });
      var stateOrder = { '': 0, '未買': 0, '已有': 1, '已購': 2 };
      var catOrder = ['veg', 'meat', 'seafood', 'dry', 'seasoning', 'other'];
@@ -3185,7 +3234,7 @@ alsoFor: '亦用於：{names}',
        var rows = list.map(function (it) {
          var st = shopStateOf(it.name);
          var cls = it.allCovered || st === '已購' ? ' bought' : (st === '已有' ? ' have' : '');
-         var qtyText = it.hasQty && it.qtyToBuy > 0 ? formatQty(it.qtyToBuy) + displayUnit(it.unit) : '';
+         var qtyText = it.qtyText || '';
          var meta = t('fromRecipes').replace('{names}', it.sources.join('、'));
          if (it.audiences.BB && it.audiences['大人']) {
            meta = (meta ? meta + ' · ' : '') + t('audienceBB') + ' + ' + t('audienceAdult');
@@ -3212,7 +3261,7 @@ alsoFor: '亦用於：{names}',
       var lines = visible.filter(function (it) {
         return !it.allCovered && !shopStateOf(it.name);
       }).map(function (it) {
-        return '- ' + it.display + (it.hasQty && it.qtyToBuy > 0 ? ' ' + formatQty(it.qtyToBuy) + displayUnit(it.unit) : '');
+        return '- ' + it.display + (it.qtyText ? ' ' + it.qtyText : '');
       });
       if (navigator.clipboard) navigator.clipboard.writeText(lines.join('\n'));
       csb.textContent = t('copied');
@@ -3255,7 +3304,10 @@ alsoFor: '亦用於：{names}',
     if (state.overlapOpen) {
       html += '<div class="ob-body">' + overlaps.map(function (o) {
         var together = o.note.together.indexOf(o.scope) !== -1;
-        var qtyText = o.item.hasQty ? formatQty(o.item.scopes[o.scope]) + displayUnit(o.item.unit) : '';
+        var sc = o.item.scopes[o.scope] || { units: {}, noQty: false };
+        var qtyText = Object.keys(sc.units).map(function (u) {
+          return formatQty(sc.units[u]) + displayUnit(u);
+        }).join(' + ') + (sc.noQty ? ' +' : '');
         return '<div class="overlap-item"><div class="grow">' +
           '<div>' + esc(o.item.display) + (qtyText ? ' <span class="qty">' + esc(qtyText) + '</span>' : '') + '</div>' +
           '<div class="meta">' + esc(t('alsoNeededFor').replace('{scopes}', scopeLabel(o.scope))) + '</div></div>' +
@@ -3392,7 +3444,7 @@ alsoFor: '亦用於：{names}',
       if (state.lang !== 'zh' && langLines[i]) {
         display = String(langLines[i]).replace(/[0-9].*$/, '').trim() || parsed.rawName || parsed.name;
       }
-      var qtyText = parsed.qty !== null ? formatQty(parsed.qty * scale) + displayUnit(parsed.unit) : '';
+      var qtyText = parsed.qty !== null ? formatQty((parsed.dispQty !== undefined ? parsed.dispQty : parsed.qty) * scale) + displayUnit(parsed.dispUnit || parsed.unit) : '';
       return '<span class="chip static">' + esc(display + (qtyText ? ' ' + qtyText : '')) + '</span>';
     }).join('') + '</div>';
     var tipsPanel = '';
@@ -3448,7 +3500,7 @@ alsoFor: '亦用於：{names}',
       var text = (recipe['中文名'] || '') + ' / ' + (recipe['印尼文名'] || recipe['英文名'] || '') + '\n' +
         zhLines.map(function (line, i) {
           var parsed = parseIngredient(line);
-          var q = parsed.qty !== null ? ' ' + formatQty(parsed.qty * scale) + displayUnit(parsed.unit) : '';
+          var q = parsed.qty !== null ? ' ' + formatQty((parsed.dispQty !== undefined ? parsed.dispQty : parsed.qty) * scale) + displayUnit(parsed.dispUnit || parsed.unit) : '';
           return '- ' + (parsed.rawName || parsed.name) + q;
         }).join('\n') + '\n' + methodLines.join('\n') + '\n' + location.href;
       if (navigator.clipboard) navigator.clipboard.writeText(text);
