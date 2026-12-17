@@ -751,7 +751,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261217-4';
+  var APP_VERSION = '20261217-5';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -2347,11 +2347,19 @@ alsoFor: '亦用於：{names}',
     warn.textContent = (dup ? t('dupWarn') + ' ' : '') +
       t('suggestNote').replace('{n}', sug.n).replace('{s}', sug.servings);
   }
+  var ING_IMAGES = {"菜心": {"file": "img/choi-sum.jpg", "en": "Choy sum", "id": "Sawi hijau", "credit": "Msuaic HWAIE Dungia · by-sa", "source": "https://commons.wikimedia.org/w/index.php?curid=107245101"}, "芥蘭": {"file": "img/gai-lan.jpg", "en": "Chinese broccoli", "id": "Kailan", "credit": "triviaqueen · by", "source": "https://www.flickr.com/photos/40923255@N00/14184814376"}, "西蘭花": {"file": "img/broccoli.jpg", "en": "Broccoli", "id": "Brokoli", "credit": "George Becker · cc0", "source": "https://stocksnap.io/photo/broccoli-raw-DV2C791LCU"}, "紅蘿蔔": {"file": "img/carrot.jpg", "en": "Carrot", "id": "Wortel", "credit": "timparkinson · by", "source": "https://www.flickr.com/photos/43632116@N00/2909536818"}, "冬菇": {"file": "img/shiitake.jpg", "en": "Dried shiitake mushroom", "id": "Jamur shiitake kering", "credit": "Fumikas Sagisavas · cc0", "source": "https://commons.wikimedia.org/w/index.php?curid=152454823"}, "苦瓜": {"file": "img/bitter-melon.jpg", "en": "Bitter melon", "id": "Pare", "credit": "Crystalline Radical · by-sa", "source": "https://www.flickr.com/photos/17597931@N00/9574478029"}, "番茄": {"file": "img/tomato.jpg", "en": "Tomato", "id": "Tomat", "credit": "amandabhslater · by-sa", "source": "https://www.flickr.com/photos/15181848@N02/4973388131"}, "雞蛋": {"file": "img/egg.jpg", "en": "Egg", "id": "Telur", "credit": "jronaldlee · by", "source": "https://www.flickr.com/photos/37176760@N06/4161038758"}, "豬肉": {"file": "img/pork.jpg", "en": "Pork", "id": "Daging babi", "credit": "StuartWebster · by", "source": "https://www.flickr.com/photos/34883952@N02/5829527553"}, "牛肉": {"file": "img/beef.jpg", "en": "Beef", "id": "Daging sapi", "credit": "avlxyz · by-sa", "source": "https://www.flickr.com/photos/10559879@N00/5095924981"}, "魚": {"file": "img/fish.jpg", "en": "Fish", "id": "Ikan", "credit": "PattayaPatrol · by-sa", "source": "https://www.flickr.com/photos/194424926@N05/54372786221"}, "冬瓜": {"file": "img/winter-melon.jpg", "en": "Winter melon", "id": "Kundur", "credit": "Akshay.paramatmuni1987 (left photo), মৌচুমী (bottom right photo), Zhangzhugang (upper right photo), montage by User:RoRo · CC BY-SA 3.0", "source": "https://commons.wikimedia.org/wiki/File:Benincasa_hispida_compose.jpg"}, "番薯": {"file": "img/sweet-potato.jpg", "en": "Sweet potato", "id": "Ubi jalar", "credit": "Llez · CC BY-SA 3.0", "source": "https://commons.wikimedia.org/wiki/File:Ipomoea_batatas_006.JPG"}, "豆腐": {"file": "img/tofu.jpg", "en": "Tofu", "id": "Tahu", "credit": "DryPot · CC BY-SA 3.0", "source": "https://commons.wikimedia.org/wiki/File:Japanese_SilkyTofu_(Kinugoshi_Tofu).JPG"}, "雞肉": {"file": "img/chicken.jpg", "en": "Chicken", "id": "Ayam", "credit": "Tomás Castelazo · CC BY-SA 3.0", "source": "https://commons.wikimedia.org/wiki/File:Chickens_in_market.jpg"}, "南瓜": {"file": "img/pumpkin.jpg", "en": "Pumpkin", "id": "Labu", "credit": "Infrogmation of New Orleans · CC BY-SA 3.0", "source": "https://commons.wikimedia.org/wiki/File:FrenchMarketPumpkinsB.jpg"}, "洋蔥": {"file": "img/onion.jpg", "en": "Onion", "id": "Bawang bombai", "credit": "Colin · CC BY-SA 3.0", "source": "https://commons.wikimedia.org/wiki/File:Mixed_onions.jpg"}, "薯仔": {"file": "img/potato.jpg", "en": "Potato", "id": "Kentang", "credit": "Scott Bauer, USDA ARS · Public domain", "source": "https://commons.wikimedia.org/wiki/File:Patates.jpg"}, "蓮藕": {"file": "img/lotus-root.jpg", "en": "Lotus root", "id": "Akar teratai", "credit": "Uo3rt · by-sa", "source": "https://commons.wikimedia.org/w/index.php?curid=44714416"}};
   function openIngredientPop(zhName) {
     var g = null;
     GUIDE.forEach(function (x) { if (zhName.indexOf(x[0]) !== -1 || x[0].indexOf(zhName) !== -1) g = x; });
     var en = g ? g[1] : '', id = g ? g[2] : '';
+    var imgInfo = null;
+    Object.keys(ING_IMAGES).forEach(function (k) {
+      if (zhName.indexOf(k) !== -1) imgInfo = ING_IMAGES[k];
+    });
+    if (imgInfo) { en = en || imgInfo.en; id = id || imgInfo.id; }
     $('detailBody').innerHTML = '<div class="ing-pop-name">' + esc(zhName) + '</div>' +
+      (imgInfo ? '<img class="main" src="' + esc(imgInfo.file) + '" alt="' + esc(zhName) + '">' +
+        '<p style="text-align:center;font-size:12px;color:var(--muted)">' + esc(imgInfo.credit) + '</p>' : '') +
       (en ? '<p style="text-align:center;font-size:18px">' + esc(en) + ' · ' + esc(id) + '</p>' : '') +
       '<div class="actions"><button type="button" class="mini-btn" id="pronBtn">' + esc(t('pronounce')) + '</button></div>';
     $('detailBackdrop').hidden = false;
