@@ -753,7 +753,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261217-21';
+  var APP_VERSION = '20261217-22';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -2932,14 +2932,6 @@ alsoFor: '亦用於：{names}',
 
 
 
-  function onShopState(name) {
-    var cur = state.shoppingStates[name] || '';
-    var next = cur === '' || cur === '未買' ? '已有' : (cur === '已有' ? '已購' : '');
-    state.shoppingStates[name] = next;
-    renderPlan();
-    bridgeGet('setShoppingState', { ingredient: name, state: next || '未買' })
-      .catch(function () { /* state stays local; next load may differ */ });
-  }
 
     // Shopping scopes: '' = this week (undated), otherwise a plan date.
   // Per-ingredient decisions live in the Sheet note as JSON:
@@ -3477,6 +3469,11 @@ alsoFor: '亦用於：{names}',
     buildPillRows();
     render();
     renderPlan();
+    if (!window.__deepLinkDone && location.hash.indexOf('#recipe-') === 0) {
+      window.__deepLinkDone = true;
+      var dn = decodeURIComponent(location.hash.slice(8));
+      if (recipeByName(dn)) openDetail(dn);
+    }
   }
   function load() {
     var statusEl = $('status');
