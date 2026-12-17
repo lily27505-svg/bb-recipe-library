@@ -640,6 +640,7 @@
       <button data-lang="en">EN</button>
       <button data-lang="id">ID</button>
     </div>
+    <button type="button" class="mini-btn" id="fontBtn">A＋</button>
   </div>
   <div class="row" style="margin-top:8px">
     <span class="person-label" id="personLabel"></span>
@@ -751,7 +752,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261217-5';
+  var APP_VERSION = '20261217-6';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -861,7 +862,7 @@ alsoFor: '亦用於：{names}',
       moveThisWeek: '改去本週',
       moveLater: '稍後再定',
       movePlan: '搬移',
-      stageTitle: '👶 BB 而家階段', cookMode: '廚房模式', cookModeOn: '螢幕常亮中', copyHelper: '複製俾姐姐', copied: '已複製', dupWarn: '⚠️ 呢道餸已經喺計劃入面（同一日／本週）。', suggestNote: '同餐 {n} 道餸，建議煮 {s} 人份（可再加減）', remainingN: '仲差 {n} 樣未買', pronounce: '🔊 廣東話', undo: '復原', removedMsg: '已移除', stageGuide: '食材指南', guideTitle: '單一食材指南',
+      stageTitle: '👶 BB 而家階段', cookMode: '廚房模式', copyShop: '複製購物清單', recentCooked: '最近煮過', cookAgain: '再煮', fontBtn: '字體', cookModeOn: '螢幕常亮中', copyHelper: '複製俾姐姐', copied: '已複製', dupWarn: '⚠️ 呢道餸已經喺計劃入面（同一日／本週）。', suggestNote: '同餐 {n} 道餸，建議煮 {s} 人份（可再加減）', remainingN: '仲差 {n} 樣未買', pronounce: '🔊 廣東話', undo: '復原', removedMsg: '已移除', stageGuide: '食材指南', guideTitle: '單一食材指南',
       tagBLW: '手指食物', tagIron: '含鐵', tagNoEggMilk: '無蛋奶',
       allergenEgg: '含蛋', allergenMilk: '含奶', allergenSoy: '含大豆', allergenFish: '含魚', allergenShell: '含甲殼類', allergenGluten: '含麩質',
       texPuree: '泥狀', texMash: '蓉狀', texLumps: '軟粒', texChopped: '切碎',
@@ -975,7 +976,7 @@ alsoFor: '亦用於：{names}',
       moveThisWeek: 'This week',
       moveLater: 'Decide later',
       movePlan: 'Move',
-      stageTitle: '👶 Baby stage now', cookMode: 'Cooking mode', cookModeOn: 'Screen stays on', copyHelper: 'Copy for helper', copied: 'Copied', dupWarn: '⚠️ Already in the plan for that date/week.', suggestNote: '{n} dishes this meal — suggested {s} servings (adjustable)', remainingN: '{n} items left to buy', pronounce: '🔊 Cantonese', undo: 'Undo', removedMsg: 'Removed', stageGuide: 'Food guide', guideTitle: 'Single-food guide',
+      stageTitle: '👶 Baby stage now', cookMode: 'Cooking mode', copyShop: 'Copy shopping list', recentCooked: 'Recently cooked', cookAgain: 'Cook again', fontBtn: 'Text', cookModeOn: 'Screen stays on', copyHelper: 'Copy for helper', copied: 'Copied', dupWarn: '⚠️ Already in the plan for that date/week.', suggestNote: '{n} dishes this meal — suggested {s} servings (adjustable)', remainingN: '{n} items left to buy', pronounce: '🔊 Cantonese', undo: 'Undo', removedMsg: 'Removed', stageGuide: 'Food guide', guideTitle: 'Single-food guide',
       tagBLW: 'Finger food', tagIron: 'Iron-rich', tagNoEggMilk: 'No egg/milk',
       allergenEgg: 'Contains egg', allergenMilk: 'Contains milk', allergenSoy: 'Contains soy', allergenFish: 'Contains fish', allergenShell: 'Contains shellfish', allergenGluten: 'Contains gluten',
       texPuree: 'Puree', texMash: 'Mashed', texLumps: 'Soft lumps', texChopped: 'Chopped',
@@ -1089,7 +1090,7 @@ alsoFor: '亦用於：{names}',
       moveThisWeek: 'Minggu ini',
       moveLater: 'Nanti saja',
       movePlan: 'Pindah',
-      stageTitle: '👶 Tahap bayi sekarang', cookMode: 'Mode masak', cookModeOn: 'Layar tetap menyala', copyHelper: 'Salin untuk Tini', copied: 'Tersalin', dupWarn: '⚠️ Sudah ada di rencana tanggal/minggu itu.', suggestNote: '{n} masakan — saran {s} porsi (bisa diubah)', remainingN: '{n} barang belum dibeli', pronounce: '🔊 Kanton', undo: 'Urungkan', removedMsg: 'Dihapus', stageGuide: 'Panduan bahan', guideTitle: 'Panduan bahan tunggal',
+      stageTitle: '👶 Tahap bayi sekarang', cookMode: 'Mode masak', copyShop: 'Salin daftar belanja', recentCooked: 'Baru dimasak', cookAgain: 'Masak lagi', fontBtn: 'Teks', cookModeOn: 'Layar tetap menyala', copyHelper: 'Salin untuk Tini', copied: 'Tersalin', dupWarn: '⚠️ Sudah ada di rencana tanggal/minggu itu.', suggestNote: '{n} masakan — saran {s} porsi (bisa diubah)', remainingN: '{n} barang belum dibeli', pronounce: '🔊 Kanton', undo: 'Urungkan', removedMsg: 'Dihapus', stageGuide: 'Panduan bahan', guideTitle: 'Panduan bahan tunggal',
       tagBLW: 'Finger food', tagIron: 'Kaya zat besi', tagNoEggMilk: 'Tanpa telur/susu',
       allergenEgg: 'Mengandung telur', allergenMilk: 'Mengandung susu', allergenSoy: 'Mengandung kedelai', allergenFish: 'Mengandung ikan', allergenShell: 'Mengandung kerang/udang', allergenGluten: 'Mengandung gluten',
       texPuree: 'Puree', texMash: 'Lumat', texLumps: 'Potongan lunak', texChopped: 'Cincang',
@@ -3085,7 +3086,8 @@ alsoFor: '亦用於：{names}',
      var remainTotal = visible.filter(function (it) {
       return !it.allCovered && !shopStateOf(it.name);
     }).length;
-    shopEl.innerHTML = '<div class="shop-sticky">' + esc(t('remainingN').replace('{n}', remainTotal)) + '</div>' + groups.map(function (dish) {
+    shopEl.innerHTML = '<div class="shop-sticky">' + esc(t('remainingN').replace('{n}', remainTotal)) +
+      ' <button type="button" class="mini-btn" id="copyShopBtn">' + esc(t('copyShop')) + '</button></div>' + groups.map(function (dish) {
        var list = groupByCat[dish].slice().sort(function (a, b) {
          var ao = a.allCovered ? 3 : (stateOrder[shopStateOf(a.name)] || 0);
          var bo = b.allCovered ? 3 : (stateOrder[shopStateOf(b.name)] || 0);
@@ -3124,7 +3126,17 @@ alsoFor: '亦用於：{names}',
        }).join('');
        return '<div class="shop-group">' + head + rows + '</div>';
      }).join('');
-     shopEl.querySelectorAll('[data-ing-pop]').forEach(function (el) {
+     var csb = $('copyShopBtn');
+    if (csb) csb.addEventListener('click', function () {
+      var lines = visible.filter(function (it) {
+        return !it.allCovered && !shopStateOf(it.name);
+      }).map(function (it) {
+        return '- ' + it.display + (it.hasQty && it.qtyToBuy > 0 ? ' ' + formatQty(it.qtyToBuy) + displayUnit(it.unit) : '');
+      });
+      if (navigator.clipboard) navigator.clipboard.writeText(lines.join('\n'));
+      csb.textContent = t('copied');
+    });
+    shopEl.querySelectorAll('[data-ing-pop]').forEach(function (el) {
       el.addEventListener('click', function () { openIngredientPop(el.dataset.ingPop); });
     });
     shopEl.querySelectorAll('[data-shop-group]').forEach(function (h) {
@@ -3491,7 +3503,7 @@ alsoFor: '亦用於：{names}',
   // newer version of this page has been published; if so show the
   // EN/ID banner instead of silently staying on the old code.
   var lastForegroundRefresh = 0;
-  document.addEventListener('visibilitychange', function () {
+  function refreshFromServer() {
     if (document.visibilityState !== 'visible') return;
     var now = Date.now();
     if (now - lastForegroundRefresh < 60000) return;
@@ -3515,7 +3527,24 @@ alsoFor: '亦用於：{names}',
           if (m && m[1] !== APP_VERSION) $('updateBanner').hidden = false;
         }).catch(function () { /* offline or local file: no banner */ });
     }
+  }
+  document.addEventListener('visibilitychange', refreshFromServer);
+  // Also check every 2 minutes while the page stays open, so plan
+  // changes appear without switching away and back.
+  setInterval(refreshFromServer, 120000);
+  // Font size toggle (normal / large), remembered on this phone.
+  var fontLarge = false;
+  try { fontLarge = localStorage.getItem('bbFontLarge') === '1'; } catch (e) {}
+  function applyFont() {
+    document.documentElement.style.fontSize = fontLarge ? '19px' : '';
+    $('fontBtn').textContent = fontLarge ? 'A－' : 'A＋';
+  }
+  $('fontBtn').addEventListener('click', function () {
+    fontLarge = !fontLarge;
+    try { localStorage.setItem('bbFontLarge', fontLarge ? '1' : '0'); } catch (e) {}
+    applyFont();
   });
+  applyFont();
   // Shrink the sticky header once the user scrolls down, so the title and
   // switchers stop hogging the screen; full header returns at the top.
   function onScroll() {
