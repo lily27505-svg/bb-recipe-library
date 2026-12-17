@@ -56,9 +56,9 @@
   header.sticky.compact .subtitle,
   header.sticky.compact .person-label { display: none; }
   header.sticky.compact .row { margin-top: 0 !important; flex: 0 0 auto; }
-  header.sticky.compact .seg button { padding: 4px 9px; font-size: 12px; white-space: nowrap; }
-  h1 { font-size: 22px; text-align: center; }
-  .subtitle { text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+  header.sticky.compact .seg button { padding: 4px 9px; font-size: 0.75rem; white-space: nowrap; }
+  h1 { font-size: 1.375rem; text-align: center; }
+  .subtitle { text-align: center; color: var(--muted); font-size: 0.8125rem; margin-bottom: 10px; }
   .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
   .seg {
     display: flex;
@@ -72,13 +72,13 @@
     background: transparent;
     padding: 6px 14px;
     border-radius: 999px;
-    font-size: 14px;
+    font-size: 0.875rem;
     cursor: pointer;
     color: var(--text);
     font-family: inherit;
   }
   .seg button.active { background: var(--accent); color: #fff; font-weight: bold; }
-  .person-label { font-size: 13px; color: var(--muted); align-self: center; }
+  .person-label { font-size: 0.8125rem; color: var(--muted); align-self: center; }
   main { max-width: 640px; margin: 0 auto; padding: 12px 14px 45vh; }
   .pill-rows { margin-bottom: 12px; }
   .pill-row {
@@ -98,14 +98,14 @@
     color: #8a6d4b;
     padding: 8px 18px;
     border-radius: 999px;
-    font-size: 14px;
+    font-size: 0.875rem;
     font-family: inherit;
     cursor: pointer;
     white-space: nowrap;
   }
   .pill.active { background: #2b2118; border-color: #2b2118; color: #fff; font-weight: bold; }
   .legend {
-    font-size: 13px;
+    font-size: 0.8125rem;
     color: var(--muted);
     margin-bottom: 12px;
     display: flex;
@@ -119,13 +119,13 @@
     background: var(--red-bg);
     border: 1.5px solid var(--red);
   }
-  .status { text-align: center; color: var(--muted); padding: 40px 16px; font-size: 15px; }
+  .status { text-align: center; color: var(--muted); padding: 40px 16px; font-size: 0.9375rem; }
   .status:empty { display: none; }
   .status.error { color: var(--red); }
   .status button {
     margin-top: 14px;
     padding: 10px 22px;
-    font-size: 15px;
+    font-size: 0.9375rem;
     font-family: inherit;
     border: none;
     border-radius: 999px;
@@ -190,7 +190,7 @@
   }
   .dots button.active { background: var(--accent); width: 22px; border-radius: 999px; }
   .slide-caption {
-    font-size: 12px;
+    font-size: 0.75rem;
     color: var(--muted);
     text-align: center;
     padding: 4px 8px 0;
@@ -198,10 +198,10 @@
   }
   /* Image-position adjuster (Mum only): slider previews live, Save stores
      the offset in the Sheet so everyone sees the same framing. */
-  .img-adjust { padding: 6px 16px 0; font-size: 13px; color: var(--muted); }
+  .img-adjust { padding: 6px 16px 0; font-size: 0.8125rem; color: var(--muted); }
   .img-adjust .adj-toggle {
     border: none; background: none; padding: 2px 0;
-    color: var(--accent-dark); font-size: 13px;
+    color: var(--accent-dark); font-size: 0.8125rem;
     font-family: inherit; cursor: pointer;
   }
   .img-adjust .adj-row {
@@ -212,29 +212,29 @@
   .img-adjust .adj-save, .img-adjust .adj-cancel {
     flex: 0 0 auto;
     border: none; border-radius: 999px;
-    padding: 6px 14px; font-size: 13px;
+    padding: 6px 14px; font-size: 0.8125rem;
     font-family: inherit; cursor: pointer;
   }
   .img-adjust .adj-save { background: var(--green); color: #fff; }
   .img-adjust .adj-cancel { background: #f0ead9; color: #5a4632; }
   .img-adjust .adj-msg { margin-left: 8px; }
   .card-body { padding: 14px 16px 16px; }
-  .card-title { font-size: 18px; font-weight: bold; margin-bottom: 6px; }
+  .card-title { font-size: 1.125rem; font-weight: bold; margin-bottom: 6px; }
   .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
   .tag {
-    font-size: 12px;
+    font-size: 0.75rem;
     padding: 2px 10px;
     border-radius: 999px;
     background: #f3e9dc;
     color: #7a5a34;
   }
   .tag.tried { background: #e3f2e6; color: var(--green); font-weight: bold; }
-  .card h3 { font-size: 15px; margin: 12px 0 4px; color: var(--accent-dark); }
-  .card ol { padding-left: 20px; font-size: 15px; }
+  .card h3 { font-size: 0.9375rem; margin: 12px 0 4px; color: var(--accent-dark); }
+  .card ol { padding-left: 20px; font-size: 0.9375rem; }
   .card ol li { margin-bottom: 2px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip {
-    font-size: 14px;
+    font-size: 0.875rem;
     padding: 5px 12px;
     border-radius: 999px;
     background: #f3e9dc;
@@ -271,29 +271,29 @@
     position: absolute; top: 14px; right: 14px;
     width: 40px; height: 40px; border-radius: 50%;
     border: none; background: rgba(255,255,255,0.25); color: #fff;
-    font-size: 20px; cursor: pointer; font-family: inherit;
+    font-size: 1.25rem; cursor: pointer; font-family: inherit;
   }
   .lightbox .lb-nav {
     position: absolute; top: 50%; transform: translateY(-50%);
     width: 40px; height: 40px; border-radius: 50%;
     border: none; background: rgba(255,255,255,0.25); color: #fff;
-    font-size: 22px; cursor: pointer; font-family: inherit;
+    font-size: 1.375rem; cursor: pointer; font-family: inherit;
   }
   .lightbox .lb-prev { left: 10px; }
   .lightbox .lb-next { right: 10px; }
   .lightbox .lb-count {
     position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
-    color: #fff; font-size: 13px; background: rgba(0,0,0,0.5);
+    color: #fff; font-size: 0.8125rem; background: rgba(0,0,0,0.5);
     padding: 4px 12px; border-radius: 999px;
   }
   .modal {
     background: #fff; border-radius: 14px; padding: 20px;
     max-width: 340px; width: 100%; box-shadow: 0 8px 30px rgba(0,0,0,0.2);
   }
-  .modal p { margin: 0 0 16px; font-size: 15px; line-height: 1.5; }
+  .modal p { margin: 0 0 16px; font-size: 0.9375rem; line-height: 1.5; }
   .modal-btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
   .modal-btns button {
-    padding: 9px 18px; border-radius: 999px; font-size: 14px;
+    padding: 9px 18px; border-radius: 999px; font-size: 0.875rem;
     font-family: inherit; cursor: pointer; border: none;
   }
   .modal-btns .btn-primary { background: var(--green); color: #fff; }
@@ -306,7 +306,7 @@
     padding: 14px 16px;
     margin: 4px 16px 16px;
   }
-  .tried-section h2 { font-size: 16px; margin: 0 0 10px; color: var(--accent-dark); }
+  .tried-section h2 { font-size: 1rem; margin: 0 0 10px; color: var(--accent-dark); }
   .tried-add { display: flex; gap: 8px; margin-bottom: 10px; }
   .tried-add input {
     flex: 1;
@@ -314,7 +314,7 @@
     padding: 9px 12px;
     border: 1.5px solid #e8dcc8;
     border-radius: 999px;
-    font-size: 14px;
+    font-size: 0.875rem;
     font-family: inherit;
     background: #fff;
     color: var(--text);
@@ -326,7 +326,7 @@
     color: #fff;
     padding: 9px 18px;
     border-radius: 999px;
-    font-size: 14px;
+    font-size: 0.875rem;
     font-family: inherit;
     cursor: pointer;
   }
@@ -337,7 +337,7 @@
     color: #5a4632;
     padding: 6px 8px 6px 12px;
     border-radius: 999px;
-    font-size: 14px;
+    font-size: 0.875rem;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -346,20 +346,20 @@
     border: none;
     background: none;
     color: #a33;
-    font-size: 15px;
+    font-size: 0.9375rem;
     cursor: pointer;
     padding: 0 2px;
     line-height: 1;
     font-family: inherit;
   }
   .tried-chip button:disabled { opacity: 0.6; cursor: wait; }
-  .tried-empty { font-size: 14px; color: var(--muted); }
-  .tried-msg { font-size: 13px; color: var(--muted); min-height: 18px; margin-top: 8px; }
+  .tried-empty { font-size: 0.875rem; color: var(--muted); }
+  .tried-msg { font-size: 0.8125rem; color: var(--muted); min-height: 18px; margin-top: 8px; }
   .note {
     background: #fdf3e3;
     border-left: 3px solid var(--accent);
     padding: 8px 12px;
-    font-size: 14px;
+    font-size: 0.875rem;
     margin-top: 12px;
     border-radius: 0 8px 8px 0;
   }
@@ -370,7 +370,7 @@
     align-items: center;
     justify-content: center;
     padding: 12px 14px;
-    font-size: 15px;
+    font-size: 0.9375rem;
     font-weight: bold;
     border-radius: 10px;
     border: 1.5px solid var(--border);
@@ -383,7 +383,7 @@
     flex: 1;
     margin-top: 0;
     padding: 12px;
-    font-size: 16px;
+    font-size: 1rem;
     font-family: inherit;
     font-weight: bold;
     border: none;
@@ -398,18 +398,18 @@
   /* Adult cards: plain ingredient chips (no tried-marking), intro, tips,
      and the small translation-report link under the actions. */
   .chip.static { cursor: default; }
-  .intro { font-size: 14px; color: var(--muted); margin-bottom: 10px; }
-  .tips { font-size: 14px; margin-top: 4px; }
+  .intro { font-size: 0.875rem; color: var(--muted); margin-bottom: 10px; }
+  .tips { font-size: 0.875rem; margin-top: 4px; }
   .tips div { margin-bottom: 4px; }
   .report-btn {
     border: none; background: none; padding: 8px 0 0;
-    color: var(--muted); font-size: 13px;
+    color: var(--muted); font-size: 0.8125rem;
     font-family: inherit; cursor: pointer; text-decoration: underline;
   }
   .modal textarea {
     width: 100%; min-height: 72px; resize: vertical;
     border: 1.5px solid #e8dcc8; border-radius: 10px;
-    padding: 10px 12px; font-size: 14px; font-family: inherit;
+    padding: 10px 12px; font-size: 0.875rem; font-family: inherit;
     margin-bottom: 14px; color: var(--text);
   }
   .modal textarea[hidden] { display: none; }
@@ -424,7 +424,7 @@
     border: none;
     background: var(--accent);
     color: #fff;
-    font-size: 20px;
+    font-size: 1.25rem;
     cursor: pointer;
     box-shadow: 0 4px 14px rgba(0,0,0,0.22);
     z-index: 40;
@@ -433,8 +433,8 @@
   .to-top[hidden] { display: none; }
   /* Meal plan + shopping list */
   .plan-section { max-width: 720px; margin: 0 auto; padding: 8px 14px 24px; }
-  .plan-section h2 { font-size: 17px; margin: 18px 0 8px; }
-  .plan-group-title { font-size: 13px; color: var(--muted); margin: 12px 0 6px; font-weight: 600; }
+  .plan-section h2 { font-size: 1.0625rem; margin: 18px 0 8px; }
+  .plan-group-title { font-size: 0.8125rem; color: var(--muted); margin: 12px 0 6px; font-weight: 600; }
   .plan-item, .shop-item {
     display: flex; align-items: center; gap: 8px;
     background: var(--card); border: 1px solid var(--border);
@@ -446,74 +446,74 @@
   }
   .shop-group-head {
     display: flex; justify-content: space-between; align-items: center;
-    font-weight: 700; font-size: 15px; padding: 10px 0 6px; cursor: pointer;
+    font-weight: 700; font-size: 0.9375rem; padding: 10px 0 6px; cursor: pointer;
   }
-  .shop-group-head .count { color: var(--muted); font-weight: 400; font-size: 13px; }
+  .shop-group-head .count { color: var(--muted); font-weight: 400; font-size: 0.8125rem; }
   .shop-row {
     display: flex; align-items: center; gap: 8px;
     padding: 7px 0; border-top: 1px solid var(--border);
   }
-  .shop-row .grow { flex: 1; min-width: 0; font-size: 15px; }
-  .shop-row .meta { font-size: 12px; color: var(--muted); }
+  .shop-row .grow { flex: 1; min-width: 0; font-size: 0.9375rem; }
+  .shop-row .meta { font-size: 0.75rem; color: var(--muted); }
   .shop-row.have .grow, .shop-row.bought .grow { color: var(--muted); text-decoration: line-through; }
   .shop-btn {
     border: 1px solid var(--border); background: var(--bg); color: var(--muted);
-    border-radius: 999px; padding: 5px 10px; font-size: 13px; cursor: pointer;
+    border-radius: 999px; padding: 5px 10px; font-size: 0.8125rem; cursor: pointer;
     font-family: inherit; white-space: nowrap;
   }
   .shop-btn.on-have { background: #e3f0e6; border-color: var(--green); color: var(--green); font-weight: 700; }
   .shop-btn.on-bought { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
   .plan-item .grow, .shop-item .grow { flex: 1; min-width: 0; }
-  .plan-item .name, .shop-item .name { font-weight: 600; font-size: 15px; }
-  .plan-item .meta, .shop-item .meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .plan-item .name, .shop-item .name { font-weight: 600; font-size: 0.9375rem; }
+  .plan-item .meta, .shop-item .meta { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
   .plan-item.done .name { text-decoration: line-through; color: var(--muted); }
   .shop-item.have, .shop-item.bought { opacity: 0.55; }
   .shop-item.have .name, .shop-item.bought .name { text-decoration: line-through; }
   .mini-btn {
     border: 1px solid var(--border); background: var(--bg); color: var(--text);
-    border-radius: 999px; padding: 6px 12px; font-size: 13px; cursor: pointer;
+    border-radius: 999px; padding: 6px 12px; font-size: 0.8125rem; cursor: pointer;
     font-family: inherit; white-space: nowrap;
   }
   .mini-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
   .qty { font-weight: 600; color: var(--accent); white-space: nowrap; }
-  .plan-empty { color: var(--muted); font-size: 14px; padding: 8px 0; }
+  .plan-empty { color: var(--muted); font-size: 0.875rem; padding: 8px 0; }
   .add-plan-btn {
     flex: 1; border: none; color: #fff; background: var(--accent);
-    border-radius: 999px; padding: 13px 14px; font-size: 16px; font-weight: 700;
+    border-radius: 999px; padding: 13px 14px; font-size: 1rem; font-weight: 700;
     cursor: pointer; font-family: inherit; white-space: nowrap;
   }
   .fold-row { display: flex; gap: 22px; margin-top: 12px; }
   .fold-btn {
     border: none; background: none; color: var(--text); padding: 2px 0;
-    font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit;
+    font-size: 0.9375rem; font-weight: 700; cursor: pointer; font-family: inherit;
     white-space: nowrap;
   }
   .fold-btn.on { color: var(--accent); }
   .fold-panel { margin-top: 10px; }
   .fold-panel[hidden] { display: none; }
-  .modal .field { margin: 12px 0; text-align: left; font-size: 14px; }
-  .modal .field label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 13px; }
+  .modal .field { margin: 12px 0; text-align: left; font-size: 0.875rem; }
+  .modal .field label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 0.8125rem; }
   .modal input[type="date"] {
-    font-family: inherit; font-size: 15px; padding: 8px; width: 100%;
+    font-family: inherit; font-size: 0.9375rem; padding: 8px; width: 100%;
     border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text);
     box-sizing: border-box;
   }
   .stepper { display: flex; align-items: center; gap: 12px; }
   .stepper button {
     width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border);
-    background: var(--bg); color: var(--text); font-size: 18px; cursor: pointer; font-family: inherit;
+    background: var(--bg); color: var(--text); font-size: 1.125rem; cursor: pointer; font-family: inherit;
   }
-  .stepper .val { font-size: 16px; font-weight: 600; min-width: 86px; text-align: center; }
-  .cap-note { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .stepper .val { font-size: 1rem; font-weight: 600; min-width: 86px; text-align: center; }
+  .cap-note { font-size: 0.75rem; color: var(--muted); margin-top: 6px; }
   .shop-scopes { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
   .scope-chip {
     border: 1px solid var(--border); background: var(--card); color: var(--muted);
-    border-radius: 999px; padding: 7px 14px; font-size: 13px; cursor: pointer; font-family: inherit;
+    border-radius: 999px; padding: 7px 14px; font-size: 0.8125rem; cursor: pointer; font-family: inherit;
   }
   .scope-chip.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-  .overlap-banner { border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; font-size: 14px; }
+  .overlap-banner { border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; font-size: 0.875rem; }
   .overlap-banner.red { background: #fdeeee; border: 1px solid #f3c2c2; color: #8c2b2b; }
-  .overlap-banner.yellow { background: #fdf6e0; border: 1px solid #eee0ae; color: #7a6414; padding: 8px 14px; font-size: 13px; }
+  .overlap-banner.yellow { background: #fdf6e0; border: 1px solid #eee0ae; color: #7a6414; padding: 8px 14px; font-size: 0.8125rem; }
   .overlap-banner .ob-head { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; }
   .overlap-banner .ob-body { margin-top: 10px; }
   .overlap-item {
@@ -521,9 +521,9 @@
     border-top: 1px solid rgba(0,0,0,0.08);
   }
   .overlap-item .grow { flex: 1; min-width: 0; }
-  .overlap-item .meta { font-size: 12px; opacity: 0.8; }
+  .overlap-item .meta { font-size: 0.75rem; opacity: 0.8; }
   .method-fold summary {
-    font-size: 15px; font-weight: 700; margin: 14px 0 6px; cursor: pointer;
+    font-size: 0.9375rem; font-weight: 700; margin: 14px 0 6px; cursor: pointer;
     list-style: none; color: var(--text);
   }
   .method-fold summary::-webkit-details-marker { display: none; }
@@ -533,24 +533,24 @@
   .detail-close {
     position: sticky; top: 0; float: right; width: 34px; height: 34px;
     border-radius: 50%; border: 1px solid var(--border); background: var(--card);
-    color: var(--text); font-size: 15px; cursor: pointer; font-family: inherit; z-index: 2;
+    color: var(--text); font-size: 0.9375rem; cursor: pointer; font-family: inherit; z-index: 2;
   }
   .detail-modal img.main { width: 100%; border-radius: 12px; }
   .plan-item .name { cursor: pointer; }
-  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 8px 16px 96px; }
+  footer { text-align: center; color: var(--muted); font-size: 0.75rem; padding: 8px 16px 96px; }
   /* Search box (recipe pages) */
   .search-row { display: flex; gap: 8px; margin-bottom: 10px; }
   .search-row[hidden] { display: none; }
   .search-box { position: relative; flex: 1; min-width: 0; }
   .search-box input {
     width: 100%; padding: 11px 40px 11px 16px; border: 1.5px solid #e8dcc8;
-    border-radius: 999px; font-size: 15px; font-family: inherit;
+    border-radius: 999px; font-size: 0.9375rem; font-family: inherit;
     background: #fff; color: var(--text);
   }
   .search-clear {
     position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
     width: 30px; height: 30px; border: none; border-radius: 50%;
-    background: #f0ead9; color: #5a4632; font-size: 14px; cursor: pointer;
+    background: #f0ead9; color: #5a4632; font-size: 0.875rem; cursor: pointer;
     font-family: inherit;
   }
   .search-clear[hidden] { display: none; }
@@ -564,11 +564,11 @@
   .bottom-nav button {
     flex: 1; border: none; background: none; cursor: pointer;
     font-family: inherit; color: var(--muted);
-    padding: 8px 2px 7px; font-size: 12px; line-height: 1.25;
+    padding: 8px 2px 7px; font-size: 0.75rem; line-height: 1.25;
     display: flex; flex-direction: column; align-items: center; gap: 1px;
     position: relative; min-height: 58px;
   }
-  .bottom-nav button .nav-icon { font-size: 21px; line-height: 1.15; }
+  .bottom-nav button .nav-icon { font-size: 1.3125rem; line-height: 1.15; }
   .bottom-nav button.active { color: var(--accent-dark); font-weight: 700; }
   .bottom-nav button.active::before {
     content: ''; position: absolute; top: 0; left: 22%; right: 22%;
@@ -577,19 +577,19 @@
   .nav-badge {
     position: absolute; top: 4px; right: calc(50% - 24px);
     min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
-    background: var(--red); color: #fff; font-size: 11px; font-weight: 700;
+    background: var(--red); color: #fff; font-size: 0.6875rem; font-weight: 700;
     display: flex; align-items: center; justify-content: center;
   }
   .nav-badge[hidden] { display: none; }
   /* Overdue plan prompt */
   .overdue-box {
     background: #fdeeee; border: 1px solid #f3c2c2; color: #8c2b2b;
-    border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; font-size: 14px;
+    border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; font-size: 0.875rem;
   }
   .overdue-box .ob-title { font-weight: 700; margin-bottom: 8px; }
   .overdue-item { padding: 8px 0; border-top: 1px solid rgba(0,0,0,0.08); }
   .overdue-item .grow { font-weight: 600; }
-  .overdue-item .meta { font-size: 12px; opacity: 0.85; }
+  .overdue-item .meta { font-size: 0.75rem; opacity: 0.85; }
   .overdue-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
   .overdue-btns .mini-btn { background: #fff; }
   .overdue-date-row { display: flex; gap: 6px; margin-top: 6px; align-items: center; }
@@ -597,7 +597,7 @@
   .plan-move-row { flex-basis: 100%; }
   .plan-item { flex-wrap: wrap; }
   .overdue-date-row input[type="date"] {
-    font-family: inherit; font-size: 14px; padding: 6px 8px;
+    font-family: inherit; font-size: 0.875rem; padding: 6px 8px;
     border: 1px solid var(--border); border-radius: 8px; background: #fff; color: var(--text);
   }
   /* New-version banner (EN + ID for Tini) */
@@ -605,29 +605,29 @@
     position: fixed; left: 12px; right: 12px; bottom: 72px; z-index: 46;
     background: #2b2118; color: #fff; border-radius: 12px;
     padding: 12px 14px; display: flex; align-items: center; gap: 10px;
-    font-size: 14px; box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    font-size: 0.875rem; box-shadow: 0 6px 20px rgba(0,0,0,0.25);
   }
   .update-banner[hidden] { display: none; }
   #bbStage { background:#fff7ed; border:1px solid #fed7aa; border-radius:14px; padding:12px 14px; margin:10px 0; }
-  #bbStage h2 { font-size:16px; margin:0 0 6px; }
-  #bbStage ul { margin:6px 0; padding-left:18px; font-size:14px; line-height:1.55; }
-  #bbStage .src { font-size:12px; color:var(--muted); }
-  .plan-warn { background:var(--red-bg); color:var(--red); border-radius:10px; padding:10px; font-size:14px; margin:8px 0; }
+  #bbStage h2 { font-size: 1rem; margin:0 0 6px; }
+  #bbStage ul { margin:6px 0; padding-left:18px; font-size: 0.875rem; line-height:1.55; }
+  #bbStage .src { font-size: 0.75rem; color:var(--muted); }
+  .plan-warn { background:var(--red-bg); color:var(--red); border-radius:10px; padding:10px; font-size: 0.875rem; margin:8px 0; }
   .guide-item { border-bottom:1px solid var(--border); padding:10px 2px; }
-  .guide-item summary { font-weight:700; cursor:pointer; font-size:15px; }
-  .guide-item p { font-size:14px; line-height:1.55; margin:6px 0; }
-  .step-check { display:flex; gap:10px; align-items:flex-start; padding:8px 0; font-size:16px; line-height:1.5; }
+  .guide-item summary { font-weight:700; cursor:pointer; font-size: 0.9375rem; }
+  .guide-item p { font-size: 0.875rem; line-height:1.55; margin:6px 0; }
+  .step-check { display:flex; gap:10px; align-items:flex-start; padding:8px 0; font-size: 1rem; line-height:1.5; }
   .step-check input { width:22px; height:22px; flex:0 0 auto; margin-top:2px; }
   .step-check.done span { opacity:.45; text-decoration:line-through; }
   .shop-sticky { position:sticky; top:64px; z-index:5; background:#2b2118; color:#fff; border-radius:10px; padding:9px 12px; font-weight:700; margin-bottom:8px; }
-  .ing-pop-name { font-size:34px; font-weight:800; text-align:center; margin:10px 0; }
+  .ing-pop-name { font-size: 2.125rem; font-weight:800; text-align:center; margin:10px 0; }
   .card-serv { display:inline-flex; gap:6px; align-items:center; }
   .undo-bar { background:#2b2118; color:#fff; border-radius:10px; padding:10px 12px; margin-bottom:8px; display:flex; justify-content:space-between; }
   .update-banner .grow { flex: 1; min-width: 0; }
   .update-banner button {
     flex: 0 0 auto; border: none; border-radius: 999px; cursor: pointer;
     background: var(--accent); color: #fff; font-weight: 700;
-    padding: 9px 16px; font-size: 14px; font-family: inherit;
+    padding: 9px 16px; font-size: 0.875rem; font-family: inherit;
   }
 </style>
 </head>
@@ -742,7 +742,7 @@
 </div>
 <nav class="bottom-nav" id="bottomNav" aria-label="Main">
   <button type="button" data-nav="adult"><span class="nav-icon">🍽️</span><span class="nav-label"></span></button>
-  <button type="button" data-nav="bb"><span class="nav-icon">👶</span><span class="nav-label"></span></button>
+  <button type="button" data-nav="bb"><span class="nav-icon">👶🏻</span><span class="nav-label"></span></button>
   <button type="button" data-nav="plan"><span class="nav-icon">📅</span><span class="nav-label"></span><span class="nav-badge" id="planBadge" hidden></span></button>
   <button type="button" data-nav="shopping"><span class="nav-icon">🛒</span><span class="nav-label"></span><span class="nav-badge" id="shopBadge" hidden></span></button>
 </nav>
@@ -753,7 +753,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261217-20';
+  var APP_VERSION = '20261217-21';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -2337,7 +2337,12 @@ alsoFor: '亦用於：{names}',
     ['番薯','Sweet potato','Ubi jalar','',0,'去皮蒸軟，加液體保持濕潤。6–8月：泥或長條5–6cm；9–11月：方粒0.5–0.8cm；12月+：方塊1–1.5cm。','Peeled, steamed soft, keep moist. 6-8m: puree or 5-6cm strips; 9-11m: 0.5-0.8cm cubes; 12m+: 1-1.5cm.','Kupas, kukus lunak, jaga lembap. 6-8bln: puree atau strip 5-6cm; 9-11bln: 0,5-0,8cm; 12bln+: 1-1,5cm.'],
     ['香蕉','Banana','Pisang','',0,'熟透軟甜。6–8月：刮泥或縱分三長條；9–11月：細粒0.5–0.8cm；12月+：方粒1–1.5cm。唔好橫切厚圓片。','Fully ripe and soft. 6-8m: mashed or split lengthwise in 3 strips; 9-11m: 0.5-0.8cm bits; 12m+: 1-1.5cm. No thick round slices.','Matang lunak. 6-8bln: lumat atau belah memanjang 3 strip; 9-11bln: 0,5-0,8cm; 12bln+: 1-1,5cm. Jangan irisan bulat tebal.'],
     ['牛油果','Avocado','Alpukat','',0,'熟透捏得爛。6–8月：壓泥或厚長條5–6cm；9–11月：方粒0.8–1cm；12月+：方塊1.5cm。未熟硬塊唔俾。','Ripe, squashes easily. 6-8m: mashed or thick 5-6cm strips; 9-11m: 0.8-1cm cubes; 12m+: 1.5cm. Never firm unripe chunks.','Matang, mudah dipencet. 6-8bln: lumat atau strip tebal 5-6cm; 9-11bln: 0,8-1cm; 12bln+: 1,5cm. Jangan potongan keras.'],
-    ['提子','Grapes','Anggur','',0,'極高危：去籽，縱向一開四（直至4–5歲）。6–8月：去皮壓爛果茸；9月+：縱切四份長條。嚴禁原粒／橫切半。','High risk: seedless, quarter lengthwise (until age 4-5). 6-8m: peeled and mashed; 9m+: lengthwise quarters. Never whole or halved across.','Risiko tinggi: tanpa biji, belah empat memanjang (sampai 4-5 tahun). 6-8bln: kupas dan lumat; 9bln+: belah empat memanjang. Jangan utuh/separuh melintang.']
+    ['提子','Grapes','Anggur','',0,'極高危：去籽，縱向一開四（直至4–5歲）。6–8月：去皮壓爛果茸；9月+：縱切四份長條。嚴禁原粒／橫切半。','High risk: seedless, quarter lengthwise (until age 4-5). 6-8m: peeled and mashed; 9m+: lengthwise quarters. Never whole or halved across.','Risiko tinggi: tanpa biji, belah empat memanjang (sampai 4-5 tahun). 6-8bln: kupas dan lumat; 9bln+: belah empat memanjang. Jangan utuh/separuh melintang.']    ,['蘋果','Apple','Apel','',0,'去皮去芯，煮軟。6–8月：蘋果蓉；9–11月：軟粒0.5cm；12月+：薄片／軟粒1cm。生蘋果塊唔俾，會噎。','Peeled, cored, cooked soft. 6-8m: puree; 9-11m: 0.5cm soft bits; 12m+: thin slices/1cm. No raw chunks.','Kupas, buang biji, masak lunak. 6-8bln: puree; 9-11bln: 0,5cm; 12bln+: irisan tipis/1cm. Jangan potongan mentah.'],
+    ['梨','Pear','Pir','',0,'熟透軟身或蒸軟，去皮去芯。6–8月：梨蓉；9–11月：軟粒0.5cm；12月+：薄片1cm。硬梨生食唔俾。','Ripe soft or steamed, peeled/cored. 6-8m: puree; 9-11m: 0.5cm; 12m+: 1cm thin slices. No hard raw pear.','Matang lunak atau kukus, kupas. 6-8bln: puree; 9-11bln: 0,5cm; 12bln+: 1cm. Jangan pir keras mentah.'],
+    ['菠菜','Spinach','Bayam','',1,'洗淨汆水切碎。6–8月：菜蓉拌粥；9–11月：碎菜；12月+：切段軟菜。唔好成葉俾。','Washed, blanched, chopped. 6-8m: puree in porridge; 9-11m: chopped; 12m+: soft chopped. No whole leaves.','Cuci, rebus sebentar, cincang. 6-8bln: puree di bubur; 9-11bln: cincang; 12bln+: cincang lunak. Jangan daun utuh.'],
+    ['南瓜','Pumpkin','Labu','',0,'去皮去籽蒸軟。6–8月：南瓜蓉；9–11月：方粒0.5–0.8cm；12月+：方塊1–1.5cm。','Peeled, seeded, steamed soft. 6-8m: puree; 9-11m: 0.5-0.8cm cubes; 12m+: 1-1.5cm.','Kupas, buang biji, kukus lunak. 6-8bln: puree; 9-11bln: 0,5-0,8cm; 12bln+: 1-1,5cm.'],
+    ['粟米','Corn','Jagung','',0,'煮熟，粒要壓扁／切半，唔好原粒（噎塞）。6–8月：粟米蓉過篩；9–11月：壓扁粒；12月+：切半粒。','Cooked, kernels flattened/halved, never whole. 6-8m: sieved puree; 9-11m: flattened kernels; 12m+: halved kernels.','Matang, biji dipipihkan/dibelah, jangan utuh. 6-8bln: puree saring; 9-11bln: biji pipih; 12bln+: biji belah.'],
+    ['翠玉瓜','Zucchini','Zukini','',0,'去皮或連皮洗淨，煮到軟。6–8月：瓜蓉或長條5cm；9–11月：方粒0.5cm；12月+：半月片1cm。','Peeled or washed skin-on, cooked soft. 6-8m: puree or 5cm strips; 9-11m: 0.5cm cubes; 12m+: 1cm half-moons.','Kupas atau cuci, masak lunak. 6-8bln: puree atau strip 5cm; 9-11bln: 0,5cm; 12bln+: 1cm.']
   ];
   function bbTags(recipe) {
     var ing = recipe['中文材料'] || '';
@@ -2516,9 +2521,9 @@ alsoFor: '亦用於：{names}',
     var jyut = JYUTPING[zhName] || (info ? info[2] : '');
     $('detailBody').innerHTML = '<div class="ing-pop-name">' + esc(zhName) + '</div>' +
       (imgInfo ? '<img class="main" src="' + esc(imgInfo.file) + '" alt="' + esc(zhName) + '">' +
-        '<p style="text-align:center;font-size:12px;color:var(--muted)">' + esc(imgInfo.credit) + '</p>' : '') +
-      (jyut ? '<p style="text-align:center;font-size:16px;color:var(--muted)">' + esc(jyut) + '</p>' : '') +
-      (en ? '<p style="text-align:center;font-size:18px">' + esc(en) + ' · ' + esc(id) + '</p>' : '') +
+        '<p style="text-align:center;font-size:0.75rem;color:var(--muted)">' + esc(imgInfo.credit) + '</p>' : '') +
+      (jyut ? '<p style="text-align:center;font-size:1rem;color:var(--muted)">' + esc(jyut) + '</p>' : '') +
+      (en ? '<p style="text-align:center;font-size:1.125rem">' + esc(en) + ' · ' + esc(id) + '</p>' : '') +
       '<div class="actions"><button type="button" class="mini-btn" id="pronBtn">' + esc(t('pronounce')) + '</button></div>';
     $('detailBackdrop').hidden = false;
     $('pronBtn').addEventListener('click', function () {
@@ -2925,75 +2930,7 @@ alsoFor: '亦用於：{names}',
     return String(r % 1 === 0 ? Math.round(r) : r);
   }
 
-  function computeShopping() {
-    var byKey = {};
-    var order = [];
-    state.plan.forEach(function (p) {
-      if (p.status === '煮咗') return;
-      var recipe = recipeByName(p.recipe);
-      if (!recipe) return;
-      var isBB = (recipe['對象'] || 'BB') === 'BB';
-      var baseline = parseInt(recipe['人數基準'], 10) || (isBB ? 1 : 3);
-      var servings = isBB ? 1 : Math.min(6, parseInt(p.servings, 10) || baseline);
-      var scale = servings / baseline;
-      var zhLines = splitIngredients(recipe['中文材料']);
-      var langLines = splitIngredients(langField(recipe, '材料'));
-      zhLines.forEach(function (line, i) {
-        var parsed = parseIngredient(line);
-        if (!parsed.name || parsed.name === '水') return;
-        var key = parsed.name + '|' + parsed.unit;
-        if (!byKey[key]) {
-          var display = parsed.name;
-          if (state.lang !== 'zh' && langLines[i]) {
-            display = String(langLines[i]).replace(/[0-9].*$/, '').trim() || parsed.name;
-          }
-          byKey[key] = {
-            name: parsed.name, display: display, unit: parsed.unit,
-            qty: 0, hasQty: false, sources: [], audiences: {}
-          };
-          order.push(key);
-        }
-        var entry = byKey[key];
-        if (parsed.qty !== null) { entry.qty += parsed.qty * scale; entry.hasQty = true; }
-        var srcName = langName(recipe);
-        if (entry.sources.indexOf(srcName) === -1) entry.sources.push(srcName);
-        entry.audiences[p.audience || recipe['對象'] || 'BB'] = true;
-      });
-    });
-    return order.map(function (k) { return byKey[k]; });
-  }
 
-  function renderShopping(shopEl) {
-    var items = computeShopping();
-    if (!items.length) {
-      shopEl.innerHTML = '<div class="plan-empty">' + esc(t('shoppingEmpty')) + '</div>';
-      return;
-    }
-    var stateOrder = { '': 0, '未買': 0, '已有': 1, '已購': 2 };
-    items.sort(function (a, b) {
-      return (stateOrder[state.shoppingStates[a.name] || ''] || 0) -
-             (stateOrder[state.shoppingStates[b.name] || ''] || 0);
-    });
-    shopEl.innerHTML = items.map(function (it) {
-      var st = state.shoppingStates[it.name] || '';
-      var cls = st === '已有' ? ' have' : (st === '已購' ? ' bought' : '');
-      var qtyText = it.hasQty ? formatQty(it.qty) + displayUnit(it.unit) : '';
-      var aud = Object.keys(it.audiences).map(function (a) {
-        return a === 'BB' ? t('audienceBB') : t('audienceAdult');
-      }).join(' + ');
-      var stateLabel = st === '已有' ? t('stateHave') : (st === '已購' ? t('stateBought') : t('stateNeed'));
-      return '<div class="shop-item' + cls + '">' +
-        '<div class="grow"><div class="name">' + esc(it.display) +
-        (qtyText ? ' <span class="qty">' + esc(qtyText) + '</span>' : '') + '</div>' +
-        '<div class="meta">' + esc(aud) + ' · ' +
-        esc(t('fromRecipes').replace('{names}', it.sources.join('、'))) + '</div></div>' +
-        '<button type="button" class="mini-btn' + (st ? ' on' : '') + '" data-shop-state="' +
-        esc(it.name) + '">' + esc(stateLabel) + '</button></div>';
-    }).join('');
-    shopEl.querySelectorAll('[data-shop-state]').forEach(function (b) {
-      b.addEventListener('click', function () { onShopState(b.dataset.shopState); });
-    });
-  }
 
   function onShopState(name) {
     var cur = state.shoppingStates[name] || '';
@@ -3123,99 +3060,6 @@ alsoFor: '亦用於：{names}',
     return order.map(function (k) { return byKey[k]; });
   }
 
-  function renderShopping(shopEl) {
-    var scopesEl = $('shopScopes');
-    var bannerEl = $('overlapBanner');
-    var allScopes = planScopes();
-    var selected = selectedScopes();
-    // Scope chips (multi-select): this week and/or specific dates.
-    scopesEl.innerHTML = allScopes.map(function (s) {
-      var on = selected.indexOf(s) !== -1;
-      return '<button type="button" class="scope-chip' + (on ? ' on' : '') +
-        '" data-scope="' + esc(s) + '">' + esc(scopeLabel(s)) + '</button>';
-    }).join('');
-    scopesEl.querySelectorAll('[data-scope]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var cur = selectedScopes().slice();
-        var key = b.dataset.scope;
-        var idx = cur.indexOf(key);
-        if (idx === -1) cur.push(key); else cur.splice(idx, 1);
-        state.shopScopes = cur;
-        renderPlan();
-      });
-    });
-
-    var items = computeShopping();
-    // Overlaps: in a selected scope AND an unselected, not-yet-covered scope.
-    var overlaps = [];
-    items.forEach(function (it) {
-      var note = shopNote(it.name);
-      var inSelected = selected.some(function (s) { return it.scopes[s] !== undefined; });
-      if (!inSelected) return;
-      allScopes.forEach(function (s) {
-        if (selected.indexOf(s) !== -1) return;
-        if (it.scopes[s] === undefined) return;
-        if (note.covered[s]) return;
-        overlaps.push({ item: it, scope: s, note: note });
-      });
-    });
-    renderOverlapBanner(bannerEl, overlaps);
-
-    var visible = items.filter(function (it) {
-      return selected.some(function (s) { return it.scopes[s] !== undefined; });
-    });
-    if (!visible.length) {
-      shopEl.innerHTML = '<div class="plan-empty">' + esc(t('shoppingEmpty')) + '</div>';
-      return;
-    }
-    visible.forEach(function (it) {
-      var note = shopNote(it.name);
-      var qty = 0;
-      var coveredDates = [];
-      selected.forEach(function (s) {
-        if (it.scopes[s] === undefined) return;
-        if (note.covered[s]) coveredDates.push(note.covered[s]);
-        else qty += it.scopes[s];
-      });
-      // Buy-together quantities from unselected scopes join the total.
-      note.together.forEach(function (s) {
-        if (selected.indexOf(s) !== -1) return;
-        if (it.scopes[s] !== undefined && !note.covered[s]) qty += it.scopes[s];
-      });
-      it.qtyToBuy = qty;
-      it.coveredDates = coveredDates;
-      it.allCovered = coveredDates.length > 0 && qty === 0;
-    });
-    var stateOrder = { '': 0, '未買': 0, '已有': 1, '已購': 2 };
-    visible.sort(function (a, b) {
-      var ao = a.allCovered ? 3 : (stateOrder[shopStateOf(a.name)] || 0);
-      var bo = b.allCovered ? 3 : (stateOrder[shopStateOf(b.name)] || 0);
-      return ao - bo;
-    });
-    shopEl.innerHTML = visible.map(function (it) {
-      var st = shopStateOf(it.name);
-      var cls = it.allCovered || st === '已購' ? ' bought' : (st === '已有' ? ' have' : '');
-      var qtyText = it.hasQty && it.qtyToBuy > 0 ? formatQty(it.qtyToBuy) + displayUnit(it.unit) : '';
-      var aud = Object.keys(it.audiences).map(function (a) {
-        return a === 'BB' ? t('audienceBB') : t('audienceAdult');
-      }).join(' + ');
-      var meta = aud + ' · ' + t('fromRecipes').replace('{names}', it.sources.join('、'));
-      if (it.coveredDates.length) {
-        var latest = it.coveredDates.sort()[it.coveredDates.length - 1];
-        meta += ' · ' + t('boughtOn').replace('{date}', latest);
-      }
-      var stateLabel = st === '已有' ? t('stateHave') : (st === '已購' || it.allCovered ? t('stateBought') : t('stateNeed'));
-      return '<div class="shop-item' + cls + '">' +
-        '<div class="grow"><div class="name">' + esc(it.display) +
-        (qtyText ? ' <span class="qty">' + esc(qtyText) + '</span>' : '') + '</div>' +
-        '<div class="meta">' + esc(meta) + '</div></div>' +
-        '<button type="button" class="mini-btn' + (st || it.allCovered ? ' on' : '') + '" data-shop-state="' +
-        esc(it.name) + '">' + esc(stateLabel) + '</button></div>';
-    }).join('');
-    shopEl.querySelectorAll('[data-shop-state]').forEach(function (b) {
-      b.addEventListener('click', function () { onShopState(b.dataset.shopState); });
-    });
-  }
 
    // Shopping groups by where you buy: market veg/meat/seafood first,
    // then dry goods and seasonings. Keyword match on the Chinese name.
@@ -3464,41 +3308,6 @@ alsoFor: '亦用於：{names}',
   }
 
   // Recipe detail opened from a plan item, for cooking reference.
-  function openDetail(name) {
-    var recipe = recipeByName(name);
-    if (!recipe) return;
-    var displayName = langName(recipe);
-    var ingLines = splitIngredients(langField(recipe, '材料'));
-    var methodLines = splitSteps(langField(recipe, '做法'));
-    var note = langNote(recipe);
-    var orig = recipe['原文連結'] || '';
-    var html = '';
-    if (recipe['圖片URL']) {
-      html += '<img class="main" src="' + esc(recipe['圖片URL']) + '" alt="' + esc(displayName) + '">';
-    }
-    html += '<div class="card-title">' + esc(displayName) + '</div>';
-    if (ingLines.length) {
-      html += '<h3>' + esc(t('ingredients')) + '</h3><div class="chips">';
-      ingLines.forEach(function (line) {
-        html += '<span class="chip static">' + esc(line) + '</span>';
-      });
-      html += '</div>';
-    }
-    if (methodLines.length) {
-      html += '<h3>' + esc(t('method')) + '</h3><ol>';
-      methodLines.forEach(function (line) { html += '<li>' + esc(line) + '</li>'; });
-      html += '</ol>';
-    }
-    if (note) {
-      html += '<div class="note"><strong>' + esc(t('note')) + '：</strong>' + esc(note) + '</div>';
-    }
-    if (orig) {
-      html += '<div class="actions"><a class="orig-btn" href="' + esc(orig) +
-        '" target="_blank" rel="noopener">' + esc(t('original')) + ' ↗</a></div>';
-    }
-    $('detailBody').innerHTML = html;
-    $('detailBackdrop').hidden = false;
-  }
 
 // Recipe detail opened from a plan item, for cooking reference.
   // Ingredient quantities scale to the plan item's servings (cap 6);
@@ -3555,7 +3364,7 @@ alsoFor: '亦用於：{names}',
 
     var html = '<div class="card-title">' + esc(displayName) + '</div>';
     if (!isBB) {
-      html += '<div class="meta" style="color:var(--muted);font-size:13px">' +
+      html += '<div class="meta" style="color:var(--muted);font-size:0.8125rem">' +
         esc(t('servingsN').replace('{n}', serv) + ' (×' + (Math.round(scale * 100) / 100) + ')') + '</div>';
     }
     html += '<div class="fold-group"><div class="fold-row">' +
