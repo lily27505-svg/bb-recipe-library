@@ -21,7 +21,7 @@
     --border: #eee3d6;
     --radius: 14px;
   }
-  html, body { overflow-x: clip; max-width: 100%; }
+  html, body { overflow-x: clip; max-width: 100%; overflow-anchor: none; }
   body {
     font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
     background: var(--bg);
@@ -769,7 +769,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261217-34';
+  var APP_VERSION = '20261217-35';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -3666,7 +3666,7 @@ alsoFor: '亦用於：{names}',
   // switchers stop hogging the screen; full header returns at the top.
   function onScroll() {
     var header = document.querySelector('header.sticky');
-    if (header) header.classList.remove('compact');
+    if (header) { if (window.scrollY > 160) header.classList.add('compact'); else if (window.scrollY < 20) header.classList.remove('compact'); }
     $('toTopBtn').hidden = window.scrollY <= 400;
   }
   window.addEventListener('scroll', onScroll, { passive: true });
