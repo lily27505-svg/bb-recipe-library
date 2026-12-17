@@ -363,16 +363,16 @@
     margin-top: 12px;
     border-radius: 0 8px 8px 0;
   }
-  .actions { display: flex; gap: 10px; margin-top: 14px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
   .orig-btn {
     flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 12px 14px;
+    padding: 9px 12px;
     font-size: 0.9375rem;
     font-weight: bold;
-    border-radius: 10px;
+    border-radius: 999px;
     border: 1.5px solid var(--border);
     background: #fff;
     color: var(--accent-dark);
@@ -387,7 +387,7 @@
     font-family: inherit;
     font-weight: bold;
     border: none;
-    border-radius: 10px;
+    border-radius: 999px;
     background: var(--green);
     color: #fff;
     cursor: pointer;
@@ -478,8 +478,8 @@
   .qty { font-weight: 600; color: var(--accent); white-space: nowrap; }
   .plan-empty { color: var(--muted); font-size: 0.875rem; padding: 8px 0; }
   .add-plan-btn {
-    flex: 1; border: none; color: #fff; background: var(--accent);
-    border-radius: 999px; padding: 13px 14px; font-size: 1rem; font-weight: 700;
+    flex: 1 1 auto; border: none; color: #fff; background: var(--accent);
+    border-radius: 999px; padding: 10px 14px; font-size: 1rem; font-weight: 700;
     cursor: pointer; font-family: inherit; white-space: nowrap;
   }
   .fold-row { display: flex; gap: 22px; margin-top: 12px; }
@@ -533,6 +533,8 @@
   @media (max-width: 640px) {
     #detailBackdrop { padding: 0; align-items: stretch; }
     .detail-modal { width: 100%; max-width: none; height: 100dvh; max-height: 100dvh; border-radius: 0; margin: 0; }
+    #detailBackdrop.compact { padding: 16px; align-items: center; }
+    #detailBackdrop.compact .detail-modal { height: auto; max-height: 88dvh; border-radius: 14px; }
   }
   .detail-close {
     position: sticky; top: 0; float: right; width: 34px; height: 34px;
@@ -625,7 +627,7 @@
   .step-check.done span { opacity:.45; text-decoration:line-through; }
   .shop-sticky { position:sticky; top:64px; z-index:5; background:#2b2118; color:#fff; border-radius:10px; padding:9px 12px; font-weight:700; margin-bottom:8px; }
   .ing-pop-name { font-size: 2.125rem; font-weight:800; text-align:center; margin:10px 0; }
-  .card-serv { display:inline-flex; gap:6px; align-items:center; }
+  .card-serv { display:inline-flex; gap:6px; align-items:center; white-space:nowrap; flex:0 0 auto; }
   .undo-bar { background:#2b2118; color:#fff; border-radius:10px; padding:10px 12px; margin-bottom:8px; display:flex; justify-content:space-between; }
   .update-banner .grow { flex: 1; min-width: 0; }
   .update-banner button {
@@ -757,7 +759,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261217-24';
+  var APP_VERSION = '20261217-25';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -1250,6 +1252,12 @@ alsoFor: '亦用於：{names}',
     var day = String(d.getDate()).padStart(2, '0');
     return d.getFullYear() + '-' + m + '-' + day;
   }
+  function mondayKey() {
+    var d = new Date(); var day = (d.getDay() + 6) % 7;
+    d.setDate(d.getDate() - day);
+    return 'week:' + d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
+  function normDateKey(k) { return !k ? mondayKey() : k; }
 
   // An ingredient line is "tried" if it contains a tried ingredient name.
   function isTriedIngredient(line) {
@@ -1490,7 +1498,7 @@ alsoFor: '亦用於：{names}',
       extras.forEach(function (im) { photos.push({ url: im.url, note: im.note || '' }); });
       var pos = imagePos(recipe);
       var posStyle = ' style="object-position:center ' + pos + '%"';
-      var html = '<article class="card">';
+      var html = '<article class="card" data-card="' + esc(name) + '">';
       if (photos.length === 1) {
         html += '<img class="main" src="' + esc(photos[0].url) + '" alt="' + esc(displayName) + '" loading="lazy"' + posStyle + '>';
       } else if (photos.length > 1) {
@@ -2297,7 +2305,7 @@ alsoFor: '亦用於：{names}',
     if (!recipe) return;
     var isBB = (recipe['對象'] || 'BB') === 'BB';
     var item = {
-      date: $('planDateInput').value || '',
+      date: $('planDateInput').value || mondayKey(),
       recipe: recipe['中文名'],
       audience: recipe['對象'] || 'BB',
       person: state.person,
@@ -2360,7 +2368,12 @@ alsoFor: '亦用於：{names}',
     ['菠菜','Spinach','Bayam','',1,'洗淨汆水切碎。6–8月：菜蓉拌粥；9–11月：碎菜；12月+：切段軟菜。唔好成葉俾。','Washed, blanched, chopped. 6-8m: puree in porridge; 9-11m: chopped; 12m+: soft chopped. No whole leaves.','Cuci, rebus sebentar, cincang. 6-8bln: puree di bubur; 9-11bln: cincang; 12bln+: cincang lunak. Jangan daun utuh.'],
     ['南瓜','Pumpkin','Labu','',0,'去皮去籽蒸軟。6–8月：南瓜蓉；9–11月：方粒0.5–0.8cm；12月+：方塊1–1.5cm。','Peeled, seeded, steamed soft. 6-8m: puree; 9-11m: 0.5-0.8cm cubes; 12m+: 1-1.5cm.','Kupas, buang biji, kukus lunak. 6-8bln: puree; 9-11bln: 0,5-0,8cm; 12bln+: 1-1,5cm.'],
     ['粟米','Corn','Jagung','',0,'煮熟，粒要壓扁／切半，唔好原粒（噎塞）。6–8月：粟米蓉過篩；9–11月：壓扁粒；12月+：切半粒。','Cooked, kernels flattened/halved, never whole. 6-8m: sieved puree; 9-11m: flattened kernels; 12m+: halved kernels.','Matang, biji dipipihkan/dibelah, jangan utuh. 6-8bln: puree saring; 9-11bln: biji pipih; 12bln+: biji belah.'],
-    ['翠玉瓜','Zucchini','Zukini','',0,'去皮或連皮洗淨，煮到軟。6–8月：瓜蓉或長條5cm；9–11月：方粒0.5cm；12月+：半月片1cm。','Peeled or washed skin-on, cooked soft. 6-8m: puree or 5cm strips; 9-11m: 0.5cm cubes; 12m+: 1cm half-moons.','Kupas atau cuci, masak lunak. 6-8bln: puree atau strip 5cm; 9-11bln: 0,5cm; 12bln+: 1cm.']
+    ['翠玉瓜','Zucchini','Zukini','',0,'去皮或連皮洗淨，煮到軟。6–8月：瓜蓉或長條5cm；9–11月：方粒0.5cm；12月+：半月片1cm。','Peeled or washed skin-on, cooked soft. 6-8m: puree or 5cm strips; 9-11m: 0.5cm cubes; 12m+: 1cm half-moons.','Kupas atau cuci, masak lunak. 6-8bln: puree atau strip 5cm; 9-11bln: 0,5cm; 12bln+: 1cm.']    ,['飯','Rice','Nasi','',0,'煮到軟。6–8月：米糊／爛粥；9–11月：軟飯粒；12月+：軟飯。唔好俾硬飯糰。','Cooked soft. 6-8m: rice cereal/congee; 9-11m: soft rice grains; 12m+: soft rice. No hard rice balls.','Masak lunak. 6-8bln: bubur; 9-11bln: nasi lunak; 12bln+: nasi lunak. Jangan bola nasi keras.'],
+    ['麵','Noodles','Mi','gluten',0,'煮到好軟，剪短。6–8月：碎麵拌蓉；9–11月：短段2–3cm；12月+：短段3–5cm。含麩質，第一次少量日間試。','Very soft, cut short. 6-8m: chopped in puree; 9-11m: 2-3cm; 12m+: 3-5cm. Contains gluten, small first taste daytime.','Sangat lunak, potong pendek. 6-8bln: cincang; 9-11bln: 2-3cm; 12bln+: 3-5cm. Mengandung gluten, coba sedikit siang hari.'],
+    ['燕麥','Oats','Oat','',1,'煮成糊。6–8月：燕麥糊；9–11月：稠糊／軟餅條；12月+：燕麥粥。揀無添加糖。','Cooked as porridge. 6-8m: oat porridge; 9-11m: thick porridge/soft fingers; 12m+: oatmeal. No added sugar.','Masak jadi bubur. 6-8bln: bubur oat; 9-11bln: bubur kental; 12bln+: oatmeal. Tanpa gula tambahan.'],
+    ['乳酪','Yogurt','Yogurt','milk',0,'原味無糖全脂。6月+可試：匙餵乳酪；9–11月：沾手指食物；12月+：自己匙食。含奶，第一次少量日間試。','Plain unsweetened whole-milk. 6m+: spoon-fed; 9-11m: dip for finger food; 12m+: self spoon. Contains milk, small first taste daytime.','Plain tanpa gula. 6bln+: sendok; 9-11bln: cocolan; 12bln+: sendok sendiri. Mengandung susu, coba sedikit siang.'],
+    ['芝士','Cheese','Keju','milk',0,'低鹽，刨碎或薄片剪細。9–11月：碎芝士拌食物；12月+：薄片小塊。唔好成嚿方塊（噎塞）。含奶。','Low-salt, grated or thin small pieces. 9-11m: grated mixed in; 12m+: thin small pieces. No cubes. Contains milk.','Rendah garam, parut/irisan kecil. 9-11bln: parut campur; 12bln+: potongan tipis kecil. Jangan kubus. Mengandung susu.'],
+    ['花生醬','Peanut butter','Selai kacang','',0,'薄薄塗或拌入糊，唔好一匙羹成嚿（黐喉嚨）。6月+可少量試，第一次日間、觀察反應；唔好俾原粒花生。','Thinly spread or mixed in, never a spoonful lump. Small taste from 6m, daytime first, watch reaction. No whole peanuts.','Oles tipis atau campur, jangan sesendok gumpalan. Coba sedikit dari 6bln siang hari, awasi reaksi. Jangan kacang utuh.']
   ];
   function bbTags(recipe) {
     var ing = recipe['中文材料'] || '';
@@ -2409,6 +2422,7 @@ alsoFor: '亦用於：{names}',
         esc(g[5 + li]) + '</p></details>';
     }).join('') + '<p class="src">' + esc(t('stageSource')) + '</p>';
     $('detailBody').innerHTML = html;
+    $('detailBackdrop').classList.remove('compact');
     $('detailBackdrop').hidden = false;
   }
 
@@ -2443,7 +2457,7 @@ alsoFor: '亦用於：{names}',
   function updatePlanSuggestion() {
     var recipe = planModalRecipe;
     if (!recipe || (recipe['對象'] || 'BB') === 'BB') return;
-    var date = $('planDateInput').value || '';
+    var date = $('planDateInput').value || mondayKey();
     var sug = suggestedServings(recipe, date);
     planModalServings = sug.servings;
     updateServVal();
@@ -2455,7 +2469,7 @@ alsoFor: '亦用於：{names}',
     warn.textContent = (dup ? t('dupWarn') + ' ' : '') +
       t('suggestNote').replace('{n}', sug.n).replace('{s}', sug.servings);
   }
-  var ING_IMAGES = {"菜心": {"file": "img/choi-sum.jpg", "en": "Choy sum", "id": "Sawi hijau", "credit": "Msuaic HWAIE Dungia · by-sa", "source": "https://commons.wikimedia.org/w/index.php?curid=107245101"}, "芥蘭": {"file": "img/gai-lan.jpg", "en": "Chinese broccoli", "id": "Kailan", "credit": "triviaqueen · by", "source": "https://www.flickr.com/photos/40923255@N00/14184814376"}, "西蘭花": {"file": "img/broccoli.jpg", "en": "Broccoli", "id": "Brokoli", "credit": "George Becker · cc0", "source": "https://stocksnap.io/photo/broccoli-raw-DV2C791LCU"}, "紅蘿蔔": {"file": "img/carrot.jpg", "en": "Carrot", "id": "Wortel", "credit": "timparkinson · by", "source": "https://www.flickr.com/photos/43632116@N00/2909536818"}, "冬菇": {"file": "img/shiitake.jpg", "en": "Dried shiitake mushroom", "id": "Jamur shiitake kering", "credit": "Fumikas Sagisavas · cc0", "source": "https://commons.wikimedia.org/w/index.php?curid=152454823"}, "苦瓜": {"file": "img/bitter-melon.jpg", "en": "Bitter melon", "id": "Pare", "credit": "Crystalline Radical · by-sa", "source": "https://www.flickr.com/photos/17597931@N00/9574478029"}, "番茄": {"file": "img/tomato.jpg", "en": "Tomato", "id": "Tomat", "credit": "amandabhslater · by-sa", "source": "https://www.flickr.com/photos/15181848@N02/4973388131"}, "雞蛋": {"file": "img/egg.jpg", "en": "Egg", "id": "Telur", "credit": "jronaldlee · by", "source": "https://www.flickr.com/photos/37176760@N06/4161038758"}, "豬肉": {"file": "img/pork.jpg", "en": "Pork", "id": "Daging babi", "credit": "StuartWebster · by", "source": "https://www.flickr.com/photos/34883952@N02/5829527553"}, "牛肉": {"file": "img/beef.jpg", "en": "Beef", "id": "Daging sapi", "credit": "avlxyz · by-sa", "source": "https://www.flickr.com/photos/10559879@N00/5095924981"}, "魚": {"file": "img/fish.jpg", "en": "Fish", "id": "Ikan", "credit": "PattayaPatrol · by-sa", "source": "https://www.flickr.com/photos/194424926@N05/54372786221"}, "冬瓜": {"file": "img/winter-melon.jpg", "en": "Winter melon", "id": "Kundur", "credit": "Akshay.paramatmuni1987 (left photo), মৌচুমী (bottom right photo), Zhangzhugang (upper right photo), montage by User:RoRo · CC BY-SA 3.0", "source": "https://commons.wikimedia.org/wiki/File:Benincasa_hispida_compose.jpg"}, "番薯": {"file": "img/sweet-potato.jpg", "en": "Sweet potato", "id": "Ubi jalar", "credit": "Llez · CC BY-SA 3.0", "source": "https://commons.wikimedia.org/wiki/File:Ipomoea_batatas_006.JPG"}, "豆腐": {"file": "img/tofu.jpg", "en": "Tofu", "id": "Tahu", "credit": "DryPot · CC BY-SA 3.0", "source": "https://commons.wikimedia.org/wiki/File:Japanese_SilkyTofu_(Kinugoshi_Tofu).JPG"}, "雞肉": {"file": "img/chicken.jpg", "en": "Chicken", "id": "Ayam", "credit": "Tomás Castelazo · CC BY-SA 3.0", "source": "https://commons.wikimedia.org/wiki/File:Chickens_in_market.jpg"}, "南瓜": {"file": "img/pumpkin.jpg", "en": "Pumpkin", "id": "Labu", "credit": "Infrogmation of New Orleans · CC BY-SA 3.0", "source": "https://commons.wikimedia.org/wiki/File:FrenchMarketPumpkinsB.jpg"}, "洋蔥": {"file": "img/onion.jpg", "en": "Onion", "id": "Bawang bombai", "credit": "Colin · CC BY-SA 3.0", "source": "https://commons.wikimedia.org/wiki/File:Mixed_onions.jpg"}, "薯仔": {"file": "img/potato.jpg", "en": "Potato", "id": "Kentang", "credit": "Scott Bauer, USDA ARS · Public domain", "source": "https://commons.wikimedia.org/wiki/File:Patates.jpg"}, "蓮藕": {"file": "img/lotus-root.jpg", "en": "Lotus root", "id": "Akar teratai", "credit": "Uo3rt · by-sa", "source": "https://commons.wikimedia.org/w/index.php?curid=44714416"}};
+  var ING_IMAGES = {"菜心": {"file": "img/choi-sum.jpg", "en": "Choy sum", "id": "Sawi hijau", "credit": "Msuaic HWAIE Dungia · by-sa", "source": "https://commons.wikimedia.org/w/index.php?curid=107245101"}, "芥蘭": {"file": "img/gai-lan.jpg", "en": "Chinese broccoli", "id": "Kailan", "credit": "triviaqueen · by", "source": "https://www.flickr.com/photos/40923255@N00/14184814376"}, "西蘭花": {"file": "img/broccoli.jpg", "en": "Broccoli", "id": "Brokoli", "credit": "George Becker · cc0", "source": "https://stocksnap.io/photo/broccoli-raw-DV2C791LCU"}, "紅蘿蔔": {"file": "img/carrot.jpg", "en": "Carrot", "id": "Wortel", "credit": "timparkinson · by", "source": "https://www.flickr.com/photos/43632116@N00/2909536818"}, "冬菇": {"file": "img/shiitake.jpg", "en": "Dried shiitake mushroom", "id": "Jamur shiitake kering", "credit": "Fumikas Sagisavas · cc0", "source": "https://commons.wikimedia.org/w/index.php?curid=152454823"}, "苦瓜": {"file": "img/bitter-melon.jpg", "en": "Bitter melon", "id": "Pare", "credit": "Crystalline Radical · by-sa", "source": "https://www.flickr.com/photos/17597931@N00/9574478029"}, "番茄": {"file": "img/tomato.jpg", "en": "Tomato", "id": "Tomat", "credit": "amandabhslater · by-sa", "source": "https://www.flickr.com/photos/15181848@N02/4973388131"}, "雞蛋": {"file": "img/egg.jpg", "en": "Egg", "id": "Telur", "credit": "jronaldlee · by", "source": "https://www.flickr.com/photos/37176760@N06/4161038758"}, "豬肉": {"file": "img/pork.jpg", "en": "Pork", "id": "Daging babi", "credit": "StuartWebster · by", "source": "https://www.flickr.com/photos/34883952@N02/5829527553"}, "牛肉": {"file": "img/beef.jpg", "en": "Beef", "id": "Daging sapi", "credit": "avlxyz · by-sa", "source": "https://www.flickr.com/photos/10559879@N00/5095924981"}, "魚": {"file": "img/fish.jpg", "en": "Fish", "id": "Ikan", "credit": "PattayaPatrol · by-sa", "source": "https://www.flickr.com/photos/194424926@N05/54372786221"}, "冬瓜": {"file": "img/winter-melon.jpg", "en": "Winter melon", "id": "Kundur", "credit": "Akshay.paramatmuni1987 (left photo), মৌচুমী (bottom right photo), Zhangzhugang (upper right photo), montage by User:RoRo · CC BY-SA 3.0", "source": "https://commons.wikimedia.org/wiki/File:Benincasa_hispida_compose.jpg"}, "番薯": {"file": "img/sweet-potato.jpg", "en": "Sweet potato", "id": "Ubi jalar", "credit": "Llez · CC BY-SA 3.0", "source": "https://commons.wikimedia.org/wiki/File:Ipomoea_batatas_006.JPG"}, "豆腐": {"file": "img/tofu.jpg", "en": "Tofu", "id": "Tahu", "credit": "DryPot · CC BY-SA 3.0", "source": "https://commons.wikimedia.org/wiki/File:Japanese_SilkyTofu_(Kinugoshi_Tofu).JPG"}, "雞肉": {"file": "img/chicken.jpg", "en": "Chicken", "id": "Ayam", "credit": "Tomás Castelazo · CC BY-SA 3.0", "source": "https://commons.wikimedia.org/wiki/File:Chickens_in_market.jpg"}, "南瓜": {"file": "img/pumpkin.jpg", "en": "Pumpkin", "id": "Labu", "credit": "Infrogmation of New Orleans · CC BY-SA 3.0", "source": "https://commons.wikimedia.org/wiki/File:FrenchMarketPumpkinsB.jpg"}, "洋蔥": {"file": "img/onion.jpg", "en": "Onion", "id": "Bawang bombai", "credit": "Colin · CC BY-SA 3.0", "source": "https://commons.wikimedia.org/wiki/File:Mixed_onions.jpg"}, "薯仔": {"file": "img/potato.jpg", "en": "Potato", "id": "Kentang", "credit": "Scott Bauer, USDA ARS · Public domain", "source": "https://commons.wikimedia.org/wiki/File:Patates.jpg"}, "蓮藕": {"file": "img/lotus-root.jpg", "en": "Lotus root", "id": "Akar teratai", "credit": "Uo3rt · by-sa", "source": "https://commons.wikimedia.org/w/index.php?curid=44714416"}, "梅乾菜": {"file": "img/mei-gan-cai.jpg", "en": "Preserved mustard greens (mei gan cai)", "id": "Sayur asin kering (mei gan cai)", "credit": "Sjschen · CC BY-SA 3.0", "source": "https://commons.wikimedia.org/wiki/File:MeiganCaiBundle.jpg"}, "瑤柱": {"file": "img/conpoy.jpg", "en": "Dried scallops (conpoy)", "id": "Kerang kering (conpoy)", "credit": "Fumikas Sagisavas · CC0", "source": "https://commons.wikimedia.org/wiki/File:Dried_conpoy_(Yaozhu).jpg"}, "腐乳": {"file": "img/fermented-tofu.jpg", "en": "Fermented tofu", "id": "Tahu fermentasi", "credit": "Peachyeung316 · CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Fermented_bean_curds_in_the_plate.jpg"}, "豆豉": {"file": "img/douchi.jpg", "en": "Fermented black beans (douchi)", "id": "Kacang hitam fermentasi (douchi)", "credit": "Takeaway · CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:2015_1012_Preserved_black_beans_douchi_close-up.jpg"}, "臘腸": {"file": "img/lap-cheong.jpg", "en": "Chinese sausage (lap cheong)", "id": "Sosis kering Cina (lap cheong)", "credit": "Taman Renyah · CC BY 3.0", "source": "https://commons.wikimedia.org/wiki/File:Lapchong.JPG"}, "杞子": {"file": "img/goji.jpg", "en": "Dried goji berries", "id": "Goji kering", "credit": "Myrabella · CC BY-SA 3.0", "source": "https://commons.wikimedia.org/wiki/File:Goji_dried_berries.jpg"}};
   var JYUTPING = { '菜心':'coi3 sam1','芥蘭':'gaai3 laan4','西蘭花':'sai1 laan4 faa1',
     '紅蘿蔔':'hung4 lo4 baak6','冬菇':'dung1 gu1','冬瓜':'dung1 gwaa1','蓮藕':'lin4 ngau5',
     '苦瓜':'fu2 gwaa1','番薯':'faan1 syu4','南瓜':'naam4 gwaa1','番茄':'faan1 ke4',
@@ -2537,6 +2551,7 @@ alsoFor: '亦用於：{names}',
     var info = ING_INFO[zhName];
     if (info) { en = en || info[0]; id = id || info[1]; }
     var jyut = JYUTPING[zhName] || (info ? info[2] : '');
+    $('detailBackdrop').classList.add('compact');
     $('detailBody').innerHTML = '<div class="ing-pop-name">' + esc(zhName) + '</div>' +
       (imgInfo ? '<img class="main" src="' + esc(imgInfo.file) + '" alt="' + esc(zhName) + '">' +
         '<p style="text-align:center;font-size:0.75rem;color:var(--muted)">' + esc(imgInfo.credit) + '</p>' : '') +
@@ -2616,9 +2631,9 @@ alsoFor: '亦用於：{names}',
     if (!visiblePlan.length) {
       html += '<div class="plan-empty">' + esc(t('planEmpty')) + '</div>';
     } else {
-      var noDate = visiblePlan.filter(function (p) { return !p.date; });
+      var noDate = visiblePlan.filter(function (p) { return normDateKey(p.date) === mondayKey(); });
       var later = visiblePlan.filter(function (p) { return p.date === 'later'; });
-      var dated = visiblePlan.filter(function (p) { return p.date && p.date !== 'later'; })
+      var dated = visiblePlan.filter(function (p) { return p.date && p.date !== 'later' && normDateKey(p.date) !== mondayKey(); })
         .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
       if (noDate.length) {
         html += '<div class="plan-group-title">' + esc(t('thisWeek')) + '</div>';
@@ -2670,7 +2685,7 @@ alsoFor: '亦用於：{names}',
     listEl.querySelectorAll('[data-plan-move-to]').forEach(function (b) {
       b.addEventListener('click', function () {
         var item = state.plan[parseInt(b.dataset.planMoveIdx, 10)];
-        if (item) movePlanItem(item, b.dataset.planMoveTo);
+        if (item) movePlanItem(item, b.dataset.planMoveTo === '__WEEK__' ? mondayKey() : b.dataset.planMoveTo);
       });
     });
     renderShopping(shopEl);
@@ -2696,8 +2711,9 @@ alsoFor: '亦用於：{names}',
   function overdueItems() {
     var today = todayLocal();
     return state.plan.filter(function (p) {
-      return p.date && /^\d{4}-\d{2}-\d{2}$/.test(p.date) &&
-        p.date < today && p.status !== '煮咗';
+      if (p.status === '煮咗') return false;
+      if (p.date && p.date.indexOf('week:') === 0) return p.date < mondayKey();
+      return p.date && /^\d{4}-\d{2}-\d{2}$/.test(p.date) && p.date < today;
     }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
   }
 
@@ -2717,7 +2733,7 @@ alsoFor: '亦用於：{names}',
         '<div class="overdue-btns">' +
         '<button type="button" class="mini-btn" data-overdue-cooked="' + i + '">' + esc(t('cookedPlan')) + '</button>' +
         '<button type="button" class="mini-btn" data-overdue-resched="' + i + '">' + esc(t('reschedule')) + '</button>' +
-        '<button type="button" class="mini-btn" data-overdue-move="" data-overdue-idx="' + i + '">' + esc(t('moveThisWeek')) + '</button>' +
+        '<button type="button" class="mini-btn" data-overdue-move="__WEEK__" data-overdue-idx="' + i + '">' + esc(t('moveThisWeek')) + '</button>' +
         '<button type="button" class="mini-btn" data-overdue-move="later" data-overdue-idx="' + i + '">' + esc(t('moveLater')) + '</button>' +
         '</div>' +
         '<div class="overdue-date-row" id="overdueDateRow' + i + '" hidden>' +
@@ -2752,7 +2768,7 @@ alsoFor: '亦用於：{names}',
     listEl.querySelectorAll('[data-overdue-move]').forEach(function (b) {
       b.addEventListener('click', function () {
         var p = items[parseInt(b.dataset.overdueIdx, 10)];
-        if (p) movePlanItem(p, b.dataset.overdueMove);
+        if (p) movePlanItem(p, b.dataset.overdueMove === '__WEEK__' ? mondayKey() : b.dataset.overdueMove);
       });
     });
   }
@@ -2799,7 +2815,7 @@ alsoFor: '亦用於：{names}',
     var idx = state.plan.indexOf(p);
     var cur = p.date || '';
     var moveBtns = '';
-    if (cur !== '') moveBtns += '<button type="button" class="mini-btn" data-plan-move-to="" data-plan-move-idx="' + idx + '">' + esc(t('moveThisWeek')) + '</button>';
+    if (normDateKey(cur) !== mondayKey()) moveBtns += '<button type="button" class="mini-btn" data-plan-move-to="__WEEK__" data-plan-move-idx="' + idx + '">' + esc(t('moveThisWeek')) + '</button>';
     if (cur !== 'later') moveBtns += '<button type="button" class="mini-btn" data-plan-move-to="later" data-plan-move-idx="' + idx + '">' + esc(t('moveLater')) + '</button>';
     return '<div class="plan-item' + (done ? ' done' : '') + '">' +
       '<div class="grow"><div class="name" data-plan-detail="' + esc(p.recipe) +
@@ -3011,12 +3027,13 @@ alsoFor: '亦用於：{names}',
   // Scope order everywhere: this week ('') first, then 'later'
   // (date to be decided), then specific dates oldest first.
   function scopeSort(a, b) {
-    var rank = function (k) { return k === '' ? 0 : (k === 'later' ? 1 : 2); };
+    var rank = function (k) { return normDateKey(k) === mondayKey() ? 0 : (k === 'later' ? 1 : 2); };
     if (rank(a) !== rank(b)) return rank(a) - rank(b);
     return a < b ? -1 : (a > b ? 1 : 0);
   }
   function scopeLabel(key) {
-    if (key === '') return t('scopeThisWeek');
+    if (normDateKey(key) === mondayKey()) return t('scopeThisWeek');
+    if (key && key.indexOf('week:') === 0) return t('scopeThisWeek') + ' ' + key.slice(5);
     if (key === 'later') return t('scopeLater');
     return key;
   }
@@ -3404,6 +3421,7 @@ alsoFor: '亦用於：{names}',
       '<button type="button" class="report-btn" data-recipe="' + esc(name) + '">' +
       esc(t('reportBtn')) + '</button></div>';
     $('detailBody').innerHTML = html;
+    $('detailBackdrop').classList.remove('compact');
     $('detailBackdrop').hidden = false;
     try { history.replaceState(null, '', '#recipe-' + encodeURIComponent(name)); } catch (e) {}
     var cookBtn = $('cookModeBtn');
@@ -3491,7 +3509,16 @@ alsoFor: '亦用於：{names}',
     if (!window.__deepLinkDone && location.hash.indexOf('#recipe-') === 0) {
       window.__deepLinkDone = true;
       var dn = decodeURIComponent(location.hash.slice(8));
-      if (recipeByName(dn)) openDetail(dn);
+      var dr = recipeByName(dn);
+      if (dr && dr['對象'] && dr['對象'] !== state.audience) {
+        state.audience = dr['對象']; render();
+      }
+      var card = document.querySelector('[data-card="' + CSS.escape(dn) + '"]');
+      if (card) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        card.style.outline = '3px solid var(--accent)';
+        setTimeout(function () { card.style.outline = ''; }, 4000);
+      }
     }
   }
   function load() {
