@@ -767,7 +767,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261217-27';
+  var APP_VERSION = '20261217-28';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -1659,9 +1659,11 @@ alsoFor: '亦用於：{names}',
     wrap.querySelectorAll('.share-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var link = location.origin + location.pathname + '#recipe-' + encodeURIComponent(btn.dataset.recipe);
-        if (navigator.share) navigator.share({ title: btn.dataset.recipe, text: btn.dataset.recipe, url: link }).catch(function () {});
+        var rr = recipeByName(btn.dataset.recipe) || {};
+        var triTitle = [rr['中文名'], rr['英文名'], rr['印尼文名']].filter(Boolean).join(' / ') || btn.dataset.recipe;
+        if (navigator.share) navigator.share({ title: triTitle, text: triTitle, url: link }).catch(function () {});
         else if (navigator.clipboard) {
-          navigator.clipboard.writeText(btn.dataset.recipe + '\n' + link);
+          navigator.clipboard.writeText(triTitle + '\n' + link);
           btn.textContent = t('copied');
         }
       });
@@ -3513,21 +3515,27 @@ alsoFor: '亦用於：{names}',
     buildPillRows();
     render();
     renderPlan();
-    if (!window.__deepLinkDone && location.hash.indexOf('#recipe-') === 0) {
-      window.__deepLinkDone = true;
+    if (location.hash.indexOf('#recipe-') === 0 && Date.now() - (window.__pageStart || 0) < 15000) {
       var dn = decodeURIComponent(location.hash.slice(8));
       var dr = recipeByName(dn);
-      if (dr && dr['對象'] && dr['對象'] !== state.audience) {
-        state.audience = dr['對象']; render();
-      }
-      var card = document.querySelector('[data-card="' + CSS.escape(dn) + '"]');
-      if (card) {
-        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        card.style.outline = '3px solid var(--accent)';
-        setTimeout(function () { card.style.outline = ''; }, 4000);
+      if (dr) {
+        state.view = 'recipes';
+        if (dr['對象'] && dr['對象'] !== state.audience) state.audience = dr['對象'];
+        state.search = ''; var si = $('searchInput'); if (si) si.value = '';
+        ['filterAges','filterMeals','filterTried','filterBBTags','filterMethods','filterOccasions','filterSeasons'].forEach(function(k){ state[k] = []; });
+        buildPillRows(); render();
+        requestAnimationFrame(function () {
+          var card = document.querySelector('[data-card="' + CSS.escape(dn) + '"]');
+          if (card) {
+            card.scrollIntoView({ behavior: 'auto', block: 'start' });
+            card.style.outline = '3px solid var(--accent)';
+            setTimeout(function () { card.style.outline = ''; }, 4000);
+          }
+        });
       }
     }
   }
+  window.__pageStart = Date.now();
   function load() {
     var statusEl = $('status');
     // Instant first paint from last visit's cache; fresh data replaces it.
