@@ -767,7 +767,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261217-28';
+  var APP_VERSION = '20261217-29';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -3524,13 +3524,15 @@ alsoFor: '亦用於：{names}',
         state.search = ''; var si = $('searchInput'); if (si) si.value = '';
         ['filterAges','filterMeals','filterTried','filterBBTags','filterMethods','filterOccasions','filterSeasons'].forEach(function(k){ state[k] = []; });
         buildPillRows(); render();
-        requestAnimationFrame(function () {
-          var card = document.querySelector('[data-card="' + CSS.escape(dn) + '"]');
-          if (card) {
-            card.scrollIntoView({ behavior: 'auto', block: 'start' });
-            card.style.outline = '3px solid var(--accent)';
-            setTimeout(function () { card.style.outline = ''; }, 4000);
-          }
+        [0, 300, 1000, 2500].forEach(function (delay) {
+          setTimeout(function () {
+            var card = document.querySelector('[data-card="' + dn.replace(/"/g, '') + '"]');
+            if (card) {
+              window.scrollTo(0, Math.max(0, card.getBoundingClientRect().top + window.pageYOffset - 130));
+              card.style.outline = '3px solid var(--accent)';
+              setTimeout(function () { card.style.outline = ''; }, 4000);
+            }
+          }, delay);
         });
       }
     }
