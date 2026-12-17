@@ -593,6 +593,8 @@
   .overdue-btns .mini-btn { background: #fff; }
   .overdue-date-row { display: flex; gap: 6px; margin-top: 6px; align-items: center; }
   .overdue-date-row[hidden] { display: none; }
+  .plan-move-row { flex-basis: 100%; }
+  .plan-item { flex-wrap: wrap; }
   .overdue-date-row input[type="date"] {
     font-family: inherit; font-size: 14px; padding: 6px 8px;
     border: 1px solid var(--border); border-radius: 8px; background: #fff; color: var(--text);
@@ -605,6 +607,21 @@
     font-size: 14px; box-shadow: 0 6px 20px rgba(0,0,0,0.25);
   }
   .update-banner[hidden] { display: none; }
+  #bbStage { background:#fff7ed; border:1px solid #fed7aa; border-radius:14px; padding:12px 14px; margin:10px 0; }
+  #bbStage h2 { font-size:16px; margin:0 0 6px; }
+  #bbStage ul { margin:6px 0; padding-left:18px; font-size:14px; line-height:1.55; }
+  #bbStage .src { font-size:12px; color:var(--muted); }
+  .plan-warn { background:var(--red-bg); color:var(--red); border-radius:10px; padding:10px; font-size:14px; margin:8px 0; }
+  .guide-item { border-bottom:1px solid var(--border); padding:10px 2px; }
+  .guide-item summary { font-weight:700; cursor:pointer; font-size:15px; }
+  .guide-item p { font-size:14px; line-height:1.55; margin:6px 0; }
+  .step-check { display:flex; gap:10px; align-items:flex-start; padding:8px 0; font-size:16px; line-height:1.5; }
+  .step-check input { width:22px; height:22px; flex:0 0 auto; margin-top:2px; }
+  .step-check.done span { opacity:.45; text-decoration:line-through; }
+  .shop-sticky { position:sticky; top:64px; z-index:5; background:#2b2118; color:#fff; border-radius:10px; padding:9px 12px; font-weight:700; margin-bottom:8px; }
+  .ing-pop-name { font-size:34px; font-weight:800; text-align:center; margin:10px 0; }
+  .card-serv { display:inline-flex; gap:6px; align-items:center; }
+  .undo-bar { background:#2b2118; color:#fff; border-radius:10px; padding:10px 12px; margin-bottom:8px; display:flex; justify-content:space-between; }
   .update-banner .grow { flex: 1; min-width: 0; }
   .update-banner button {
     flex: 0 0 auto; border: none; border-radius: 999px; cursor: pointer;
@@ -647,8 +664,10 @@
     <div class="pill-row" id="pillOccasion"></div>
     <div class="pill-row" id="pillSeason"></div>
     <div class="pill-row" id="pillTried"></div>
+    <div class="pill-row" id="pillBBTags"></div>
   </div>
   <div class="legend" id="legend"><span class="dot"></span><span id="legendText"></span></div>
+  <section id="bbStage" hidden></section>
   <div id="status" class="status"></div>
   <div id="cards"></div>
   <section class="tried-section" id="triedSection" hidden>
@@ -682,6 +701,7 @@
 <div class="modal-backdrop" id="planModalBackdrop" hidden>
   <div class="modal" role="dialog">
     <p id="planModalTitle"></p>
+    <div id="planWarn" class="plan-warn" hidden></div>
     <div class="field">
       <label id="planDateLabel"></label>
       <input type="date" id="planDateInput">
@@ -731,7 +751,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261217-1';
+  var APP_VERSION = '20261217-4';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -840,6 +860,13 @@ alsoFor: '亦用於：{names}',
       reschedule: '改期',
       moveThisWeek: '改去本週',
       moveLater: '稍後再定',
+      movePlan: '搬移',
+      stageTitle: '👶 BB 而家階段', cookMode: '廚房模式', cookModeOn: '螢幕常亮中', copyHelper: '複製俾姐姐', copied: '已複製', dupWarn: '⚠️ 呢道餸已經喺計劃入面（同一日／本週）。', suggestNote: '同餐 {n} 道餸，建議煮 {s} 人份（可再加減）', remainingN: '仲差 {n} 樣未買', pronounce: '🔊 廣東話', undo: '復原', removedMsg: '已移除', stageGuide: '食材指南', guideTitle: '單一食材指南',
+      tagBLW: '手指食物', tagIron: '含鐵', tagNoEggMilk: '無蛋奶',
+      allergenEgg: '含蛋', allergenMilk: '含奶', allergenSoy: '含大豆', allergenFish: '含魚', allergenShell: '含甲殼類', allergenGluten: '含麩質',
+      texPuree: '泥狀', texMash: '蓉狀', texLumps: '軟粒', texChopped: '切碎',
+      untriedWarn: '⚠️ 未試食材：{names}。首次試食請喺日間少量試，觀察反應。',
+      stageSource: '資料：衞生署家庭健康服務（按 BB 實際能力，唔係淨睇月齡）',
       cat_veg: '菜類', cat_meat: '肉類', cat_seafood: '海鮮',
       cat_dry: '乾貨雜貨', cat_seasoning: '調味料', cat_other: '其他'
     },
@@ -947,6 +974,13 @@ alsoFor: '亦用於：{names}',
       reschedule: 'New date',
       moveThisWeek: 'This week',
       moveLater: 'Decide later',
+      movePlan: 'Move',
+      stageTitle: '👶 Baby stage now', cookMode: 'Cooking mode', cookModeOn: 'Screen stays on', copyHelper: 'Copy for helper', copied: 'Copied', dupWarn: '⚠️ Already in the plan for that date/week.', suggestNote: '{n} dishes this meal — suggested {s} servings (adjustable)', remainingN: '{n} items left to buy', pronounce: '🔊 Cantonese', undo: 'Undo', removedMsg: 'Removed', stageGuide: 'Food guide', guideTitle: 'Single-food guide',
+      tagBLW: 'Finger food', tagIron: 'Iron-rich', tagNoEggMilk: 'No egg/milk',
+      allergenEgg: 'Contains egg', allergenMilk: 'Contains milk', allergenSoy: 'Contains soy', allergenFish: 'Contains fish', allergenShell: 'Contains shellfish', allergenGluten: 'Contains gluten',
+      texPuree: 'Puree', texMash: 'Mashed', texLumps: 'Soft lumps', texChopped: 'Chopped',
+      untriedWarn: '⚠️ Not tried yet: {names}. First taste: small amount in daytime, watch for reaction.',
+      stageSource: 'Source: HK Family Health Service (follow baby ability, not age alone)',
       cat_veg: 'Vegetables', cat_meat: 'Meat', cat_seafood: 'Seafood',
       cat_dry: 'Dry goods', cat_seasoning: 'Seasonings', cat_other: 'Other'
     },
@@ -1054,6 +1088,13 @@ alsoFor: '亦用於：{names}',
       reschedule: 'Ganti tanggal',
       moveThisWeek: 'Minggu ini',
       moveLater: 'Nanti saja',
+      movePlan: 'Pindah',
+      stageTitle: '👶 Tahap bayi sekarang', cookMode: 'Mode masak', cookModeOn: 'Layar tetap menyala', copyHelper: 'Salin untuk Tini', copied: 'Tersalin', dupWarn: '⚠️ Sudah ada di rencana tanggal/minggu itu.', suggestNote: '{n} masakan — saran {s} porsi (bisa diubah)', remainingN: '{n} barang belum dibeli', pronounce: '🔊 Kanton', undo: 'Urungkan', removedMsg: 'Dihapus', stageGuide: 'Panduan bahan', guideTitle: 'Panduan bahan tunggal',
+      tagBLW: 'Finger food', tagIron: 'Kaya zat besi', tagNoEggMilk: 'Tanpa telur/susu',
+      allergenEgg: 'Mengandung telur', allergenMilk: 'Mengandung susu', allergenSoy: 'Mengandung kedelai', allergenFish: 'Mengandung ikan', allergenShell: 'Mengandung kerang/udang', allergenGluten: 'Mengandung gluten',
+      texPuree: 'Puree', texMash: 'Lumat', texLumps: 'Potongan lunak', texChopped: 'Cincang',
+      untriedWarn: '⚠️ Belum dicoba: {names}. Pertama kali: sedikit di siang hari, awasi reaksi.',
+      stageSource: 'Sumber: Family Health Service HK (ikuti kemampuan bayi, bukan umur saja)',
       cat_veg: 'Sayuran', cat_meat: 'Daging', cat_seafood: 'Seafood',
       cat_dry: 'Bahan kering', cat_seasoning: 'Bumbu', cat_other: 'Lainnya'
     }
@@ -1075,6 +1116,8 @@ alsoFor: '亦用於：{names}',
     triedRows: [],
     bbAgeMonths: null,
     filterAges: [],
+    filterBBTags: [],
+    cardServings: {},
     filterMeals: [],
     filterMethods: [],
     filterOccasions: [],
@@ -1241,6 +1284,7 @@ alsoFor: '亦用於：{names}',
     document.querySelector('.pill-rows').hidden = state.view !== 'recipes';
     if (state.view !== 'recipes') $('legend').hidden = true;
     buildPillRows();
+    renderBBStage();
     renderTriedSection();
     render();
     renderPlan();
@@ -1306,6 +1350,7 @@ alsoFor: '亦用於：{names}',
     // Tried marking is BB-only; adult recipes never write to 食過未,
     // so the BB database stays clean.
     $('pillTried').hidden = !isBB;
+    $('pillBBTags').hidden = !isBB;
     pillRow($('pillAge'), orderAges(ages), state.filterAges, function (v) {
       toggleIn(state.filterAges, v);
       buildPillRows(); render();
@@ -1326,6 +1371,10 @@ alsoFor: '亦用於：{names}',
       toggleIn(state.filterSeasons, v);
       buildPillRows(); render();
     }, metaName);
+    pillRow($('pillBBTags'), ['blw', 'iron', 'noEggMilk'], state.filterBBTags, function (v) {
+      toggleIn(state.filterBBTags, v);
+      buildPillRows(); render();
+    }, function (v) { return t(v === 'blw' ? 'tagBLW' : v === 'iron' ? 'tagIron' : 'tagNoEggMilk'); });
     pillRow($('pillTried'), ['yes', 'no'], state.filterTried, function (v) {
       toggleIn(state.filterTried, v);
       buildPillRows(); render();
@@ -1350,6 +1399,12 @@ alsoFor: '亦用於：{names}',
         if (state.filterAges.length) mainOk = state.filterAges.indexOf(r['月齡']) !== -1;
         if (state.filterMeals.length) typeChecks.push(state.filterMeals.indexOf(r['餐別']) !== -1);
         if (state.filterTried.length) typeChecks.push(state.filterTried.indexOf(isTried(r) ? 'yes' : 'no') !== -1);
+        if (state.filterBBTags.length) {
+          var tg = bbTags(r);
+          typeChecks.push(state.filterBBTags.some(function (v) {
+            return v === 'blw' ? tg.blw : v === 'iron' ? tg.iron : !tg.allergens.egg && !tg.allergens.milk;
+          }));
+        }
       } else {
         if (state.filterMethods.length) mainOk = state.filterMethods.indexOf(r['烹調方式']) !== -1;
         if (state.filterOccasions.length) typeChecks.push(state.filterOccasions.indexOf(r['食用場景']) !== -1);
@@ -1444,6 +1499,13 @@ alsoFor: '亦用於：{names}',
         if (recipe['月齡']) html += '<span class="tag">' + esc(recipe['月齡']) + '</span>';
         if (recipe['餐別']) html += '<span class="tag">' + esc(mealName(recipe['餐別'])) + '</span>';
         if (tried) html += '<span class="tag tried">' + esc(t('triedYes')) + ' · ' + esc(recipe['食過未']) + '</span>';
+        var bt = bbTags(recipe);
+        html += '<span class="tag">' + esc(t(bt.texture)) + '</span>';
+        if (bt.blw) html += '<span class="tag">' + esc(t('tagBLW')) + '</span>';
+        if (bt.iron) html += '<span class="tag">' + esc(t('tagIron')) + '</span>';
+        Object.keys(bt.allergens).forEach(function (k) {
+          html += '<span class="tag">' + esc(t('allergen' + k.charAt(0).toUpperCase() + k.slice(1))) + '</span>';
+        });
       } else {
         if (recipe['時間']) html += '<span class="tag">' + esc(timeName(recipe['時間'])) + '</span>';
         if (recipe['烹調方式']) html += '<span class="tag">' + esc(metaName(recipe['烹調方式'])) + '</span>';
@@ -1459,8 +1521,14 @@ alsoFor: '亦用於：{names}',
       if (!isBB) {
         // Adult card: ingredients / method / tips collapsed into one
         // toggle row; tapping one expands it below the row.
-        var ingPanel = '<div class="chips">' + ingLines.map(function (line) {
-          return '<span class="chip static">' + esc(line) + '</span>';
+        var cardServ = state.cardServings[name] || (parseInt(recipe['人數基準'], 10) || 3);
+        var cardScale = cardServ / (parseInt(recipe['人數基準'], 10) || 3);
+        var ingPanel = '<div class="chips">' + zhIngLines.map(function (line, i) {
+          var parsed = parseIngredient(line);
+          var disp = parsed.name;
+          if (state.lang !== 'zh' && ingLines[i]) disp = String(ingLines[i]).replace(/[0-9].*$/, '').trim() || parsed.name;
+          var q = parsed.qty !== null ? ' ' + formatQty(parsed.qty * cardScale) + displayUnit(parsed.unit) : '';
+          return '<span class="chip static" data-ing-pop="' + esc(parsed.name) + '">' + esc(disp + q) + '</span>';
         }).join('') + '</div>';
         var methodPanel = '<ol>' + methodLines.map(function (line) {
           return '<li>' + esc(line) + '</li>';
@@ -1527,6 +1595,12 @@ alsoFor: '亦用於：{names}',
       html += '<button class="tried-btn' + (tried ? ' undo' : '') + '" data-recipe="' + esc(name) + '" data-tried="' + (tried ? '1' : '0') + '">' +
           esc(tried ? t('undoBtn') : t('triedBtn')) + '</button>';
       }
+      if (!isBB) {
+        var cs = state.cardServings[name] || (parseInt(recipe['人數基準'], 10) || 3);
+        html += '<span class="card-serv"><button type="button" class="mini-btn" data-card-serv="-1" data-recipe="' + esc(name) + '">−</button>' +
+          '<span>' + esc(t('servingsN').replace('{n}', cs)) + '</span>' +
+          '<button type="button" class="mini-btn" data-card-serv="1" data-recipe="' + esc(name) + '">＋</button></span>';
+      }
       html += '<button type="button" class="add-plan-btn" data-recipe="' + esc(name) + '">' + esc(t('addToPlan')) + '</button>';
       if (orig) {
         html += '<a class="orig-btn" href="' + esc(orig) + '" target="_blank" rel="noopener">' + esc(t('original')) + ' ↗</a>';
@@ -1539,6 +1613,18 @@ alsoFor: '亦用於：{names}',
 
     wrap.querySelectorAll('.tried-btn').forEach(function (btn) {
       btn.addEventListener('click', function () { onTriedClick(btn); });
+    });
+    wrap.querySelectorAll('[data-card-serv]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var r = recipeByName(btn.dataset.recipe);
+        var base = parseInt(r['人數基準'], 10) || 3;
+        var cur = state.cardServings[btn.dataset.recipe] || base;
+        state.cardServings[btn.dataset.recipe] = Math.max(1, Math.min(6, cur + parseInt(btn.dataset.cardServ, 10)));
+        render();
+      });
+    });
+    wrap.querySelectorAll('[data-ing-pop]').forEach(function (chip) {
+      chip.addEventListener('click', function () { openIngredientPop(chip.dataset.ingPop); });
     });
     wrap.querySelectorAll('.fold-group').forEach(function (group) {
       group.querySelectorAll('.fold-btn').forEach(function (btn) {
@@ -2075,6 +2161,15 @@ alsoFor: '亦用於：{names}',
     $('planServingsLabel').textContent = t('servingsLabel');
     $('capNote').textContent = t('capNote');
     $('planServingsField').hidden = isBB;
+    updatePlanSuggestion();
+    var warn = $('planWarn');
+    if (isBB) {
+      var untried = splitIngredients(recipe['中文材料']).filter(function (line) {
+        return !isTriedIngredient(line);
+      }).map(function (line) { return ingredientName(line); }).filter(Boolean);
+      warn.hidden = !untried.length;
+      warn.textContent = untried.length ? t('untriedWarn').replace('{names}', untried.join('、')) : '';
+    } else warn.hidden = true;
     $('planModalCancel').textContent = t('cancel');
     $('planModalOk').textContent = t('confirm');
     updateServVal();
@@ -2121,6 +2216,164 @@ alsoFor: '亦用於：{names}',
       $('planList').insertAdjacentHTML('afterbegin',
         '<div class="plan-empty">' + esc(t('saveError')) + '</div>');
     });
+  }
+
+
+  // ---- BB stage card + single-food guide (batch 3) ----
+  // Stage bands follow HK Family Health Service textures; finger-food
+  // sizes are the conservative BLW option. Content checked 2026-12-16.
+  var STAGES = [
+    { max: 6, zh: ['約 6 個月：幼滑糊／泥狀', '每餐加含鐵食物（肉、魚、蛋黃、豆腐）', '1 歲前唔加鹽、糖、蜜糖'],
+      en: ['About 6 months: smooth puree', 'Iron-rich food each meal (meat, fish, egg yolk, tofu)', 'No salt, sugar or honey before age 1'],
+      id: ['Sekitar 6 bulan: puree halus', 'Makanan kaya zat besi tiap makan (daging, ikan, kuning telur, tahu)', 'Tanpa garam, gula, madu sebelum 1 tahun'] },
+    { max: 8, zh: ['7–8 個月：稠糊、蓉狀，開始有質感', '手指食物：軟身長條約 7–10cm，兩指捏得扁', '圓形食物（提子、車厘茄）縱切四份'],
+      en: ['7-8 months: thick puree, mashed', 'Finger food: soft strips about 7-10cm, squashes between fingers', 'Quarter grapes and cherry tomatoes lengthwise'],
+      id: ['7-8 bulan: puree kental, lumat', 'Finger food: potongan lunak 7-10cm, bisa dipencet jari', 'Anggur dan tomat ceri dibelah empat memanjang'] },
+    { max: 11, zh: ['9–11 個月：有細顆粒嘅蓉、軟粒約 0.5–1cm', '練習鉗形抓握：細件軟身食物', '每餐含鐵食物；坐直、全程看顧'],
+      en: ['9-11 months: mashed with soft lumps about 0.5-1cm', 'Practise pincer grasp: small soft pieces', 'Iron-rich food each meal; sit upright, always watch'],
+      id: ['9-11 bulan: lumat berbutir lunak 0,5-1cm', 'Latihan menjepit: potongan kecil lunak', 'Zat besi tiap makan; duduk tegak, selalu awasi'] },
+    { max: 17, zh: ['12 個月以上：軟飯、切碎肉菜約 1–1.5cm', '可以食家常菜切細件，少鹽少糖', '提子等圓形食物繼續縱切四份'],
+      en: ['12 months+: soft rice, chopped meat/veg about 1-1.5cm', 'Family food cut small, little salt/sugar', 'Keep quartering grapes lengthwise'],
+      id: ['12 bulan+: nasi lunak, cincang 1-1,5cm', 'Makanan keluarga dipotong kecil, sedikit garam/gula', 'Anggur tetap dibelah empat memanjang'] },
+    { max: 99, zh: ['18 個月以上：家常食物切細件', '圓形食物縱切四份直至 4–5 歲', '全程看顧進食'],
+      en: ['18 months+: family food cut small', 'Quarter round foods until age 4-5', 'Always supervise eating'],
+      id: ['18 bulan+: makanan keluarga potong kecil', 'Makanan bulat dibelah empat sampai 4-5 tahun', 'Selalu awasi saat makan'] }
+  ];
+  var GUIDE = [
+    ['雞肉','Chicken','Ayam','',1,'去皮去骨去軟骨，煮到全熟軟腍。6–8月：肉泥／幼絲；9–11月：細粒0.3–0.5cm或短絲；12月+：軟粒1–1.5cm。唔好連骨俾BB。','Skinless, boneless, no cartilage, cook until tender. 6-8m: puree/shredded; 9-11m: 0.3-0.5cm bits; 12m+: 1-1.5cm soft pieces. Never serve on the bone.','Tanpa kulit/tulang/rawan, masak sampai empuk. 6-8bln: puree/suwir; 9-11bln: potongan 0,3-0,5cm; 12bln+: 1-1,5cm. Jangan beri dengan tulang.'],
+    ['豬肉','Pork','Daging babi','',1,'瘦肉全熟變白。6–8月：幼滑肉泥；9–11月：細粒0.3–0.5cm；12月+：軟粒1–1.5cm。避筋膜肥膏。','Lean pork, fully cooked white. 6-8m: smooth puree; 9-11m: 0.3-0.5cm bits; 12m+: 1-1.5cm. Avoid gristle/fat.','Daging tanpa lemak, matang putih. 6-8bln: puree halus; 9-11bln: 0,3-0,5cm; 12bln+: 1-1,5cm. Hindari urat/lemak.'],
+    ['牛肉','Beef','Daging sapi','',1,'全熟無粉紅，慢燉軟腍。6–8月：肉泥；9–11月：細粒0.3–0.5cm；12月+：軟粒1–1.5cm。唔俾大塊韌肉。','Fully cooked, no pink, braise tender. 6-8m: puree; 9-11m: 0.3-0.5cm bits; 12m+: 1-1.5cm. No tough chunks.','Matang tanpa merah muda, empuk. 6-8bln: puree; 9-11bln: 0,3-0,5cm; 12bln+: 1-1,5cm. Tanpa potongan alot.'],
+    ['魚','Fish','Ikan','fish',1,'低水銀魚，蒸熟去骨去皮，用手指逐寸摸無細骨。6–8月：魚茸；9–11月：碎塊0.5–1cm；12月+：無骨塊約1.5cm。','Low-mercury fish, steamed, boneless/skinless, feel for bones. 6-8m: flaked puree; 9-11m: 0.5-1cm flakes; 12m+: about 1.5cm.','Ikan rendah merkuri, kukus, tanpa tulang/kulit, raba tulang halus. 6-8bln: lumat; 9-11bln: 0,5-1cm; 12bln+: sekitar 1,5cm.'],
+    ['雞蛋','Egg','Telur','egg',1,'全熟，蛋白蛋黃凝固。衞生署起步先蛋黃；蛋白跟BB個人進度（恩樂園：滿10個月後屋企試）。壓碎加液體濕潤，唔好乾蛋黃成嚿。','Fully cooked, set white and yolk. FHS starts with yolk; egg white follows baby plan (nursery: try at home after 10 months). Mash moist, no dry yolk lumps.','Matang penuh. Mulai kuning telur; putih telur ikuti rencana bayi (setelah 10 bulan di rumah). Lumat lembap, jangan gumpalan kering.'],
+    ['豆腐','Tofu','Tahu','soy',1,'蒸熟／滾幾分鐘。6–8月：壓泥或厚長條5cm；9–11月：方粒0.8–1cm；12月+：方塊1.5cm。','Steam/boil a few minutes. 6-8m: mashed or 5cm thick strips; 9-11m: 0.8-1cm cubes; 12m+: 1.5cm cubes.','Kukus/rebus beberapa menit. 6-8bln: lumat atau strip tebal 5cm; 9-11bln: kubus 0,8-1cm; 12bln+: 1,5cm.'],
+    ['西蘭花','Broccoli','Brokoli','',0,'煮到極軟，兩指捏得扁。6–8月：菜泥或連莖小朵；9–11月：碎粒0.5cm；12月+：小朵1.5–2cm。','Cook very soft, squashes between fingers. 6-8m: puree or small floret with stem; 9-11m: 0.5cm bits; 12m+: 1.5-2cm florets.','Masak sangat lunak, bisa dipencet. 6-8bln: puree atau kuntum kecil bertangkai; 9-11bln: 0,5cm; 12bln+: 1,5-2cm.'],
+    ['紅蘿蔔','Carrot','Wortel','',0,'去皮煮到軟爛捏得扁。6–8月：泥或長條5–6cm；9–11月：方粒0.5cm；12月+：方粒／半月片1–1.5cm。嚴禁生食同厚圓片。','Peeled, cooked soft. 6-8m: puree or 5-6cm strips; 9-11m: 0.5cm cubes; 12m+: 1-1.5cm. Never raw or thick coins.','Kupas, masak lunak. 6-8bln: puree atau strip 5-6cm; 9-11bln: kubus 0,5cm; 12bln+: 1-1,5cm. Jangan mentah/irisan bulat tebal.'],
+    ['番薯','Sweet potato','Ubi jalar','',0,'去皮蒸軟，加液體保持濕潤。6–8月：泥或長條5–6cm；9–11月：方粒0.5–0.8cm；12月+：方塊1–1.5cm。','Peeled, steamed soft, keep moist. 6-8m: puree or 5-6cm strips; 9-11m: 0.5-0.8cm cubes; 12m+: 1-1.5cm.','Kupas, kukus lunak, jaga lembap. 6-8bln: puree atau strip 5-6cm; 9-11bln: 0,5-0,8cm; 12bln+: 1-1,5cm.'],
+    ['香蕉','Banana','Pisang','',0,'熟透軟甜。6–8月：刮泥或縱分三長條；9–11月：細粒0.5–0.8cm；12月+：方粒1–1.5cm。唔好橫切厚圓片。','Fully ripe and soft. 6-8m: mashed or split lengthwise in 3 strips; 9-11m: 0.5-0.8cm bits; 12m+: 1-1.5cm. No thick round slices.','Matang lunak. 6-8bln: lumat atau belah memanjang 3 strip; 9-11bln: 0,5-0,8cm; 12bln+: 1-1,5cm. Jangan irisan bulat tebal.'],
+    ['牛油果','Avocado','Alpukat','',0,'熟透捏得爛。6–8月：壓泥或厚長條5–6cm；9–11月：方粒0.8–1cm；12月+：方塊1.5cm。未熟硬塊唔俾。','Ripe, squashes easily. 6-8m: mashed or thick 5-6cm strips; 9-11m: 0.8-1cm cubes; 12m+: 1.5cm. Never firm unripe chunks.','Matang, mudah dipencet. 6-8bln: lumat atau strip tebal 5-6cm; 9-11bln: 0,8-1cm; 12bln+: 1,5cm. Jangan potongan keras.'],
+    ['提子','Grapes','Anggur','',0,'極高危：去籽，縱向一開四（直至4–5歲）。6–8月：去皮壓爛果茸；9月+：縱切四份長條。嚴禁原粒／橫切半。','High risk: seedless, quarter lengthwise (until age 4-5). 6-8m: peeled and mashed; 9m+: lengthwise quarters. Never whole or halved across.','Risiko tinggi: tanpa biji, belah empat memanjang (sampai 4-5 tahun). 6-8bln: kupas dan lumat; 9bln+: belah empat memanjang. Jangan utuh/separuh melintang.']
+  ];
+  function bbTags(recipe) {
+    var ing = recipe['中文材料'] || '';
+    var name = recipe['中文名'] || '';
+    var age = ageMonths(recipe['月齡']) || 6;
+    var allergens = {};
+    if (/蛋/.test(ing)) allergens.egg = 1;
+    if (/奶|芝士|乳酪|牛油(?!果)/.test(ing)) allergens.milk = 1;
+    if (/豆腐|豆漿|黃豆|大豆/.test(ing)) allergens.soy = 1;
+    if (/魚|三文魚|鱈魚/.test(ing)) allergens.fish = 1;
+    if (/蝦|蟹|蜆|蠔/.test(ing)) allergens.shell = 1;
+    if (/麵粉|麵包|烏冬|意粉|通粉|麵條|餃子皮|雲吞皮/.test(ing)) allergens.gluten = 1;
+    return {
+      allergens: allergens,
+      iron: /肉|魚|蛋黃|豆腐|菠菜|肝|豆蓉/.test(ing),
+      blw: /手指|蒸糕|餅|饅頭|條/.test(name + (recipe['餐別'] || '')),
+      texture: age <= 6 ? 'texPuree' : age <= 8 ? 'texMash' : age <= 11 ? 'texLumps' : 'texChopped'
+    };
+  }
+  function renderBBStage() {
+    var el = $('bbStage');
+    if (!el) return;
+    var show = state.audience === 'BB' && state.view === 'recipes';
+    el.hidden = !show;
+    if (!show) return;
+    var months = state.bbAgeMonths;
+    var band = STAGES[STAGES.length - 1];
+    if (typeof months === 'number') {
+      for (var i = 0; i < STAGES.length; i++) if (months <= STAGES[i].max) { band = STAGES[i]; break; }
+    }
+    var lines = band[state.lang] || band.zh;
+    el.innerHTML = '<h2>' + esc(t('stageTitle')) +
+      (typeof months === 'number' ? ' · ' + months + (state.lang === 'zh' ? ' 個月' : state.lang === 'id' ? ' bulan' : ' months') : '') +
+      '</h2><ul>' + lines.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') +
+      '</ul><button type="button" class="mini-btn" id="guideBtn">' + esc(t('stageGuide')) + '</button>' +
+      ' <span class="src">' + esc(t('stageSource')) + '</span>';
+    $('guideBtn').addEventListener('click', openGuide);
+  }
+  function openGuide() {
+    var li = state.lang === 'en' ? 1 : state.lang === 'id' ? 2 : 0;
+    var html = '<h2>' + esc(t('guideTitle')) + '</h2>' + GUIDE.map(function (g) {
+      var badges = [];
+      if (g[4]) badges.push(t('tagIron'));
+      if (g[3]) badges.push(t('allergen' + g[3].charAt(0).toUpperCase() + g[3].slice(1)));
+      return '<details class="guide-item"><summary>' + esc(g[li]) +
+        (badges.length ? ' · ' + esc(badges.join(' · ')) : '') + '</summary><p>' +
+        esc(g[5 + li]) + '</p></details>';
+    }).join('') + '<p class="src">' + esc(t('stageSource')) + '</p>';
+    $('detailBody').innerHTML = html;
+    $('detailBackdrop').hidden = false;
+  }
+
+
+  function dishClass(recipe) {
+    var s = (recipe['中文名'] || '') + (recipe['餐別'] || '') + (recipe['烹調方式'] || '');
+    if (/湯|羹/.test(s)) return 'soup';
+    if (/飯|麵|粉|粥|烏冬|意粉|通粉/.test(s)) return 'staple';
+    if (/甜品|糖水|布甸|蛋糕|啫喱/.test(s)) return 'dessert';
+    return 'dish';
+  }
+  // Suggested servings: more dishes in the same meal = smaller portion
+  // per dish. Soup/staple/dessert scale by headcount separately.
+  function suggestedServings(recipe, date) {
+    var base = parseInt(recipe['人數基準'], 10) || 3;
+    var sameMeal = state.plan.filter(function (p) {
+      return (p.date || '') === (date || '') && p.audience !== 'BB' && p.status !== '煮咗';
+    });
+    var n = sameMeal.length + 1;
+    var cls = dishClass(recipe);
+    var factor;
+    if (cls === 'soup' || cls === 'dessert') factor = 1;
+    else if (cls === 'staple') {
+      var staples = sameMeal.filter(function (p) {
+        var r = recipeByName(p.recipe); return r && dishClass(r) === 'staple';
+      }).length;
+      factor = staples ? 0.55 : (n >= 7 ? 0.75 : 1);
+    } else factor = n <= 1 ? 1 : n <= 3 ? 0.75 : n <= 6 ? 0.65 : 0.55;
+    var s = Math.round(base * factor);
+    return { n: n, servings: Math.max(2, Math.min(6, s)) };
+  }
+  function updatePlanSuggestion() {
+    var recipe = planModalRecipe;
+    if (!recipe || (recipe['對象'] || 'BB') === 'BB') return;
+    var date = $('planDateInput').value || '';
+    var sug = suggestedServings(recipe, date);
+    planModalServings = sug.servings;
+    updateServVal();
+    var dup = state.plan.some(function (p) {
+      return p.recipe === recipe['中文名'] && (p.date || '') === date;
+    });
+    var warn = $('planWarn');
+    warn.hidden = false;
+    warn.textContent = (dup ? t('dupWarn') + ' ' : '') +
+      t('suggestNote').replace('{n}', sug.n).replace('{s}', sug.servings);
+  }
+  function openIngredientPop(zhName) {
+    var g = null;
+    GUIDE.forEach(function (x) { if (zhName.indexOf(x[0]) !== -1 || x[0].indexOf(zhName) !== -1) g = x; });
+    var en = g ? g[1] : '', id = g ? g[2] : '';
+    $('detailBody').innerHTML = '<div class="ing-pop-name">' + esc(zhName) + '</div>' +
+      (en ? '<p style="text-align:center;font-size:18px">' + esc(en) + ' · ' + esc(id) + '</p>' : '') +
+      '<div class="actions"><button type="button" class="mini-btn" id="pronBtn">' + esc(t('pronounce')) + '</button></div>';
+    $('detailBackdrop').hidden = false;
+    $('pronBtn').addEventListener('click', function () {
+      try {
+        var u = new SpeechSynthesisUtterance(zhName);
+        u.lang = 'zh-HK';
+        speechSynthesis.speak(u);
+      } catch (e) {}
+    });
+  }
+  var wakeLockObj = null;
+  function toggleCookMode(btn) {
+    if (wakeLockObj) {
+      wakeLockObj.release(); wakeLockObj = null;
+      btn.textContent = t('cookMode'); return;
+    }
+    if (navigator.wakeLock) {
+      navigator.wakeLock.request('screen').then(function (wl) {
+        wakeLockObj = wl; btn.textContent = t('cookModeOn');
+      }).catch(function () { btn.textContent = t('cookModeOn'); });
+    } else btn.textContent = t('cookModeOn');
   }
 
   function renderPlan() {
@@ -2197,6 +2450,25 @@ alsoFor: '亦用於：{names}',
     listEl.querySelectorAll('[data-plan-remove]').forEach(function (b) {
       b.addEventListener('click', function () {
         onPlanRemove(b.dataset.recipe, b.dataset.date);
+      });
+    });
+    listEl.querySelectorAll('[data-plan-move]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var row = $('planMoveRow' + b.dataset.planMove);
+        if (row) row.hidden = !row.hidden;
+      });
+    });
+    listEl.querySelectorAll('[data-plan-move-confirm]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var item = state.plan[parseInt(b.dataset.planMoveConfirm, 10)];
+        var input = $('planMoveDate' + b.dataset.planMoveConfirm);
+        if (item && input && input.value) movePlanItem(item, input.value);
+      });
+    });
+    listEl.querySelectorAll('[data-plan-move-to]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var item = state.plan[parseInt(b.dataset.planMoveIdx, 10)];
+        if (item) movePlanItem(item, b.dataset.planMoveTo);
       });
     });
     renderShopping(shopEl);
@@ -2312,15 +2584,26 @@ alsoFor: '亦用於：{names}',
     meta.push(p.audience === 'BB' ? t('audienceBB') : t('audienceAdult'));
     if (p.audience !== 'BB' && p.servings) meta.push(t('servingsN').replace('{n}', p.servings));
     if (p.person) meta.push(t('suggestedBy').replace('{person}', personName(p.person)));
+    var idx = state.plan.indexOf(p);
+    var cur = p.date || '';
+    var moveBtns = '';
+    if (cur !== '') moveBtns += '<button type="button" class="mini-btn" data-plan-move-to="" data-plan-move-idx="' + idx + '">' + esc(t('moveThisWeek')) + '</button>';
+    if (cur !== 'later') moveBtns += '<button type="button" class="mini-btn" data-plan-move-to="later" data-plan-move-idx="' + idx + '">' + esc(t('moveLater')) + '</button>';
     return '<div class="plan-item' + (done ? ' done' : '') + '">' +
       '<div class="grow"><div class="name" data-plan-detail="' + esc(p.recipe) +
       '" data-servings="' + esc(p.servings || '') + '">' + esc(displayName) + ' ›</div>' +
       '<div class="meta">' + esc(meta.join(' · ')) + '</div></div>' +
+      '<button type="button" class="mini-btn" data-plan-move="' + idx + '">' + esc(t('movePlan')) + '</button>' +
       '<button type="button" class="mini-btn' + (done ? ' on' : '') + '" data-plan-cooked="' + (done ? '1' : '0') +
       '" data-recipe="' + esc(p.recipe) + '" data-date="' + esc(p.date || '') + '">' +
       esc(done ? t('cookedPlan') : t('undoCookedPlan')) + '</button>' +
       '<button type="button" class="mini-btn" data-plan-remove="1" data-recipe="' + esc(p.recipe) +
-      '" data-date="' + esc(p.date || '') + '" aria-label="' + esc(t('removeItem')) + '">✕</button></div>';
+      '" data-date="' + esc(p.date || '') + '" aria-label="' + esc(t('removeItem')) + '">✕</button>' +
+      '<div class="plan-move-row" id="planMoveRow' + idx + '" hidden>' +
+      '<div class="overdue-btns">' + moveBtns + '</div>' +
+      '<div class="overdue-date-row"><input type="date" id="planMoveDate' + idx + '" min="' + todayLocal() + '">' +
+      '<button type="button" class="mini-btn on" data-plan-move-confirm="' + idx + '">' + esc(t('reschedule')) + '</button>' +
+      '</div></div></div>';
   }
 
   function onPlanStatus(recipe, date, status) {
@@ -2334,13 +2617,24 @@ alsoFor: '亦用於：{names}',
   }
 
   function onPlanRemove(recipe, date) {
+    var removed = state.plan.find(function (p) {
+      return p.recipe === recipe && (p.date || '') === date;
+    });
     bridgeGet('removePlan', { recipe: recipe, date: date, person: state.person })
       .then(function (data) {
         if (!data || !data.ok) throw new Error('bridge not ok');
-        state.plan = state.plan.filter(function (p) {
-          return !(p.recipe === recipe && (p.date || '') === date);
-        });
+        state.plan = state.plan.filter(function (p) { return p !== removed; });
         renderPlan();
+        if (removed) {
+          $('planList').insertAdjacentHTML('afterbegin',
+            '<div class="undo-bar"><span>' + esc(t('removedMsg')) + '</span>' +
+            '<button type="button" class="mini-btn" id="undoRemoveBtn">' + esc(t('undo')) + '</button></div>');
+          $('undoRemoveBtn').addEventListener('click', function () {
+            bridgeGet('addPlan', removed).then(function () {
+              state.plan.push(removed); renderPlan();
+            });
+          });
+        }
       }).catch(function () { /* keep UI as-is; user can retry */ });
   }
 
@@ -2780,7 +3074,10 @@ alsoFor: '亦用於：{names}',
        groupByCat[cat].push(it);
      });
      var groups = catOrder.filter(function (c) { return groupByCat[c]; });
-     shopEl.innerHTML = groups.map(function (dish) {
+     var remainTotal = visible.filter(function (it) {
+      return !it.allCovered && !shopStateOf(it.name);
+    }).length;
+    shopEl.innerHTML = '<div class="shop-sticky">' + esc(t('remainingN').replace('{n}', remainTotal)) + '</div>' + groups.map(function (dish) {
        var list = groupByCat[dish].slice().sort(function (a, b) {
          var ao = a.allCovered ? 3 : (stateOrder[shopStateOf(a.name)] || 0);
          var bo = b.allCovered ? 3 : (stateOrder[shopStateOf(b.name)] || 0);
@@ -2809,7 +3106,7 @@ alsoFor: '亦用於：{names}',
            meta = (meta ? meta + ' · ' : '') + t('boughtOn').replace('{date}', latest);
          }
          return '<div class="shop-row' + cls + '">' +
-           '<div class="grow">' + esc(it.display) +
+           '<div class="grow" data-ing-pop="' + esc(it.name) + '">' + esc(it.display) +
            (qtyText ? ' <span class="qty">' + esc(qtyText) + '</span>' : '') +
            (meta ? '<div class="meta">' + esc(meta) + '</div>' : '') + '</div>' +
            '<button type="button" class="shop-btn' + (st === '已有' ? ' on-have' : '') +
@@ -2819,7 +3116,10 @@ alsoFor: '亦用於：{names}',
        }).join('');
        return '<div class="shop-group">' + head + rows + '</div>';
      }).join('');
-     shopEl.querySelectorAll('[data-shop-group]').forEach(function (h) {
+     shopEl.querySelectorAll('[data-ing-pop]').forEach(function (el) {
+      el.addEventListener('click', function () { openIngredientPop(el.dataset.ingPop); });
+    });
+    shopEl.querySelectorAll('[data-shop-group]').forEach(function (h) {
        h.addEventListener('click', function () {
          if (!state.shopCollapsed) state.shopCollapsed = {};
          var expanding = state.shopCollapsed[h.dataset.shopGroup];
@@ -3018,20 +3318,41 @@ alsoFor: '亦用於：{names}',
       (tipsPanel ? '<div class="fold-panel" data-panel="tips" hidden>' + tipsPanel + '</div>' : '') +
       '</div>';
     if (methodLines.length) {
-      html += '<h3>' + esc(t('method')) + '</h3><ol>' + methodLines.map(function (line) {
-        return '<li>' + esc(line) + '</li>';
-      }).join('') + '</ol>';
+      html += '<h3>' + esc(t('method')) + '</h3>' + methodLines.map(function (line) {
+        return '<label class="step-check"><input type="checkbox"><span>' + esc(line) + '</span></label>';
+      }).join('');
     }
     if (note) {
       html += '<div class="note"><strong>' + esc(t('note')) + '：</strong>' + esc(note) + '</div>';
     }
     html += '<div class="actions">' +
+      '<button type="button" class="mini-btn" id="cookModeBtn">' + esc(t('cookMode')) + '</button>' +
+      '<button type="button" class="mini-btn" id="copyHelperBtn">' + esc(t('copyHelper')) + '</button>' +
       (orig ? '<a class="orig-btn" href="' + esc(orig) +
         '" target="_blank" rel="noopener">' + esc(t('original')) + ' ↗</a>' : '') +
       '<button type="button" class="report-btn" data-recipe="' + esc(name) + '">' +
       esc(t('reportBtn')) + '</button></div>';
     $('detailBody').innerHTML = html;
     $('detailBackdrop').hidden = false;
+    try { history.replaceState(null, '', '#recipe-' + encodeURIComponent(name)); } catch (e) {}
+    var cookBtn = $('cookModeBtn');
+    if (cookBtn) cookBtn.addEventListener('click', function () { toggleCookMode(cookBtn); });
+    $('detailBody').querySelectorAll('.step-check input').forEach(function (cb) {
+      cb.addEventListener('change', function () {
+        cb.closest('.step-check').classList.toggle('done', cb.checked);
+      });
+    });
+    var copyBtn = $('copyHelperBtn');
+    if (copyBtn) copyBtn.addEventListener('click', function () {
+      var text = (recipe['中文名'] || '') + ' / ' + (recipe['印尼文名'] || recipe['英文名'] || '') + '\n' +
+        zhLines.map(function (line, i) {
+          var parsed = parseIngredient(line);
+          var q = parsed.qty !== null ? ' ' + formatQty(parsed.qty * scale) + displayUnit(parsed.unit) : '';
+          return '- ' + parsed.name + q;
+        }).join('\n') + '\n' + methodLines.join('\n') + '\n' + location.href;
+      if (navigator.clipboard) navigator.clipboard.writeText(text);
+      copyBtn.textContent = t('copied');
+    });
     // Fold toggles + carousel + lightbox, same behaviour as cards.
     var group = $('detailBody').querySelector('.fold-group');
     group.querySelectorAll('.fold-btn').forEach(function (btn) {
@@ -3221,6 +3542,7 @@ alsoFor: '亦用於：{names}',
   $('servPlus').addEventListener('click', function () {
     if (planModalServings < 6) { planModalServings++; updateServVal(); }
   });
+  $('planDateInput').addEventListener('change', updatePlanSuggestion);
   $('planModalCancel').addEventListener('click', closePlanModal);
   $('planModalOk').addEventListener('click', submitPlanModal);
   $('planModalBackdrop').addEventListener('click', function (ev) {
