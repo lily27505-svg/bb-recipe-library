@@ -752,7 +752,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261217-15';
+  var APP_VERSION = '20261217-16';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -2439,19 +2439,84 @@ alsoFor: '亦用於：{names}',
     '豬肉':'zyu1 juk6','雞肉':'gai1 juk6','牛肉':'ngau4 juk6','魚':'jyu4','蝦':'haa1',
     '排骨':'paai4 gwat1','羊腩':'joeng4 naam5','瑤柱':'jiu4 cyu5','蔥':'cung1',
     '薑':'goeng1','蒜':'syun3','蒜蓉':'syun3 jung4','鹽':'jim4','糖':'tong4','油':'jau4' };
+  var ING_INFO = {
+    '雞': ['Chicken','Ayam','gai1'], '牛油': ['Butter','Mentega','ngau4 jau4'],
+    '荷葉': ['Lotus leaf','Daun teratai','ho4 jip6'], '排骨': ['Pork ribs','Iga babi','paai4 gwat1'],
+    '一字肉排': ['Pork ribs','Iga babi','jat1 zi6 juk6 paai4'], '腩肉': ['Pork belly','Daging perut babi','naam5 juk6'],
+    '瘦肉': ['Lean pork','Daging babi tanpa lemak','sau3 juk6'], '雞中翼': ['Chicken mid-wings','Sayap ayam tengah','gai1 zung1 jik6'],
+    '嫩雞肉': ['Tender chicken','Daging ayam muda','nyun6 gai1 juk6'], '燒雞肉': ['Roast chicken','Ayam panggang','siu1 gai1 juk6'],
+    '黑草羊腩': ['Lamb brisket','Daging kambing','hak1 cou2 joeng4 naam5'], '龍蝦': ['Lobster','Lobster','lung4 haa1'],
+    '黃沙蜆': ['Yellow sand clams','Kerang pasir kuning','wong4 saa1 hin2'], '帶子': ['Scallops','Kerang simping','daai3 zi2'],
+    '瑤柱': ['Dried scallops','Kerang simping kering','jiu4 cyu5'], '鹹魚': ['Salted fish','Ikan asin','haam4 jyu4'],
+    '臘腸': ['Chinese sausage','Sosis Cina','laap6 coeng2'], '臘肉': ['Cured pork','Daging babi asap','laap6 juk6'],
+    '蝦米': ['Dried shrimp','Udang kering','haa1 mai5'], '冬筍': ['Winter bamboo shoots','Rebung musim dingin','dung1 seon2'],
+    '枝竹': ['Bean curd sticks','Kembang tahu','zi1 zuk1'], '甜竹': ['Sweet bean curd sticks','Kembang tahu manis','tim4 zuk1'],
+    '木耳': ['Wood ear fungus','Jamur kuping','muk6 ji5'], '雲耳': ['Cloud ear fungus','Jamur kuping','wan4 ji5'],
+    '金針': ['Daylily buds','Bunga sedap malam kering','gam1 zam1'], '髮菜': ['Black moss','Rambut hitam','faat3 coi3'],
+    '娃娃菜': ['Baby cabbage','Sawi putih mini','waa1 waa1 coi3'], '大豆芽': ['Soybean sprouts','Tauge kedelai','daai6 dau6 ngaa4'],
+    '芽菜': ['Bean sprouts','Tauge','ngaa4 coi3'], '荷蘭豆': ['Snow peas','Kapri','ho4 laan4 dau2'],
+    '四季豆': ['Green beans','Buncis','sei3 gwai3 dau2'], '西芹': ['Celery','Seledri','sai1 kan4'],
+    '唐芹': ['Chinese celery','Seledri Cina','tong4 kan4'], '韭黃': ['Yellow chives','Kucai kuning','gau2 wong4'],
+    '萵筍': ['Celtuce','Selada batang','wo1 seon2'], '粟米仔': ['Baby corn','Jagung muda','suk1 mai5 zai2'],
+    '節瓜': ['Hairy gourd','Labu berbulu','zit3 gwaa1'], '翠玉瓜': ['Zucchini','Zukini','ceoi3 juk6 gwaa1'],
+    '黃色翠玉瓜': ['Yellow zucchini','Zukini kuning','wong4 sik1 ceoi3 juk6 gwaa1'],
+    '沙律菜': ['Salad greens','Sayuran salad','saa1 leot6 coi3'], '車厘茄': ['Cherry tomatoes','Tomat ceri','ce1 lei4 ke4'],
+    '菠菜': ['Spinach','Bayam','bo1 coi3'], '蘋果': ['Apple','Apel','ping4 gwo2'],
+    '香蕉': ['Banana','Pisang','hoeng1 ziu1'], '粟米': ['Corn','Jagung','suk1 mai5'],
+    '馬蹄': ['Water chestnuts','Bengkuang air','maa5 tai4'], '杞子': ['Goji berries','Goji berry','gei2 zi2'],
+    '蜜棗': ['Candied dates','Kurma manisan','mat6 zou2'], '竹蔗': ['Sugar cane','Tebu','zuk1 ze3'],
+    '梅乾菜': ['Preserved mustard greens','Sayur asin kering','mui4 gon1 coi3'],
+    '欖角': ['Preserved olives','Zaitun awetan','laam5 gok3'], '欖仁': ['Olive kernels','Biji zaitun','laam5 jan4'],
+    '果皮': ['Dried tangerine peel','Kulit jeruk kering','gwo2 pei4'], '香茅': ['Lemongrass','Serai','hoeng1 maau4'],
+    '椰青': ['Young coconut','Kelapa muda','je4 cing1'], '椰漿': ['Coconut milk','Santan','je4 zoeng1'],
+    '紫菜': ['Seaweed','Rumput laut','zi2 coi3'], '麥豆': ['Sweet peas','Kacang polong manis','mak6 dau2'],
+    '生熟薏米': ['Job\'s tears','Jali','saang1 suk6 ji3 mai5'], '乾淮山': ['Dried Chinese yam','Ubi Cina kering','gon1 waai4 saan1'],
+    '有皮蓮子': ['Lotus seeds','Biji teratai','jau5 pei4 lin4 zi2'], '尾躉骨': ['Pork bones','Tulang babi','mei5 dan2 gwat1'],
+    '小米': ['Millet','Jawawut','siu2 mai5'], '糯米': ['Glutinous rice','Beras ketan','no6 mai5'],
+    '純糯米粉': ['Glutinous rice flour','Tepung ketan','seon4 no6 mai5 fan2'],
+    '低筋麵粉': ['Cake flour','Tepung terigu protein rendah','dai1 gan1 min6 fan2'],
+    '伊麵': ['E-fu noodles','Mie e-fu','ji1 min6'], '沙河粉': ['Rice noodles','Kwetiau','saa1 ho4 fan2'],
+    '白方包': ['White bread','Roti tawar','baak6 fong1 baau1'], '日本豆腐': ['Egg tofu','Tahu telur','jat6 bun2 dau6 fu6'],
+    '板豆腐': ['Firm tofu','Tahu keras','baan2 dau6 fu6'], '松子仁': ['Pine nuts','Kacang pinus','cung4 zi2 jan4'],
+    '炸花生': ['Fried peanuts','Kacang goreng','zaa3 faa1 sang1'], '花生醬餡料': ['Peanut paste filling','Isian selai kacang','faa1 sang1 zoeng3 haam2 liu2'],
+    '熟芝麻': ['Toasted sesame','Wijen sangrai','suk6 zi1 maa4'], '彩色糖珠': ['Colourful sugar pearls','Mutiara gula warna','coi2 sik1 tong4 zyu1'],
+    '金箔': ['Gold leaf','Daun emas','gam1 bok6'], '紗紙': ['Baking paper','Kertas roti','saa1 zi2'],
+    '忌廉雞湯': ['Cream of chicken soup','Sup krim ayam','gei6 lim1 gai1 tong1'],
+    '雞湯': ['Chicken stock','Kaldu ayam','gai1 tong1'], '鮮牛奶': ['Fresh milk','Susu segar','sin1 ngau4 naai5'],
+    '配方奶': ['Formula milk','Susu formula','pui3 fong1 naai5'], '蛋黃': ['Egg yolk','Kuning telur','daan2 wong4'],
+    '生抽': ['Light soy sauce','Kecap asin','saang1 cau1'], '老抽': ['Dark soy sauce','Kecap hitam pekat','lou5 cau1'],
+    '頭抽': ['Premium soy sauce','Kecap asin premium','tau4 cau1'], '蠔油': ['Oyster sauce','Saus tiram','hou4 jau4'],
+    '魚露': ['Fish sauce','Kecap ikan','jyu4 lou6'], '麻油': ['Sesame oil','Minyak wijen','maa4 jau4'],
+    '料酒': ['Cooking wine','Arak masak','liu6 zau2'], '白酒': ['Rice wine','Arak beras','baak6 zau2'],
+    '柱侯醬': ['Chu hou sauce','Saus chu hou','cyu5 hau4 zoeng3'], '麵醬': ['Fermented bean sauce','Saus tauco','min6 zoeng3'],
+    '南乳': ['Red fermented bean curd','Tahu fermentasi merah','naam4 jyu5'], '腐乳': ['Fermented bean curd','Tahu fermentasi','fu6 jyu5'],
+    '豆豉': ['Fermented black beans','Tauco hitam','dau6 si6'], '生粉': ['Cornstarch','Tepung maizena','saang1 fan2'],
+    '五香粉': ['Five-spice powder','Bubuk lima rempah','ng5 hoeng1 fan2'], '沙薑粉': ['Sand ginger powder','Bubuk kencur','saa1 goeng1 fan2'],
+    '胡椒粉': ['Pepper powder','Bubuk lada','wu4 ziu1 fan2'], '冰糖': ['Rock sugar','Gula batu','bing1 tong4'],
+    '片糖': ['Brown sugar slabs','Gula merah lempeng','pin3 tong4'], '黑蔗糖': ['Black cane sugar','Gula tebu hitam','hak1 ze3 tong4'],
+    '芝士片': ['Cheese slices','Keju lembaran','zi1 si2 pin2'], '芝士碎': ['Grated cheese','Keju parut','zi1 si2 seoi3'],
+    '芝士粉': ['Cheese powder','Bubuk keju','zi1 si2 fan2'], '日式芥末': ['Japanese mustard','Mustar Jepang','jat6 sik1 gaai3 mut6'],
+    '日式芝麻沙律醬汁': ['Japanese sesame dressing','Saus wijen Jepang','jat6 sik1 zi1 maa4 saa1 leot6 zoeng3 zap1'],
+    '蔗汁': ['Sugar cane juice','Air tebu','ze3 zap1'], '飯': ['Rice','Nasi','faan6'],
+    '紅肉番薯': ['Red sweet potato','Ubi merah','hung4 juk6 faan1 syu4'], '黃肉番薯': ['Yellow sweet potato','Ubi kuning','wong4 juk6 faan1 syu4'],
+    '斑頭腩塊': ['Fish belly pieces','Potongan perut ikan','baan1 tau4 naam5 faai3'],
+    '瀨尿蝦乾': ['Dried mantis shrimp','Udang kering','laai6 niu6 haa1 gon1'], '臘鴨皮': ['Cured duck skin','Kulit bebek asap','laap6 aap3 pei4'],
+    '芫荽': ['Coriander','Ketumbar','jyun4 sai1'], 'BB輔食油': ['Baby cooking oil','Minyak masak bayi','BB fu6 sik6 jau4']
+  };
   function openIngredientPop(zhName) {
     var g = null;
-    GUIDE.forEach(function (x) { if (zhName.indexOf(x[0]) !== -1 || x[0].indexOf(zhName) !== -1) g = x; });
+    GUIDE.forEach(function (x) { if (x[0] === zhName) g = x; });
     var en = g ? g[1] : '', id = g ? g[2] : '';
     var imgInfo = null;
-    Object.keys(ING_IMAGES).forEach(function (k) {
-      if (zhName.indexOf(k) !== -1) imgInfo = ING_IMAGES[k];
-    });
+    if (ING_IMAGES[zhName]) imgInfo = ING_IMAGES[zhName];
     if (imgInfo) { en = en || imgInfo.en; id = id || imgInfo.id; }
+    var info = ING_INFO[zhName];
+    if (info) { en = en || info[0]; id = id || info[1]; }
+    var jyut = JYUTPING[zhName] || (info ? info[2] : '');
     $('detailBody').innerHTML = '<div class="ing-pop-name">' + esc(zhName) + '</div>' +
       (imgInfo ? '<img class="main" src="' + esc(imgInfo.file) + '" alt="' + esc(zhName) + '">' +
         '<p style="text-align:center;font-size:12px;color:var(--muted)">' + esc(imgInfo.credit) + '</p>' : '') +
-      (JYUTPING[zhName] ? '<p style="text-align:center;font-size:16px;color:var(--muted)">' + esc(JYUTPING[zhName]) + '</p>' : '') +
+      (jyut ? '<p style="text-align:center;font-size:16px;color:var(--muted)">' + esc(jyut) + '</p>' : '') +
       (en ? '<p style="text-align:center;font-size:18px">' + esc(en) + ' · ' + esc(id) + '</p>' : '') +
       '<div class="actions"><button type="button" class="mini-btn" id="pronBtn">' + esc(t('pronounce')) + '</button></div>';
     $('detailBackdrop').hidden = false;
