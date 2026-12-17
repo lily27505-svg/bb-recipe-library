@@ -752,7 +752,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261217-6';
+  var APP_VERSION = '20261217-7';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -861,7 +861,7 @@ alsoFor: '亦用於：{names}',
       reschedule: '改期',
       moveThisWeek: '改去本週',
       moveLater: '稍後再定',
-      movePlan: '搬移',
+      movePlan: '改期',
       stageTitle: '👶 BB 而家階段', cookMode: '廚房模式', copyShop: '複製購物清單', recentCooked: '最近煮過', cookAgain: '再煮', fontBtn: '字體', cookModeOn: '螢幕常亮中', copyHelper: '複製俾姐姐', copied: '已複製', dupWarn: '⚠️ 呢道餸已經喺計劃入面（同一日／本週）。', suggestNote: '同餐 {n} 道餸，建議煮 {s} 人份（可再加減）', remainingN: '仲差 {n} 樣未買', pronounce: '🔊 廣東話', undo: '復原', removedMsg: '已移除', stageGuide: '食材指南', guideTitle: '單一食材指南',
       tagBLW: '手指食物', tagIron: '含鐵', tagNoEggMilk: '無蛋奶',
       allergenEgg: '含蛋', allergenMilk: '含奶', allergenSoy: '含大豆', allergenFish: '含魚', allergenShell: '含甲殼類', allergenGluten: '含麩質',
@@ -975,7 +975,7 @@ alsoFor: '亦用於：{names}',
       reschedule: 'New date',
       moveThisWeek: 'This week',
       moveLater: 'Decide later',
-      movePlan: 'Move',
+      movePlan: 'Reschedule',
       stageTitle: '👶 Baby stage now', cookMode: 'Cooking mode', copyShop: 'Copy shopping list', recentCooked: 'Recently cooked', cookAgain: 'Cook again', fontBtn: 'Text', cookModeOn: 'Screen stays on', copyHelper: 'Copy for helper', copied: 'Copied', dupWarn: '⚠️ Already in the plan for that date/week.', suggestNote: '{n} dishes this meal — suggested {s} servings (adjustable)', remainingN: '{n} items left to buy', pronounce: '🔊 Cantonese', undo: 'Undo', removedMsg: 'Removed', stageGuide: 'Food guide', guideTitle: 'Single-food guide',
       tagBLW: 'Finger food', tagIron: 'Iron-rich', tagNoEggMilk: 'No egg/milk',
       allergenEgg: 'Contains egg', allergenMilk: 'Contains milk', allergenSoy: 'Contains soy', allergenFish: 'Contains fish', allergenShell: 'Contains shellfish', allergenGluten: 'Contains gluten',
@@ -1089,7 +1089,7 @@ alsoFor: '亦用於：{names}',
       reschedule: 'Ganti tanggal',
       moveThisWeek: 'Minggu ini',
       moveLater: 'Nanti saja',
-      movePlan: 'Pindah',
+      movePlan: 'Ubah tanggal',
       stageTitle: '👶 Tahap bayi sekarang', cookMode: 'Mode masak', copyShop: 'Salin daftar belanja', recentCooked: 'Baru dimasak', cookAgain: 'Masak lagi', fontBtn: 'Teks', cookModeOn: 'Layar tetap menyala', copyHelper: 'Salin untuk Tini', copied: 'Tersalin', dupWarn: '⚠️ Sudah ada di rencana tanggal/minggu itu.', suggestNote: '{n} masakan — saran {s} porsi (bisa diubah)', remainingN: '{n} barang belum dibeli', pronounce: '🔊 Kanton', undo: 'Urungkan', removedMsg: 'Dihapus', stageGuide: 'Panduan bahan', guideTitle: 'Panduan bahan tunggal',
       tagBLW: 'Finger food', tagIron: 'Kaya zat besi', tagNoEggMilk: 'Tanpa telur/susu',
       allergenEgg: 'Mengandung telur', allergenMilk: 'Mengandung susu', allergenSoy: 'Mengandung kedelai', allergenFish: 'Mengandung ikan', allergenShell: 'Mengandung kerang/udang', allergenGluten: 'Mengandung gluten',
@@ -2366,9 +2366,25 @@ alsoFor: '亦用於：{names}',
     $('detailBackdrop').hidden = false;
     $('pronBtn').addEventListener('click', function () {
       try {
-        var u = new SpeechSynthesisUtterance(zhName);
-        u.lang = 'zh-HK';
-        speechSynthesis.speak(u);
+        var speak = function () {
+          var voices = speechSynthesis.getVoices() || [];
+          var voice = voices.find(function (v) { return /yue|zh[-_]HK/i.test(v.lang + ' ' + v.name); }) ||
+            voices.find(function (v) { return /^zh/i.test(v.lang); });
+          var u = new SpeechSynthesisUtterance(zhName + '。');
+          u.lang = voice ? voice.lang : 'zh-HK';
+          if (voice) u.voice = voice;
+          u.rate = 0.85;
+          speechSynthesis.cancel();
+          speechSynthesis.resume();
+          speechSynthesis.speak(u);
+        };
+        if (speechSynthesis.getVoices().length) speak();
+        else {
+          speechSynthesis.onvoiceschanged = function () {
+            speechSynthesis.onvoiceschanged = null; speak();
+          };
+          setTimeout(speak, 300);
+        }
       } catch (e) {}
     });
   }
@@ -2566,7 +2582,11 @@ alsoFor: '亦用於：{names}',
 
   // No bridge action edits a plan date, so add the moved copy first and
   // only then remove the old row — if adding fails nothing is lost.
+  var moveInFlight = {};
   function movePlanItem(p, newDate) {
+    var guardKey = p.recipe + '|' + (p.date || '');
+    if (moveInFlight[guardKey]) return;
+    moveInFlight[guardKey] = true;
     var item = {
       date: newDate, recipe: p.recipe, audience: p.audience || '',
       person: p.person || state.person, status: p.status || '想試',
@@ -2578,8 +2598,10 @@ alsoFor: '亦用於：{names}',
     }).then(function (data) {
       if (!data || !data.ok) throw new Error('bridge not ok');
       p.date = newDate;
+      delete moveInFlight[guardKey];
       renderPlan();
     }).catch(function () {
+      delete moveInFlight[guardKey];
       $('planList').insertAdjacentHTML('afterbegin',
         '<div class="plan-empty">' + esc(t('saveError')) + '</div>');
     });
