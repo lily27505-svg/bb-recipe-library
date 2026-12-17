@@ -769,7 +769,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261218-1';
+  var APP_VERSION = '20261218-2';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -874,7 +874,7 @@ alsoFor: '亦用於：{names}',
       laterTitle: '稍後確定日期',
       scopeLater: '稍後',
       overdueTitle: '⏰ 有 {n} 道餸過咗日子未煮，點處理？',
-      overdueOn: '原定 {date}',
+      overdueOn: '原定 {date}', notCooking: '唔煮啦',
       reschedule: '改期',
       moveThisWeek: '改去本週',
       moveLater: '稍後再定',
@@ -988,7 +988,7 @@ alsoFor: '亦用於：{names}',
       laterTitle: 'Date to be decided',
       scopeLater: 'Later',
       overdueTitle: '⏰ {n} dish(es) past their date and not cooked yet — what to do?',
-      overdueOn: 'Was planned for {date}',
+      overdueOn: 'Was planned for {date}', notCooking: 'Not cooking',
       reschedule: 'New date',
       moveThisWeek: 'This week',
       moveLater: 'Decide later',
@@ -1102,7 +1102,7 @@ alsoFor: '亦用於：{names}',
       laterTitle: 'Tanggal belum ditentukan',
       scopeLater: 'Nanti',
       overdueTitle: '⏰ {n} masakan lewat tanggal dan belum dimasak — mau diapakan?',
-      overdueOn: 'Rencana awal {date}',
+      overdueOn: 'Rencana awal {date}', notCooking: 'Tidak jadi masak',
       reschedule: 'Ganti tanggal',
       moveThisWeek: 'Minggu ini',
       moveLater: 'Nanti saja',
@@ -2747,6 +2747,7 @@ alsoFor: '亦用於：{names}',
         '<button type="button" class="mini-btn" data-overdue-resched="' + i + '">' + esc(t('reschedule')) + '</button>' +
         '<button type="button" class="mini-btn" data-overdue-move="__WEEK__" data-overdue-idx="' + i + '">' + esc(t('moveThisWeek')) + '</button>' +
         '<button type="button" class="mini-btn" data-overdue-move="later" data-overdue-idx="' + i + '">' + esc(t('moveLater')) + '</button>' +
+        '<button type="button" class="mini-btn" data-overdue-remove="' + i + '">' + esc(t('notCooking')) + '</button>' +
         '</div>' +
         '<div class="overdue-date-row" id="overdueDateRow' + i + '" hidden>' +
         '<input type="date" id="overdueDate' + i + '" min="' + todayLocal() + '">' +
@@ -2775,6 +2776,12 @@ alsoFor: '亦用於：{names}',
         var p = items[parseInt(b.dataset.overdueConfirm, 10)];
         var input = $('overdueDate' + b.dataset.overdueConfirm);
         if (p && input && input.value) movePlanItem(p, input.value);
+      });
+    });
+    listEl.querySelectorAll('[data-overdue-remove]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var p = items[parseInt(b.dataset.overdueRemove, 10)];
+        if (p) onPlanRemove(p.recipe, p.date || '');
       });
     });
     listEl.querySelectorAll('[data-overdue-move]').forEach(function (b) {
