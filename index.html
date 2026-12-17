@@ -769,7 +769,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261217-32';
+  var APP_VERSION = '20261217-33';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -3559,7 +3559,8 @@ alsoFor: '亦用於：{names}',
       return res.json();
     }).then(function (data) {
       if (!data || !data.ok) throw new Error('bridge not ok');
-      try { localStorage.setItem('bbCacheV1', JSON.stringify(data)); } catch (e) {}
+      var freshJson = JSON.stringify(data); var sameAsCache = false; try { sameAsCache = localStorage.getItem('bbCacheV1') === freshJson; localStorage.setItem('bbCacheV1', freshJson); } catch (e) {}
+      if (hadCache && sameAsCache) return;
       if (!Object.keys(moveInFlight).length) applyData(data);
     }).catch(function () {
       if (hadCache || state.recipes.length) { statusEl.textContent = ''; return; }
@@ -3663,7 +3664,7 @@ alsoFor: '亦用於：{names}',
   // switchers stop hogging the screen; full header returns at the top.
   function onScroll() {
     var header = document.querySelector('header.sticky');
-    if (header) header.classList.toggle('compact', window.scrollY > 60);
+    if (header) { if (window.scrollY > 140) header.classList.add('compact'); else if (window.scrollY < 30) header.classList.remove('compact'); }
     $('toTopBtn').hidden = window.scrollY <= 400;
   }
   window.addEventListener('scroll', onScroll, { passive: true });
