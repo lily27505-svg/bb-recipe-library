@@ -769,7 +769,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261217-33';
+  var APP_VERSION = '20261217-34';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -3059,6 +3059,7 @@ alsoFor: '亦用於：{names}',
       if (p.status === '煮咗') return;
       var recipe = recipeByName(p.recipe);
       if (!recipe) return;
+      var isBB = (recipe['對象'] || 'BB') === 'BB';
       var baseline = parseInt(recipe['人數基準'], 10) || (isBB ? 1 : 3);
       var servings = isBB ? 1 : Math.min(6, parseInt(p.servings, 10) || baseline);
       var scale = servings / baseline;
@@ -3520,7 +3521,8 @@ alsoFor: '亦用於：{names}',
         state.search = dn; var si = $('searchInput'); if (si) si.value = dn; var sc = $('searchClear'); if (sc) sc.hidden = false;
         ['filterAges','filterMeals','filterTried','filterBBTags','filterMethods','filterOccasions','filterSeasons'].forEach(function(k){ state[k] = []; });
         buildPillRows(); render();
-        [0, 300, 1000, 2500].forEach(function (delay) {
+        try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+        [0, 300].forEach(function (delay) {
           setTimeout(function () {
             var card = document.querySelector('[data-card="' + dn.replace(/"/g, '') + '"]');
             if (card) {
@@ -3664,7 +3666,7 @@ alsoFor: '亦用於：{names}',
   // switchers stop hogging the screen; full header returns at the top.
   function onScroll() {
     var header = document.querySelector('header.sticky');
-    if (header) { if (window.scrollY > 140) header.classList.add('compact'); else if (window.scrollY < 30) header.classList.remove('compact'); }
+    if (header) header.classList.remove('compact');
     $('toTopBtn').hidden = window.scrollY <= 400;
   }
   window.addEventListener('scroll', onScroll, { passive: true });
