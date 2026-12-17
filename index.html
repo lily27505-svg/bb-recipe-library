@@ -769,7 +769,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261217-36';
+  var APP_VERSION = '20261217-37';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -885,7 +885,7 @@ alsoFor: '亦用於：{names}',
       texPuree: '泥狀', texMash: '蓉狀', texLumps: '軟粒', texChopped: '切碎',
       untriedWarn: '⚠️ 未試食材：{names}。首次試食請喺日間少量試，觀察反應。',
       stageSource: '資料：衞生署家庭健康服務（按 BB 實際能力，唔係淨睇月齡）',
-      cat_veg: '菜類／生果', cat_pork: '豬肉', cat_beef: '牛肉', cat_lamb: '羊肉', cat_poultry: '禽類（雞鴨鵝）', cat_egg: '蛋類', cat_seafood: '海鮮',
+      cat_veg: '菜類', cat_fruit: '生果', cat_pork: '豬肉', cat_beef: '牛肉', cat_lamb: '羊肉', cat_poultry: '禽類（雞鴨鵝）', cat_egg: '蛋類', cat_seafood: '海鮮',
       cat_dry: '乾貨雜貨', cat_super: '超級市場', cat_other: '其他'
     },
     en: {
@@ -999,7 +999,7 @@ alsoFor: '亦用於：{names}',
       texPuree: 'Puree', texMash: 'Mashed', texLumps: 'Soft lumps', texChopped: 'Chopped',
       untriedWarn: '⚠️ Not tried yet: {names}. First taste: small amount in daytime, watch for reaction.',
       stageSource: 'Source: HK Family Health Service (follow baby ability, not age alone)',
-      cat_veg: 'Vegetables / Fruit', cat_pork: 'Pork', cat_beef: 'Beef', cat_lamb: 'Lamb', cat_poultry: 'Poultry', cat_egg: 'Eggs', cat_seafood: 'Seafood',
+      cat_veg: 'Vegetables', cat_fruit: 'Fruit', cat_pork: 'Pork', cat_beef: 'Beef', cat_lamb: 'Lamb', cat_poultry: 'Poultry', cat_egg: 'Eggs', cat_seafood: 'Seafood',
       cat_dry: 'Dry goods', cat_super: 'Supermarket', cat_other: 'Other'
     },
     id: {
@@ -1113,7 +1113,7 @@ alsoFor: '亦用於：{names}',
       texPuree: 'Puree', texMash: 'Lumat', texLumps: 'Potongan lunak', texChopped: 'Cincang',
       untriedWarn: '⚠️ Belum dicoba: {names}. Pertama kali: sedikit di siang hari, awasi reaksi.',
       stageSource: 'Sumber: Family Health Service HK (ikuti kemampuan bayi, bukan umur saja)',
-      cat_veg: 'Sayuran / Buah', cat_pork: 'Daging babi', cat_beef: 'Daging sapi', cat_lamb: 'Daging kambing', cat_poultry: 'Unggas', cat_egg: 'Telur', cat_seafood: 'Seafood',
+      cat_veg: 'Sayuran', cat_fruit: 'Buah', cat_pork: 'Daging babi', cat_beef: 'Daging sapi', cat_lamb: 'Daging kambing', cat_poultry: 'Unggas', cat_egg: 'Telur', cat_seafood: 'Seafood',
       cat_dry: 'Bahan kering', cat_super: 'Supermarket', cat_other: 'Lainnya'
     }
   };
@@ -3114,6 +3114,7 @@ alsoFor: '亦用於：{names}',
      ['lamb', /羊/],
      ['poultry', /雞|鴨|鵝|翼|髀|鳳爪/],
      ['seafood', /魚|蝦|蟹|蜆|帶子|龍蝦|鮑魚|蠔|魷魚|墨魚|螺|青口|扇貝|八爪魚|章魚|海膽|三文魚|吞拿魚/],
+     ['fruit', /蘋果|梨|香蕉|橙|提子|士多啤梨|藍莓|牛油果|芒果|西瓜|哈密瓜|菠蘿|奇異果|火龍果|木瓜|桃|李|杏|櫻桃|車厘子|檸檬|青檸|柚|柑|柿|無花果|椰青/],
      ['veg', /菜|瓜|菇|菌|蔥|薑|蒜|荷葉|筍|椒|茄|豆|蘿蔔|薯|芋|蓮藕|西芹|芫荽|香草|檸檬|番茄|洋蔥|韭菜|芽|蘋果|梨|香蕉|橙|提子|士多啤梨|藍莓|牛油果|豆腐|冬瓜|南瓜|粟米|玉米|菠菜|生菜|白菜|椰菜|西蘭花|椰菜花|青瓜|翠玉瓜|苦瓜|絲瓜|節瓜|馬蹄|菱角|秋葵|蘆筍|蘑菇|金菇|秀珍菇|杏鮑菇/]
    ];
    function shopCategory(name) {
@@ -3192,7 +3193,7 @@ alsoFor: '亦用於：{names}',
        it.allCovered = coveredDates.length > 0 && !parts.length && !noQty;
      });
      var stateOrder = { '': 0, '未買': 0, '已有': 1, '已購': 2 };
-     var catOrder = ['veg', 'pork', 'beef', 'lamb', 'poultry', 'egg', 'seafood', 'dry', 'super', 'other'];
+     var catOrder = ['veg', 'fruit', 'pork', 'beef', 'lamb', 'poultry', 'egg', 'seafood', 'dry', 'super', 'other'];
      var groupByCat = {};
      visible.forEach(function (it) {
        var cat = shopCategory(it.name);
