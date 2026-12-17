@@ -767,7 +767,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261217-29';
+  var APP_VERSION = '20261217-30';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -1449,7 +1449,7 @@ alsoFor: '亦用於：{names}',
       var typeOk = !typeChecks.length || typeChecks.some(function (c) { return c; });
       var q = state.search.trim().toLowerCase();
       var searchOk = !q ||
-        langName(r).toLowerCase().indexOf(q) !== -1 ||
+        langName(r).toLowerCase().indexOf(q) !== -1 || (r['中文名'] || '').indexOf(q) !== -1 ||
         langField(r, '材料').toLowerCase().indexOf(q) !== -1;
       return mainOk && typeOk && searchOk;
     });
@@ -3521,7 +3521,7 @@ alsoFor: '亦用於：{names}',
       if (dr) {
         state.view = 'recipes';
         if (dr['對象'] && dr['對象'] !== state.audience) state.audience = dr['對象'];
-        state.search = ''; var si = $('searchInput'); if (si) si.value = '';
+        state.search = dn; var si = $('searchInput'); if (si) si.value = dn; var sc = $('searchClear'); if (sc) sc.hidden = false;
         ['filterAges','filterMeals','filterTried','filterBBTags','filterMethods','filterOccasions','filterSeasons'].forEach(function(k){ state[k] = []; });
         buildPillRows(); render();
         [0, 300, 1000, 2500].forEach(function (delay) {
