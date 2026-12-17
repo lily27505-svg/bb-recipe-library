@@ -752,7 +752,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261217-17';
+  var APP_VERSION = '20261217-18';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -2742,16 +2742,20 @@ alsoFor: '亦用於：{names}',
       person: p.person || state.person, status: p.status || '想試',
       note: p.note || '', servings: p.servings || ''
     };
+    // Optimistic: move on screen at once, save in background.
+    var oldDate = p.date;
+    p.date = newDate;
+    renderPlan();
     bridgeGet('addPlan', item).then(function (data) {
       if (!data || !data.ok) throw new Error('bridge not ok');
-      return bridgeGet('removePlan', { recipe: p.recipe, date: p.date, person: state.person });
+      return bridgeGet('removePlan', { recipe: p.recipe, date: oldDate, person: state.person });
     }).then(function (data) {
       if (!data || !data.ok) throw new Error('bridge not ok');
-      p.date = newDate;
       delete moveInFlight[guardKey];
-      renderPlan();
     }).catch(function () {
       delete moveInFlight[guardKey];
+      p.date = oldDate;
+      renderPlan();
       $('planList').insertAdjacentHTML('afterbegin',
         '<div class="plan-empty">' + esc(t('saveError')) + '</div>');
     });
@@ -3733,10 +3737,10 @@ alsoFor: '亦用於：{names}',
     var now = Date.now();
     if (now - lastForegroundRefresh < 60000) return;
     lastForegroundRefresh = now;
-    if (state.recipes.length &&
+    if (state.recipes.length && !Object.keys(moveInFlight).length &&
         $('modalBackdrop').hidden && $('planModalBackdrop').hidden &&
         $('detailBackdrop').hidden) {
-      var url = BRIDGE_URL + '?key=' + encodeURIComponent(KEY) + '&action=recipes';
+      var url = BRIDGE_URL + '?key=' + encodeURIComponent(KEY) + '&action=recipes&ts=' + now;
       fetch(url).then(function (res) { return res.json(); }).then(function (data) {
         if (!data || !data.ok) return;
         state.plan = data.plan || [];
