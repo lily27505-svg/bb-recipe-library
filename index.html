@@ -752,7 +752,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261217-18';
+  var APP_VERSION = '20261217-19';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -3652,32 +3652,45 @@ alsoFor: '亦用於：{names}',
     });
   }
 
+  function applyData(data) {
+    state.recipes = data.recipes || [];
+    state.extraImages = data.extraImages || {};
+    state.bbAgeMonths = (typeof data.bbAgeMonths === 'number') ? data.bbAgeMonths : null;
+    state.triedRows = data.tried || [];
+    state.triedNames = state.triedRows.map(function (row) { return row['食材中文']; })
+      .filter(function (n) { return n && String(n).trim(); });
+    state.plan = data.plan || [];
+    state.shoppingStates = data.shoppingStates || {};
+    $('status').textContent = '';
+    $('triedSection').hidden = state.audience !== 'BB' || state.view !== 'recipes';
+    renderTriedSection();
+    buildPillRows();
+    render();
+    renderPlan();
+  }
   function load() {
     var statusEl = $('status');
-    statusEl.className = 'status';
-    statusEl.textContent = t('loading');
-    $('cards').innerHTML = '';
-    var url = BRIDGE_URL + '?key=' + encodeURIComponent(KEY) + '&action=recipes';
+    // Instant first paint from last visit's cache; fresh data replaces it.
+    var hadCache = false;
+    try {
+      var cached = localStorage.getItem('bbCacheV1');
+      if (cached) { applyData(JSON.parse(cached)); hadCache = true; }
+    } catch (e) {}
+    if (!hadCache) {
+      statusEl.className = 'status';
+      statusEl.textContent = t('loading');
+      $('cards').innerHTML = '';
+    }
+    var url = BRIDGE_URL + '?key=' + encodeURIComponent(KEY) + '&action=recipes&ts=' + Date.now();
     fetch(url).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.json();
     }).then(function (data) {
       if (!data || !data.ok) throw new Error('bridge not ok');
-      state.recipes = data.recipes || [];
-      state.extraImages = data.extraImages || {};
-      state.bbAgeMonths = (typeof data.bbAgeMonths === 'number') ? data.bbAgeMonths : null;
-      state.triedRows = data.tried || [];
-      state.triedNames = state.triedRows.map(function (row) { return row['食材中文']; })
-        .filter(function (n) { return n && String(n).trim(); });
-      state.plan = data.plan || [];
-      state.shoppingStates = data.shoppingStates || {};
-      statusEl.textContent = '';
-      $('triedSection').hidden = state.audience !== 'BB' || state.view !== 'recipes';
-      renderTriedSection();
-      buildPillRows();
-      render();
-      renderPlan();
+      try { localStorage.setItem('bbCacheV1', JSON.stringify(data)); } catch (e) {}
+      if (!Object.keys(moveInFlight).length) applyData(data);
     }).catch(function () {
+      if (hadCache) return;
       statusEl.className = 'status error';
       statusEl.innerHTML = esc(t('error')) + '<br><button id="retryBtn">' + esc(t('retry')) + '</button>';
       $('retryBtn').addEventListener('click', load);
