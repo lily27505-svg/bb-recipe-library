@@ -724,6 +724,14 @@
       <label id="planDateLabel"></label>
       <input type="date" id="planDateInput">
     </div>
+    <div class="field" id="planDinersField">
+      <label id="planDinersLabel"></label>
+      <div class="stepper">
+        <button type="button" id="dinersMinus">−</button>
+        <span class="val" id="dinersVal"></span>
+        <button type="button" id="dinersPlus">+</button>
+      </div>
+    </div>
     <div class="field" id="planServingsField">
       <label id="planServingsLabel"></label>
       <div class="stepper">
@@ -769,7 +777,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261218-2';
+  var APP_VERSION = '20261218-3';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -850,7 +858,7 @@
       suggestedBy: '{person} 建議',
       servingsN: '{n} 人份',
       dateOptional: '日子（可以唔揀，唔揀即係本週想試）',
-      servingsLabel: '煮幾多人份？',
+      servingsLabel: '煮幾多人份？', dinersLabel: '食飯人數',
       capNote: '每味餸最多 6 人份；7 人以上建議加多一味餸，呢味維持 6 人份。調味請自行試味。',
       addPlanTitle: '加入計劃：{name}',
       cookedPlan: '煮咗',
@@ -964,7 +972,7 @@ alsoFor: '亦用於：{names}',
       suggestedBy: 'Suggested by {person}',
       servingsN: 'Serves {n}',
       dateOptional: 'Date (optional — leave blank for "this week")',
-      servingsLabel: 'How many servings?',
+      servingsLabel: 'How many servings?', dinersLabel: 'Diners',
       capNote: 'Max 6 servings per dish; for 7+ people add another dish and keep this at 6. Season to taste.',
       addPlanTitle: 'Add to plan: {name}',
       cookedPlan: 'Cooked',
@@ -1078,7 +1086,7 @@ alsoFor: '亦用於：{names}',
       suggestedBy: 'Usulan {person}',
       servingsN: 'Untuk {n} orang',
       dateOptional: 'Tanggal (boleh kosong = minggu ini)',
-      servingsLabel: 'Untuk berapa orang?',
+      servingsLabel: 'Untuk berapa orang?', dinersLabel: 'Jumlah orang makan',
       capNote: 'Maksimal 6 porsi per masakan; untuk 7+ orang tambah masakan lain, ini tetap 6. Bumbu sesuaikan selera.',
       addPlanTitle: 'Tambah ke rencana: {name}',
       cookedPlan: 'Sudah dimasak',
@@ -1678,7 +1686,7 @@ alsoFor: '亦用於：{names}',
         var r = recipeByName(btn.dataset.recipe);
         var base = parseInt(r['人數基準'], 10) || 3;
         var cur = state.cardServings[btn.dataset.recipe] || base;
-        state.cardServings[btn.dataset.recipe] = Math.max(1, Math.min(6, cur + parseInt(btn.dataset.cardServ, 10)));
+        state.cardServings[btn.dataset.recipe] = Math.max(1, Math.min(20, cur + parseInt(btn.dataset.cardServ, 10)));
         render();
       });
     });
@@ -2270,6 +2278,7 @@ alsoFor: '亦用於：{names}',
 
   var planModalRecipe = null;
   var planModalServings = 3;
+  var planDiners = parseInt(localStorage.getItem('bbDiners'), 10) || 3;
 
   function onAddToPlan(name) {
     var recipe = recipeByName(name);
@@ -2282,7 +2291,10 @@ alsoFor: '亦用於：{names}',
     $('planDateLabel').textContent = t('dateOptional');
     $('planDateInput').value = '';
     $('planServingsLabel').textContent = t('servingsLabel');
-    $('capNote').textContent = t('capNote');
+    $('planDinersLabel').textContent = t('dinersLabel');
+    $('dinersVal').textContent = planDiners;
+    $('planDinersField').hidden = isBB;
+    $('capNote').textContent = '';
     $('planServingsField').hidden = isBB;
     updatePlanSuggestion();
     var warn = $('planWarn');
@@ -2463,8 +2475,8 @@ alsoFor: '亦用於：{names}',
       }).length;
       factor = staples ? 0.55 : (n >= 7 ? 0.75 : 1);
     } else factor = n <= 1 ? 1 : n <= 3 ? 0.75 : n <= 6 ? 0.65 : 0.55;
-    var s = Math.round(base * factor);
-    return { n: n, servings: Math.max(2, Math.min(6, s)) };
+    var s = Math.round(planDiners * factor);
+    return { n: n, servings: Math.max(1, s) };
   }
   function updatePlanSuggestion() {
     var recipe = planModalRecipe;
@@ -3093,7 +3105,7 @@ alsoFor: '亦用於：{names}',
       if (!recipe) return;
       var isBB = (recipe['對象'] || 'BB') === 'BB';
       var baseline = parseInt(recipe['人數基準'], 10) || (isBB ? 1 : 3);
-      var servings = isBB ? 1 : Math.min(6, parseInt(p.servings, 10) || baseline);
+      var servings = isBB ? 1 : (parseInt(p.servings, 10) || baseline);
       var scale = servings / baseline;
       var scope = p.date || '';
       var zhLines = splitIngredients(recipe['中文材料']);
@@ -3397,7 +3409,7 @@ alsoFor: '亦用於：{names}',
     if (!recipe) return;
     var isBB = (recipe['對象'] || 'BB') === 'BB';
     var baseline = parseInt(recipe['人數基準'], 10) || (isBB ? 1 : 3);
-    var serv = isBB ? 1 : Math.min(6, servings || baseline);
+    var serv = isBB ? 1 : (servings || baseline);
     var scale = serv / baseline;
     var displayName = langName(recipe);
     var zhLines = splitIngredients(recipe['中文材料']);
@@ -3731,8 +3743,10 @@ alsoFor: '亦用於：{names}',
     if (planModalServings > 1) { planModalServings--; updateServVal(); }
   });
   $('servPlus').addEventListener('click', function () {
-    if (planModalServings < 6) { planModalServings++; updateServVal(); }
+    if (planModalServings < 20) { planModalServings++; updateServVal(); }
   });
+  $('dinersMinus').addEventListener('click', function () { if (planDiners > 1) { planDiners--; localStorage.setItem('bbDiners', planDiners); $('dinersVal').textContent = planDiners; updatePlanSuggestion(); } });
+  $('dinersPlus').addEventListener('click', function () { if (planDiners < 20) { planDiners++; localStorage.setItem('bbDiners', planDiners); $('dinersVal').textContent = planDiners; updatePlanSuggestion(); } });
   $('planDateInput').addEventListener('change', updatePlanSuggestion);
   $('planModalCancel').addEventListener('click', closePlanModal);
   $('planModalOk').addEventListener('click', submitPlanModal);
