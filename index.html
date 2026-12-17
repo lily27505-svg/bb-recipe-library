@@ -769,7 +769,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261217-35';
+  var APP_VERSION = '20261217-36';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -885,8 +885,8 @@ alsoFor: '亦用於：{names}',
       texPuree: '泥狀', texMash: '蓉狀', texLumps: '軟粒', texChopped: '切碎',
       untriedWarn: '⚠️ 未試食材：{names}。首次試食請喺日間少量試，觀察反應。',
       stageSource: '資料：衞生署家庭健康服務（按 BB 實際能力，唔係淨睇月齡）',
-      cat_veg: '菜類', cat_meat: '肉類', cat_seafood: '海鮮',
-      cat_dry: '乾貨雜貨', cat_seasoning: '調味料', cat_other: '其他'
+      cat_veg: '菜類／生果', cat_pork: '豬肉', cat_beef: '牛肉', cat_lamb: '羊肉', cat_poultry: '禽類（雞鴨鵝）', cat_egg: '蛋類', cat_seafood: '海鮮',
+      cat_dry: '乾貨雜貨', cat_super: '超級市場', cat_other: '其他'
     },
     en: {
       title: 'Recipe Library',
@@ -999,8 +999,8 @@ alsoFor: '亦用於：{names}',
       texPuree: 'Puree', texMash: 'Mashed', texLumps: 'Soft lumps', texChopped: 'Chopped',
       untriedWarn: '⚠️ Not tried yet: {names}. First taste: small amount in daytime, watch for reaction.',
       stageSource: 'Source: HK Family Health Service (follow baby ability, not age alone)',
-      cat_veg: 'Vegetables', cat_meat: 'Meat', cat_seafood: 'Seafood',
-      cat_dry: 'Dry goods', cat_seasoning: 'Seasonings', cat_other: 'Other'
+      cat_veg: 'Vegetables / Fruit', cat_pork: 'Pork', cat_beef: 'Beef', cat_lamb: 'Lamb', cat_poultry: 'Poultry', cat_egg: 'Eggs', cat_seafood: 'Seafood',
+      cat_dry: 'Dry goods', cat_super: 'Supermarket', cat_other: 'Other'
     },
     id: {
       title: 'Buku Resep',
@@ -1113,8 +1113,8 @@ alsoFor: '亦用於：{names}',
       texPuree: 'Puree', texMash: 'Lumat', texLumps: 'Potongan lunak', texChopped: 'Cincang',
       untriedWarn: '⚠️ Belum dicoba: {names}. Pertama kali: sedikit di siang hari, awasi reaksi.',
       stageSource: 'Sumber: Family Health Service HK (ikuti kemampuan bayi, bukan umur saja)',
-      cat_veg: 'Sayuran', cat_meat: 'Daging', cat_seafood: 'Seafood',
-      cat_dry: 'Bahan kering', cat_seasoning: 'Bumbu', cat_other: 'Lainnya'
+      cat_veg: 'Sayuran / Buah', cat_pork: 'Daging babi', cat_beef: 'Daging sapi', cat_lamb: 'Daging kambing', cat_poultry: 'Unggas', cat_egg: 'Telur', cat_seafood: 'Seafood',
+      cat_dry: 'Bahan kering', cat_super: 'Supermarket', cat_other: 'Lainnya'
     }
   };
 
@@ -3106,11 +3106,15 @@ alsoFor: '亦用於：{names}',
    // Shopping groups by where you buy: market veg/meat/seafood first,
    // then dry goods and seasonings. Keyword match on the Chinese name.
    var SHOP_CATS = [
-     ['veg', /菜|瓜|菇|菌|蔥|薑|蒜|荷葉|筍|椒|茄|豆角|蘿蔔|薯|芋|蓮藕|西芹|芫荽|香草|檸檬|番茄|洋蔥|韭菜|芽/],
-     ['meat', /豬|牛|羊|雞|鴨|鵝|肉|骨|腩|排骨|翼|臘|火腿|午餐|腸|蛋/],
-     ['seafood', /魚|蝦|蟹|蜆|帶子|鮑|龍蝦|瑤柱|蠔|魷|墨|海參|花膠|扇貝|青口|螺/],
-     ['dry', /米|麵|粉|豆|棗|蓮子|薏米|淮山|杞子|桂圓|木耳|冬菇|香菇|紫菜|海帶|湯圓|伊麵|河粉|糯米|燕麥|芝麻|欖仁|栗子|百合|芡實|茨實|陳皮|鹹魚|梅乾菜|欖角|腐竹|粉絲|年糕|餃子皮|雲吞皮|麵包|餅/],
-     ['seasoning', /鹽|糖|豉油|醬|醋|酒|胡椒|花椒|八角|桂皮|香葉|五香|咖喱|油|蠔油|生抽|老抽|味醂|料酒|豆瓣|辣椒|孜然|沙茶|麻油|雞粉|味精|粟粉|生粉|鷹粟|泡打|梳打|酵母|芝士|奶|忌廉|牛油|椰漿|椰青/]
+     ['dry', /瑤柱|蝦米|蝦皮|臘腸|臘肉|臘鴨|臘味|鹹魚|冬菇|香菇|花菇|木耳|雲耳|腐竹|枝竹|甜竹|粉絲|紫菜|海帶|梅乾菜|欖角|陳皮|果皮|紅棗|大棗|杞子|枸杞|蓮子|百合|薏米|淮山|芡實|茨實|桂圓|栗子|花生|芝麻|欖仁|豆豉|腐乳|南乳|蠔豉|花膠|海參|乾鮑|魷魚乾|墨魚乾|乾貝|髮菜|金針|雪耳|銀耳|桃膠|皂角米|無花果乾|提子乾/],
+     ['super', /牛油(?!果)|忌廉|鮮奶|牛奶|芝士|乳酪|雞湯|上湯|高湯|罐頭|五香粉|胡椒|咖喱|孜然|辣椒粉|花椒|八角|桂皮|香葉|生粉|粟粉|鷹粟|麵粉|伊麵|意粉|通粉|魚露|豉油|生抽|老抽|頭抽|蠔油|醋|料酒|紹酒|米酒|鹽|糖|麻油|醬|雞粉|味精|泡打|梳打|酵母|麵包|餅乾|湯圓|年糕|餃子皮|雲吞皮|燕麥|白米|糯米|糙米|米粉|河粉|瀨粉|烏冬|拉麵|即食麵|椰漿|椰奶|豆奶|花生醬|茄汁|沙律醬|蛋黃醬|芥末|wasabi|油$/],
+     ['egg', /雞蛋|鴨蛋|皮蛋|鹹蛋|鵪鶉蛋|^蛋$/],
+     ['pork', /豬|梅頭|腩肉|排骨|豬骨|肉碎|免治肉|火腿|午餐肉|香腸/],
+     ['beef', /牛(?!油果)|牛腩|牛柳|牛展|牛𦟌|肥牛/],
+     ['lamb', /羊/],
+     ['poultry', /雞|鴨|鵝|翼|髀|鳳爪/],
+     ['seafood', /魚|蝦|蟹|蜆|帶子|龍蝦|鮑魚|蠔|魷魚|墨魚|螺|青口|扇貝|八爪魚|章魚|海膽|三文魚|吞拿魚/],
+     ['veg', /菜|瓜|菇|菌|蔥|薑|蒜|荷葉|筍|椒|茄|豆|蘿蔔|薯|芋|蓮藕|西芹|芫荽|香草|檸檬|番茄|洋蔥|韭菜|芽|蘋果|梨|香蕉|橙|提子|士多啤梨|藍莓|牛油果|豆腐|冬瓜|南瓜|粟米|玉米|菠菜|生菜|白菜|椰菜|西蘭花|椰菜花|青瓜|翠玉瓜|苦瓜|絲瓜|節瓜|馬蹄|菱角|秋葵|蘆筍|蘑菇|金菇|秀珍菇|杏鮑菇/]
    ];
    function shopCategory(name) {
      for (var i = 0; i < SHOP_CATS.length; i++) {
@@ -3188,7 +3192,7 @@ alsoFor: '亦用於：{names}',
        it.allCovered = coveredDates.length > 0 && !parts.length && !noQty;
      });
      var stateOrder = { '': 0, '未買': 0, '已有': 1, '已購': 2 };
-     var catOrder = ['veg', 'meat', 'seafood', 'dry', 'seasoning', 'other'];
+     var catOrder = ['veg', 'pork', 'beef', 'lamb', 'poultry', 'egg', 'seafood', 'dry', 'super', 'other'];
      var groupByCat = {};
      visible.forEach(function (it) {
        var cat = shopCategory(it.name);
