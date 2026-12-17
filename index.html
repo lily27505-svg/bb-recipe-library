@@ -19,6 +19,7 @@
     --border: #eee3d6;
     --radius: 14px;
   }
+  html, body { overflow-x: clip; max-width: 100%; }
   body {
     font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
     background: var(--bg);
@@ -79,7 +80,7 @@
   }
   .seg button.active { background: var(--accent); color: #fff; font-weight: bold; }
   .person-label { font-size: 0.8125rem; color: var(--muted); align-self: center; }
-  main { max-width: 640px; margin: 0 auto; padding: 10px 10px 45vh; }
+  main { width: min(100%, 640px); margin: 0 auto; padding: 10px clamp(8px, 2.5vw, 14px) 45vh; }
   .pill-rows { margin-bottom: 12px; }
   .pill-row {
     display: flex;
@@ -141,6 +142,9 @@
     margin-bottom: 18px;
     box-shadow: 0 1px 4px rgba(0,0,0,0.05);
   }
+  .card { width: 100%; max-width: 100%; }
+  .card img.main { max-width: 100%; height: auto; }
+  .card-body, .intro, .card-title { overflow-wrap: anywhere; }
   .card img.main {
     width: 100%;
     display: block;
@@ -366,7 +370,7 @@
   .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: stretch; }
   .actions .orig-btn { flex: 1 1 40%; }
   .bb-card .actions { flex-wrap: nowrap; }
-  .bb-card .actions .add-plan-btn, .bb-card .actions .orig-btn { flex: 1 1 0; padding: 9px 4px; font-size: 0.875rem; }
+  .bb-card .actions .add-plan-btn, .bb-card .actions .orig-btn { flex: 1 1 0; min-width: 0; padding: 9px 2px; font-size: clamp(0.75rem, 3.6vw, 0.875rem); }
   @media (max-width: 480px) { .actions .add-plan-btn { flex: 1 1 40%; } .card-serv .mini-btn { padding: 6px 10px; } }
   .orig-btn {
     flex: 0 0 auto;
@@ -763,7 +767,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261217-26';
+  var APP_VERSION = '20261217-27';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -3546,7 +3550,7 @@ alsoFor: '亦用於：{names}',
       try { localStorage.setItem('bbCacheV1', JSON.stringify(data)); } catch (e) {}
       if (!Object.keys(moveInFlight).length) applyData(data);
     }).catch(function () {
-      if (hadCache) return;
+      if (hadCache || state.recipes.length) { statusEl.textContent = ''; return; }
       statusEl.className = 'status error';
       statusEl.innerHTML = esc(t('error')) + '<br><button id="retryBtn">' + esc(t('retry')) + '</button>';
       $('retryBtn').addEventListener('click', load);
