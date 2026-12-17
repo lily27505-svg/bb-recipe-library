@@ -120,6 +120,7 @@
     border: 1.5px solid var(--red);
   }
   .status { text-align: center; color: var(--muted); padding: 40px 16px; font-size: 15px; }
+  .status:empty { display: none; }
   .status.error { color: var(--red); }
   .status button {
     margin-top: 14px;
@@ -752,7 +753,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261217-19';
+  var APP_VERSION = '20261217-20';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
