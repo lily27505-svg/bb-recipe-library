@@ -752,7 +752,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261217-7';
+  var APP_VERSION = '20261217-8';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -1526,7 +1526,7 @@ alsoFor: '亦用於：{names}',
         var cardScale = cardServ / (parseInt(recipe['人數基準'], 10) || 3);
         var ingPanel = '<div class="chips">' + zhIngLines.map(function (line, i) {
           var parsed = parseIngredient(line);
-          var disp = parsed.name;
+          var disp = parsed.rawName || parsed.name;
           if (state.lang !== 'zh' && ingLines[i]) disp = String(ingLines[i]).replace(/[0-9].*$/, '').trim() || parsed.name;
           var q = parsed.qty !== null ? ' ' + formatQty(parsed.qty * cardScale) + displayUnit(parsed.unit) : '';
           return '<span class="chip static" data-ing-pop="' + esc(parsed.name) + '">' + esc(disp + q) + '</span>';
@@ -1738,8 +1738,65 @@ alsoFor: '亦用於：{names}',
 
   // Strip quantities and units from an ingredient line to get its name:
   // "雞蛋1隻" -> "雞蛋", "清水約80ml" -> "清水", "BB油少許（掃模用）" -> "BB油".
+
+  // Canonical ingredient names: aliases that are the same purchase
+  // merge into one shopping item (油/花生油/食用油/煮食油 -> 油).
+  // Deliberately NOT merged: 麻油 vs 油, 生抽 vs 老抽, 黃糖/冰糖 vs 糖,
+  // 西蘭花 vs 椰菜花 — different purchases.
+  var ING_ALIASES = {
+    '花生油': '油', '食用油': '油', '煮食油': '油', '植物油': '油', '菜油': '油', '芥花籽油': '油', '粟米油': '油',
+    '芝麻油': '麻油', '香油': '麻油',
+    '食鹽': '鹽', '海鹽': '鹽', '幼鹽': '鹽', '粗鹽': '鹽',
+    '白糖': '糖', '砂糖': '糖', '白砂糖': '糖', '幼糖': '糖',
+    '生薑': '薑', '老薑': '薑', '薑片': '薑', '薑絲': '薑', '薑蓉': '薑',
+    '蒜頭': '蒜',
+    '青蔥': '蔥', '蔥花': '蔥', '蔥段': '蔥', '香蔥': '蔥',
+    '香菜': '芫荽',
+    '蛋': '雞蛋', '鮮蛋': '雞蛋',
+    '西紅柿': '番茄',
+    '馬鈴薯': '薯仔', '土豆': '薯仔',
+    '玉米': '粟米', '甜粟米': '粟米',
+    '醬油': '豉油',
+    '粟粉': '生粉', '玉米澱粉': '生粉', '鷹粟粉': '生粉',
+    '白胡椒粉': '胡椒粉',
+    '紹酒': '料酒', '紹興酒': '料酒',
+    '雞粉': '雞粉', '雞精': '雞粉',
+    '清水': '水', '食水': '水', '暖水': '水', '熱水': '水', '凍水': '水',
+    '豬絞肉': '梅頭豬肉（免治）', '絞豬肉': '梅頭豬肉（免治）', '豬肉碎': '梅頭豬肉（免治）', '免治豬肉': '梅頭豬肉（免治）', '脢頭豬肉碎': '梅頭豬肉（免治）', '梅頭豬肉碎': '梅頭豬肉（免治）',
+    '牛絞肉': '免治牛肉', '牛肉碎': '免治牛肉',
+    '蝦仁': '蝦', '鮮蝦': '蝦',
+    '冬菇': '冬菇', '香菇': '冬菇', '花菇': '冬菇',
+    '雲耳': '木耳', '黑木耳': '木耳',
+    '枸杞子': '杞子', '枸杞': '杞子',
+    '紅棗': '紅棗', '大棗': '紅棗',
+    '陳皮': '果皮',
+    '冰糖': '冰糖', '黃片糖': '片糖',
+    '芡粉': '生粉', '豆粉': '生粉', '生粉水': '生粉',
+    '炸油': '油', '熟油': '油',
+    'BB油': 'BB輔食油',
+    '冰糖碎': '冰糖',
+    '中蝦': '蝦', '海蝦': '蝦',
+    '帶子肉': '帶子',
+    '洋蔥碎': '洋蔥',
+    '熟軟飯': '飯', '軟飯': '飯',
+    '熟香蕉': '香蕉',
+    '白腐乳': '腐乳',
+    '粟米粒': '粟米',
+    '上湯': '雞湯', '高湯': '雞湯',
+    '白飯': '飯', '米飯': '飯', '熟飯': '飯', '白米飯': '飯'
+  };
+  function canonicalIngredient(name) {
+    var n = String(name || '').trim()
+      .replace(/^(新鮮|急凍|冰鮮|本地|有機)/, '')
+      .replace(/(切碎|切粒|切絲|切片|切段|切塊|洗淨|去皮|去骨|適量|少許)$/, '')
+      .trim();
+    if (/油$/.test(n) && /用油$/.test(n)) return '油';
+    if (/^清水/.test(n)) return '水';
+    return ING_ALIASES[n] || n;
+  }
+
   function ingredientName(line) {
-    return String(line || '')
+    var _rawName = String(line || '')
       .replace(/[（(][^）)]*[）)]/g, '')
       .replace(/([一二兩三四五六七八九十半0-9./]+)\s*(斤半|斤|兩|両|茶匙|湯匙|克|毫升|公升|安士|g|ml|隻|個|條|粒|杯|碗|片|朵|瓣|包|盒|罐|棵|束|塊|件|尾|磅|kg|L)/gi, '')
       .replace(/[0-9.]+/g, '')
@@ -1748,6 +1805,7 @@ alsoFor: '亦用於：{names}',
       .replace(/[\/／\s]+/g, ' ')
       .replace(/至\s*$/, '')
       .trim();
+    return canonicalIngredient(_rawName);
   }
 
   function bridgeGet(action, params) {
@@ -2698,6 +2756,7 @@ alsoFor: '亦用於：{names}',
     // Split alternatives on ／ or " / " only, so fractions (1/2茶匙) survive.
     var first = String(line || '').split(/／|\s\/\s/)[0].trim();
     var name = ingredientName(first);
+    var rawName = first.replace(/[（(][^）)]*[）)]/g, '').replace(/([一二兩三四五六七八九十半0-9./]+)\s*(斤半|斤|兩|両|茶匙|湯匙|克|毫升|公升|安士|g|ml|隻|個|條|粒|杯|碗|片|朵|瓣|包|盒|罐|棵|束|塊|件|尾|磅|kg|L)/gi, '').replace(/[0-9.]+/g, '').replace(/(茶匙|湯匙|少許|適量|約)/g, '').trim() || name;
     // Catty, optionally with 半 or a tael remainder: 一斤半 / 15斤 / 一斤二兩.
     var m = first.match(/([一二兩三四五六七八九十]+|\d+(?:\.\d+)?)\s*斤\s*(半|[一二兩三四五六七八九十]+兩)?/);
     if (m) {
@@ -2705,13 +2764,13 @@ alsoFor: '亦用於：{names}',
       var extra = 0;
       if (m[2] === '半') extra = 0.5 * 605;
       else if (m[2]) extra = (zhNumValue(m[2].slice(0, -1)) || 0) * 38;
-      if (catties !== null) return { name: name, qty: catties * 605 + extra, unit: '克' };
+      if (catties !== null) return { name: name, rawName: rawName, qty: catties * 605 + extra, unit: '克' };
     }
     // Tael at line end: 梅乾菜一兩 / 薑2兩 (not 兩茶匙, where 兩 means 2).
     m = first.match(/([一二三四五六七八九十]+|\d+(?:\.\d+)?)\s*(兩|両)\s*$/);
     if (m) {
       var taels = /^\d/.test(m[1]) ? parseFloat(m[1]) : zhNumValue(m[1]);
-      if (taels !== null) return { name: name, qty: taels * 38, unit: '克' };
+      if (taels !== null) return { name: name, rawName: rawName, qty: taels * 38, unit: '克' };
     }
     m = first.match(/(\d+\s*\/\s*\d+|\d+(?:\.\d+)?)\s*(克|毫升|g|ml|茶匙|湯匙|隻|個|條|粒|杯|碗|片|朵|瓣|包|盒|罐|棵|束|塊|件|尾|磅|kg|L)/i);
     if (m) {
@@ -2719,15 +2778,15 @@ alsoFor: '亦用於：{names}',
       var qty = qtyText.indexOf('/') !== -1
         ? parseFloat(qtyText.split('/')[0]) / parseFloat(qtyText.split('/')[1])
         : parseFloat(qtyText);
-      return { name: name, qty: qty, unit: m[2] };
+      return { name: name, rawName: rawName, qty: qty, unit: m[2] };
     }
     // Chinese numeral + other unit: 鹽一茶匙 / 雞湯半碗 / 蠔油一湯匙.
     m = first.match(/([一二兩三四五六七八九十半]+)\s*(克|毫升|茶匙|湯匙|隻|個|條|粒|杯|碗|片|朵|瓣|包|盒|罐|棵|束|塊|件|尾|磅)/);
     if (m) {
       var zhQty = zhNumValue(m[1]);
-      if (zhQty !== null) return { name: name, qty: zhQty, unit: m[2] };
+      if (zhQty !== null) return { name: name, rawName: rawName, qty: zhQty, unit: m[2] };
     }
-    return { name: name, qty: null, unit: '' };
+    return { name: name, rawName: rawName, qty: null, unit: '' };
   }
 
   // Units: weight/volume/spoon in English everywhere; count units
@@ -2763,7 +2822,7 @@ alsoFor: '亦用於：{names}',
       var langLines = splitIngredients(langField(recipe, '材料'));
       zhLines.forEach(function (line, i) {
         var parsed = parseIngredient(line);
-        if (!parsed.name) return;
+        if (!parsed.name || parsed.name === '水') return;
         var key = parsed.name + '|' + parsed.unit;
         if (!byKey[key]) {
           var display = parsed.name;
@@ -2904,7 +2963,7 @@ alsoFor: '亦用於：{names}',
       var langLines = splitIngredients(langField(recipe, '材料'));
       zhLines.forEach(function (line, i) {
         var parsed = parseIngredient(line);
-        if (!parsed.name) return;
+        if (!parsed.name || parsed.name === '水') return;
         var key = parsed.name + '|' + parsed.unit;
         if (!byKey[key]) {
           var display = parsed.name;
@@ -3329,9 +3388,9 @@ alsoFor: '亦用於：{names}',
     }
     var ingPanel = '<div class="chips">' + zhLines.map(function (line, i) {
       var parsed = parseIngredient(line);
-      var display = parsed.name;
+      var display = parsed.rawName || parsed.name;
       if (state.lang !== 'zh' && langLines[i]) {
-        display = String(langLines[i]).replace(/[0-9].*$/, '').trim() || parsed.name;
+        display = String(langLines[i]).replace(/[0-9].*$/, '').trim() || parsed.rawName || parsed.name;
       }
       var qtyText = parsed.qty !== null ? formatQty(parsed.qty * scale) + displayUnit(parsed.unit) : '';
       return '<span class="chip static">' + esc(display + (qtyText ? ' ' + qtyText : '')) + '</span>';
@@ -3390,7 +3449,7 @@ alsoFor: '亦用於：{names}',
         zhLines.map(function (line, i) {
           var parsed = parseIngredient(line);
           var q = parsed.qty !== null ? ' ' + formatQty(parsed.qty * scale) + displayUnit(parsed.unit) : '';
-          return '- ' + parsed.name + q;
+          return '- ' + (parsed.rawName || parsed.name) + q;
         }).join('\n') + '\n' + methodLines.join('\n') + '\n' + location.href;
       if (navigator.clipboard) navigator.clipboard.writeText(text);
       copyBtn.textContent = t('copied');
