@@ -752,7 +752,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261217-16';
+  var APP_VERSION = '20261217-17';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -2857,6 +2857,11 @@ alsoFor: '亦用於：{names}',
   }
   function parseIngredient(line) {
     // Split alternatives on ／ or " / " only, so fractions (1/2茶匙) survive.
+    // 清水蛋液及蜆水總量1.5倍: the 1.5x is the water quantity note.
+    if (/總量.*倍/.test(String(line || ''))) {
+      var wname = ingredientName(String(line).split(/蛋液|總量/)[0]);
+      return { name: wname, rawName: wname + '（蛋液及蜆水總量1.5倍）', qty: null, unit: '', dispQty: null, dispUnit: '' };
+    }
     var altParts = String(line || '').split(/／|\s\/\s/);
     var first = altParts[0].trim();
     if (altParts.length > 1 && !/[0-9一二兩三四五六七八九十半]/.test(first)) {
