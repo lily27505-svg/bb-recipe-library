@@ -752,7 +752,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261217-10';
+  var APP_VERSION = '20261217-12';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -1162,8 +1162,22 @@ alsoFor: '亦用於：{names}',
   // (Chinese) or commas (English/Indonesian). Split them so each ingredient
   // gets its own tried/untried colour instead of the whole line sharing one.
   function splitIngredients(text) {
-    return String(text || '').split(/\r?\n|、|，|,/).map(function (s) { return s.trim(); })
-      .filter(function (s) { return s.length > 0; });
+    // Split on 、/comma/newline, but not commas inside parentheses
+    // or decimal commas (1,5) — those broke trilingual alignment.
+    var parts = []; var cur = ''; var depth = 0;
+    var s = String(text || '');
+    for (var i = 0; i < s.length; i++) {
+      var ch = s[i];
+      if (ch === '(' || ch === '（') depth++;
+      if (ch === ')' || ch === '）') depth = Math.max(0, depth - 1);
+      var isSep = depth === 0 && (ch === '、' || ch === '，' || ch === '\n' ||
+        (ch === ',' && !(/\d/.test(s[i - 1] || '') && /\d/.test(s[i + 1] || ''))));
+      if (isSep) { parts.push(cur); cur = ''; }
+      else cur += ch;
+    }
+    parts.push(cur);
+    return parts.map(function (x) { return x.trim(); })
+      .filter(function (x) { return x.length > 0; });
   }
 
   // Meal labels (早餐/下午茶…) are Chinese-only data; translate for display.
@@ -1797,7 +1811,7 @@ alsoFor: '亦用於：{names}',
       .replace(/^(新鮮|急凍|冰鮮|本地|有機)/, '')
       .replace(/(切碎|切粒|切絲|切片|切段|切塊|洗淨|去皮|去骨|適量|少許)$/, '')
       .trim();
-    n = n.replace(/數$/, '');
+    n = n.replace(/數$/, '').replace(/約$/, '');
     var useM = n.match(/^.+用(.{1,4})$/);
     if (useM && (ING_ALIASES[useM[1]] || useM[1].length <= 3)) n = useM[1];
     if (/油$/.test(n) && /用油$/.test(n)) return '油';
@@ -2434,25 +2448,19 @@ alsoFor: '亦用於：{names}',
     $('detailBackdrop').hidden = false;
     $('pronBtn').addEventListener('click', function () {
       try {
-        var speak = function () {
-          var voices = speechSynthesis.getVoices() || [];
-          var voice = voices.find(function (v) { return /yue|zh[-_]HK/i.test(v.lang + ' ' + v.name); }) ||
-            voices.find(function (v) { return /^zh/i.test(v.lang); });
-          var u = new SpeechSynthesisUtterance(zhName + '。');
-          u.lang = voice ? voice.lang : 'zh-HK';
-          if (voice) u.voice = voice;
-          u.rate = 0.85;
-          speechSynthesis.cancel();
-          speechSynthesis.resume();
-          speechSynthesis.speak(u);
-        };
-        if (speechSynthesis.getVoices().length) speak();
-        else {
-          speechSynthesis.onvoiceschanged = function () {
-            speechSynthesis.onvoiceschanged = null; speak();
-          };
-          setTimeout(speak, 300);
-        }
+        // iOS: speak must run synchronously inside the tap, and
+        // cancel() right before speak() silences the utterance.
+        var voices = speechSynthesis.getVoices() || [];
+        var voice = voices.find(function (v) { return /yue|zh[-_]HK/i.test(v.lang + ' ' + v.name); }) ||
+          voices.find(function (v) { return /^zh/i.test(v.lang); });
+        var u = new SpeechSynthesisUtterance(zhName + '。');
+        u.lang = voice ? voice.lang : 'zh-HK';
+        if (voice) u.voice = voice;
+        u.rate = 0.85;
+        u.volume = 1;
+        if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+        speechSynthesis.resume();
+        speechSynthesis.speak(u);
       } catch (e) {}
     });
   }
