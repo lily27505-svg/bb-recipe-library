@@ -417,7 +417,7 @@
   .to-top {
     position: fixed;
     right: 16px;
-    bottom: 20px;
+    bottom: 78px;
     width: 46px; height: 46px;
     border-radius: 50%;
     border: none;
@@ -536,7 +536,81 @@
   }
   .detail-modal img.main { width: 100%; border-radius: 12px; }
   .plan-item .name { cursor: pointer; }
-  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 8px 16px; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 8px 16px 96px; }
+  /* Search box (recipe pages) */
+  .search-row { display: flex; gap: 8px; margin-bottom: 10px; }
+  .search-row[hidden] { display: none; }
+  .search-box { position: relative; flex: 1; min-width: 0; }
+  .search-box input {
+    width: 100%; padding: 11px 40px 11px 16px; border: 1.5px solid #e8dcc8;
+    border-radius: 999px; font-size: 15px; font-family: inherit;
+    background: #fff; color: var(--text);
+  }
+  .search-clear {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    width: 30px; height: 30px; border: none; border-radius: 50%;
+    background: #f0ead9; color: #5a4632; font-size: 14px; cursor: pointer;
+    font-family: inherit;
+  }
+  .search-clear[hidden] { display: none; }
+  /* Bottom 4-button navigation: one tap to adult / BB / plan / shopping */
+  .bottom-nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+    display: flex; background: #fff; border-top: 1px solid var(--border);
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .bottom-nav button {
+    flex: 1; border: none; background: none; cursor: pointer;
+    font-family: inherit; color: var(--muted);
+    padding: 8px 2px 7px; font-size: 12px; line-height: 1.25;
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
+    position: relative; min-height: 58px;
+  }
+  .bottom-nav button .nav-icon { font-size: 21px; line-height: 1.15; }
+  .bottom-nav button.active { color: var(--accent-dark); font-weight: 700; }
+  .bottom-nav button.active::before {
+    content: ''; position: absolute; top: 0; left: 22%; right: 22%;
+    height: 3px; border-radius: 0 0 4px 4px; background: var(--accent);
+  }
+  .nav-badge {
+    position: absolute; top: 4px; right: calc(50% - 24px);
+    min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+    background: var(--red); color: #fff; font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav-badge[hidden] { display: none; }
+  /* Overdue plan prompt */
+  .overdue-box {
+    background: #fdeeee; border: 1px solid #f3c2c2; color: #8c2b2b;
+    border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; font-size: 14px;
+  }
+  .overdue-box .ob-title { font-weight: 700; margin-bottom: 8px; }
+  .overdue-item { padding: 8px 0; border-top: 1px solid rgba(0,0,0,0.08); }
+  .overdue-item .grow { font-weight: 600; }
+  .overdue-item .meta { font-size: 12px; opacity: 0.85; }
+  .overdue-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .overdue-btns .mini-btn { background: #fff; }
+  .overdue-date-row { display: flex; gap: 6px; margin-top: 6px; align-items: center; }
+  .overdue-date-row[hidden] { display: none; }
+  .overdue-date-row input[type="date"] {
+    font-family: inherit; font-size: 14px; padding: 6px 8px;
+    border: 1px solid var(--border); border-radius: 8px; background: #fff; color: var(--text);
+  }
+  /* New-version banner (EN + ID for Tini) */
+  .update-banner {
+    position: fixed; left: 12px; right: 12px; bottom: 72px; z-index: 46;
+    background: #2b2118; color: #fff; border-radius: 12px;
+    padding: 12px 14px; display: flex; align-items: center; gap: 10px;
+    font-size: 14px; box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+  }
+  .update-banner[hidden] { display: none; }
+  .update-banner .grow { flex: 1; min-width: 0; }
+  .update-banner button {
+    flex: 0 0 auto; border: none; border-radius: 999px; cursor: pointer;
+    background: var(--accent); color: #fff; font-weight: 700;
+    padding: 9px 16px; font-size: 14px; font-family: inherit;
+  }
 </style>
 </head>
 <body>
@@ -551,19 +625,6 @@
     </div>
   </div>
   <div class="row" style="margin-top:8px">
-    <div class="seg" id="audienceSeg" role="group" aria-label="Audience">
-      <button data-audience="大人"></button>
-      <button data-audience="BB"></button>
-    </div>
-  </div>
-  <div class="row" style="margin-top:8px">
-    <div class="seg" id="viewSeg" role="group" aria-label="View">
-      <button data-view="recipes"></button>
-      <button data-view="plan"></button>
-      <button data-view="shopping"></button>
-    </div>
-  </div>
-  <div class="row" style="margin-top:8px">
     <span class="person-label" id="personLabel"></span>
     <div class="seg" id="personSeg" role="group" aria-label="Person">
       <button data-person="mama" class="active"></button>
@@ -573,6 +634,12 @@
 </header>
 
 <main>
+  <div class="search-row" id="searchRow">
+    <div class="search-box">
+      <input id="searchInput" type="search" autocomplete="off">
+      <button type="button" class="search-clear" id="searchClear" aria-label="Clear search" hidden>✕</button>
+    </div>
+  </div>
   <div class="pill-rows">
     <div class="pill-row" id="pillAge"></div>
     <div class="pill-row" id="pillMeal"></div>
@@ -647,6 +714,16 @@
   <button class="lb-nav lb-next" id="lightboxNext" type="button" aria-label="next">›</button>
   <span class="lb-count" id="lightboxCount"></span>
 </div>
+<div class="update-banner" id="updateBanner" hidden>
+  <div class="grow">New version available — tap Update.<br>Ada versi baru — ketuk Perbarui.</div>
+  <button type="button" id="updateBtn">Update / Perbarui</button>
+</div>
+<nav class="bottom-nav" id="bottomNav" aria-label="Main">
+  <button type="button" data-nav="adult"><span class="nav-icon">🍽️</span><span class="nav-label"></span></button>
+  <button type="button" data-nav="bb"><span class="nav-icon">👶</span><span class="nav-label"></span></button>
+  <button type="button" data-nav="plan"><span class="nav-icon">📅</span><span class="nav-label"></span><span class="nav-badge" id="planBadge" hidden></span></button>
+  <button type="button" data-nav="shopping"><span class="nav-icon">🛒</span><span class="nav-label"></span><span class="nav-badge" id="shopBadge" hidden></span></button>
+</nav>
 <footer id="footer"></footer>
 <button type="button" class="to-top" id="toTopBtn" aria-label="Back to top" hidden>↑</button>
 
@@ -654,6 +731,7 @@
 (function () {
   'use strict';
 
+  var APP_VERSION = '20261217-1';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -753,6 +831,15 @@
       alsoNeededFor: '同時用於：{scopes}',
       photos: '圖片',
 alsoFor: '亦用於：{names}',
+      searchPlaceholder: '搜尋餸名或食材…',
+      navAdult: '大人食譜', navBB: 'BB食譜', navPlan: '計劃', navShopping: '購物',
+      laterTitle: '稍後確定日期',
+      scopeLater: '稍後',
+      overdueTitle: '⏰ 有 {n} 道餸過咗日子未煮，點處理？',
+      overdueOn: '原定 {date}',
+      reschedule: '改期',
+      moveThisWeek: '改去本週',
+      moveLater: '稍後再定',
       cat_veg: '菜類', cat_meat: '肉類', cat_seafood: '海鮮',
       cat_dry: '乾貨雜貨', cat_seasoning: '調味料', cat_other: '其他'
     },
@@ -851,6 +938,15 @@ alsoFor: '亦用於：{names}',
       alsoNeededFor: 'Also needed for: {scopes}',
       photos: 'Photos',
       alsoFor: 'Also for: {names}',
+      searchPlaceholder: 'Search dish or ingredient…',
+      navAdult: 'Adult', navBB: 'Baby', navPlan: 'Plan', navShopping: 'Shopping',
+      laterTitle: 'Date to be decided',
+      scopeLater: 'Later',
+      overdueTitle: '⏰ {n} dish(es) past their date and not cooked yet — what to do?',
+      overdueOn: 'Was planned for {date}',
+      reschedule: 'New date',
+      moveThisWeek: 'This week',
+      moveLater: 'Decide later',
       cat_veg: 'Vegetables', cat_meat: 'Meat', cat_seafood: 'Seafood',
       cat_dry: 'Dry goods', cat_seasoning: 'Seasonings', cat_other: 'Other'
     },
@@ -949,6 +1045,15 @@ alsoFor: '亦用於：{names}',
       alsoNeededFor: 'Juga untuk: {scopes}',
       photos: 'Foto',
       alsoFor: 'Juga untuk: {names}',
+      searchPlaceholder: 'Cari masakan atau bahan…',
+      navAdult: 'Dewasa', navBB: 'Bayi', navPlan: 'Rencana', navShopping: 'Belanja',
+      laterTitle: 'Tanggal belum ditentukan',
+      scopeLater: 'Nanti',
+      overdueTitle: '⏰ {n} masakan lewat tanggal dan belum dimasak — mau diapakan?',
+      overdueOn: 'Rencana awal {date}',
+      reschedule: 'Ganti tanggal',
+      moveThisWeek: 'Minggu ini',
+      moveLater: 'Nanti saja',
       cat_veg: 'Sayuran', cat_meat: 'Daging', cat_seafood: 'Seafood',
       cat_dry: 'Bahan kering', cat_seasoning: 'Bumbu', cat_other: 'Lainnya'
     }
@@ -980,7 +1085,8 @@ alsoFor: '亦用於：{names}',
     shoppingStates: {},
     shopScopes: null,
     planScopes: null,
-    overlapOpen: false
+    overlapOpen: false,
+    search: ''
   };
 
   var $ = function (id) { return document.getElementById(id); };
@@ -1112,19 +1218,21 @@ alsoFor: '亦用於：{names}',
     document.querySelectorAll('#langSeg button').forEach(function (b) {
       b.classList.toggle('active', b.dataset.lang === state.lang);
     });
-    document.querySelectorAll('#audienceSeg button').forEach(function (b) {
-      b.classList.toggle('active', b.dataset.audience === state.audience);
-      b.textContent = b.dataset.audience === 'BB' ? t('audienceBB') : t('audienceAdult');
-    });
     document.querySelectorAll('#personSeg button').forEach(function (b) {
       b.classList.toggle('active', b.dataset.person === state.person);
       b.textContent = b.dataset.person === 'mama' ? t('personMama') : t('personTini');
     });
-    document.querySelectorAll('#viewSeg button').forEach(function (b) {
-      b.classList.toggle('active', b.dataset.view === state.view);
-      b.textContent = b.dataset.view === 'plan' ? t('viewPlan')
-        : (b.dataset.view === 'shopping' ? t('viewShopping') : t('viewRecipes'));
+    // Bottom navigation labels + which page we are on.
+    var navLabels = { adult: t('navAdult'), bb: t('navBB'), plan: t('navPlan'), shopping: t('navShopping') };
+    var navCurrent = state.view === 'plan' ? 'plan'
+      : state.view === 'shopping' ? 'shopping'
+      : (state.audience === 'BB' ? 'bb' : 'adult');
+    document.querySelectorAll('#bottomNav button').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.nav === navCurrent);
+      b.querySelector('.nav-label').textContent = navLabels[b.dataset.nav];
     });
+    $('searchInput').placeholder = t('searchPlaceholder');
+    $('searchRow').hidden = state.view !== 'recipes';
     // Tried-ingredients section belongs to the BB section only.
     if (state.recipes.length) $('triedSection').hidden = state.audience !== 'BB' || state.view !== 'recipes';
     $('planSection').hidden = state.view !== 'plan';
@@ -1248,7 +1356,11 @@ alsoFor: '亦用於：{names}',
         if (state.filterSeasons.length) typeChecks.push(state.filterSeasons.indexOf(r['季節']) !== -1);
       }
       var typeOk = !typeChecks.length || typeChecks.some(function (c) { return c; });
-      return mainOk && typeOk;
+      var q = state.search.trim().toLowerCase();
+      var searchOk = !q ||
+        langName(r).toLowerCase().indexOf(q) !== -1 ||
+        langField(r, '材料').toLowerCase().indexOf(q) !== -1;
+      return mainOk && typeOk && searchOk;
     });
   }
 
@@ -2024,7 +2136,7 @@ alsoFor: '亦用於：{names}',
       var key = p.date || '';
       if (allPlanScopes.indexOf(key) === -1) allPlanScopes.push(key);
     });
-    allPlanScopes.sort(function (a, b) { return a < b ? -1 : 1; });
+    allPlanScopes.sort(scopeSort);
     var planSelected = state.planScopes
       ? allPlanScopes.filter(function (s) { return state.planScopes.indexOf(s) !== -1; })
       : allPlanScopes;
@@ -2045,16 +2157,21 @@ alsoFor: '亦用於：{names}',
     var visiblePlan = state.plan.filter(function (p) {
       return planSelected.indexOf(p.date || '') !== -1;
     });
+    var html = overdueHtml();
     if (!visiblePlan.length) {
-      listEl.innerHTML = '<div class="plan-empty">' + esc(t('planEmpty')) + '</div>';
+      html += '<div class="plan-empty">' + esc(t('planEmpty')) + '</div>';
     } else {
       var noDate = visiblePlan.filter(function (p) { return !p.date; });
-      var dated = visiblePlan.filter(function (p) { return p.date; })
+      var later = visiblePlan.filter(function (p) { return p.date === 'later'; });
+      var dated = visiblePlan.filter(function (p) { return p.date && p.date !== 'later'; })
         .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
-      var html = '';
       if (noDate.length) {
         html += '<div class="plan-group-title">' + esc(t('thisWeek')) + '</div>';
         html += noDate.map(planItemHtml).join('');
+      }
+      if (later.length) {
+        html += '<div class="plan-group-title">' + esc(t('laterTitle')) + '</div>';
+        html += later.map(planItemHtml).join('');
       }
       var lastDate = '';
       dated.forEach(function (p) {
@@ -2064,8 +2181,9 @@ alsoFor: '亦用於：{names}',
         }
         html += planItemHtml(p);
       });
-      listEl.innerHTML = html;
     }
+    listEl.innerHTML = html;
+    bindOverdueButtons(listEl);
     listEl.querySelectorAll('[data-plan-cooked]').forEach(function (b) {
       b.addEventListener('click', function () {
         onPlanStatus(b.dataset.recipe, b.dataset.date, b.dataset.planCooked === '1' ? '想試' : '煮咗');
@@ -2082,6 +2200,108 @@ alsoFor: '亦用於：{names}',
       });
     });
     renderShopping(shopEl);
+    updateNavBadges();
+  }
+
+  // Pending counts on the bottom nav: uncooked plan dishes, and
+  // shopping ingredients not yet marked have-it/bought.
+  function updateNavBadges() {
+    var planN = state.plan.filter(function (p) { return p.status !== '煮咗'; }).length;
+    var shopN = 0;
+    try {
+      shopN = computeShopping().filter(function (it) {
+        var st = shopStateOf(it.name);
+        return st !== '已有' && st !== '已購';
+      }).length;
+    } catch (e) { shopN = 0; }
+    var pb = $('planBadge'), sb = $('shopBadge');
+    if (pb) { pb.textContent = planN; pb.hidden = !planN; }
+    if (sb) { sb.textContent = shopN; sb.hidden = !shopN; }
+  }
+
+  function overdueItems() {
+    var today = todayLocal();
+    return state.plan.filter(function (p) {
+      return p.date && /^\d{4}-\d{2}-\d{2}$/.test(p.date) &&
+        p.date < today && p.status !== '煮咗';
+    }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+  }
+
+  // Overdue dishes are never auto-deleted or moved: the box at the top
+  // of the plan asks, per dish — cooked already / new date / this week /
+  // decide later.
+  function overdueHtml() {
+    var items = overdueItems();
+    if (!items.length) return '';
+    var html = '<div class="overdue-box"><div class="ob-title">' +
+      esc(t('overdueTitle').replace('{n}', items.length)) + '</div>';
+    items.forEach(function (p, i) {
+      var recipe = recipeByName(p.recipe);
+      var displayName = recipe ? langName(recipe) : p.recipe;
+      html += '<div class="overdue-item"><div class="grow">' + esc(displayName) + '</div>' +
+        '<div class="meta">' + esc(t('overdueOn').replace('{date}', p.date)) + '</div>' +
+        '<div class="overdue-btns">' +
+        '<button type="button" class="mini-btn" data-overdue-cooked="' + i + '">' + esc(t('cookedPlan')) + '</button>' +
+        '<button type="button" class="mini-btn" data-overdue-resched="' + i + '">' + esc(t('reschedule')) + '</button>' +
+        '<button type="button" class="mini-btn" data-overdue-move="" data-overdue-idx="' + i + '">' + esc(t('moveThisWeek')) + '</button>' +
+        '<button type="button" class="mini-btn" data-overdue-move="later" data-overdue-idx="' + i + '">' + esc(t('moveLater')) + '</button>' +
+        '</div>' +
+        '<div class="overdue-date-row" id="overdueDateRow' + i + '" hidden>' +
+        '<input type="date" id="overdueDate' + i + '" min="' + todayLocal() + '">' +
+        '<button type="button" class="mini-btn on" data-overdue-confirm="' + i + '">' + esc(t('confirm')) + '</button>' +
+        '</div></div>';
+    });
+    return html + '</div>';
+  }
+
+  function bindOverdueButtons(listEl) {
+    var items = overdueItems();
+    listEl.querySelectorAll('[data-overdue-cooked]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var p = items[parseInt(b.dataset.overdueCooked, 10)];
+        if (p) onPlanStatus(p.recipe, p.date, '煮咗');
+      });
+    });
+    listEl.querySelectorAll('[data-overdue-resched]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var row = $('overdueDateRow' + b.dataset.overdueResched);
+        if (row) row.hidden = !row.hidden;
+      });
+    });
+    listEl.querySelectorAll('[data-overdue-confirm]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var p = items[parseInt(b.dataset.overdueConfirm, 10)];
+        var input = $('overdueDate' + b.dataset.overdueConfirm);
+        if (p && input && input.value) movePlanItem(p, input.value);
+      });
+    });
+    listEl.querySelectorAll('[data-overdue-move]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var p = items[parseInt(b.dataset.overdueIdx, 10)];
+        if (p) movePlanItem(p, b.dataset.overdueMove);
+      });
+    });
+  }
+
+  // No bridge action edits a plan date, so add the moved copy first and
+  // only then remove the old row — if adding fails nothing is lost.
+  function movePlanItem(p, newDate) {
+    var item = {
+      date: newDate, recipe: p.recipe, audience: p.audience || '',
+      person: p.person || state.person, status: p.status || '想試',
+      note: p.note || '', servings: p.servings || ''
+    };
+    bridgeGet('addPlan', item).then(function (data) {
+      if (!data || !data.ok) throw new Error('bridge not ok');
+      return bridgeGet('removePlan', { recipe: p.recipe, date: p.date, person: state.person });
+    }).then(function (data) {
+      if (!data || !data.ok) throw new Error('bridge not ok');
+      p.date = newDate;
+      renderPlan();
+    }).catch(function () {
+      $('planList').insertAdjacentHTML('afterbegin',
+        '<div class="plan-empty">' + esc(t('saveError')) + '</div>');
+    });
   }
 
   function planItemHtml(p) {
@@ -2170,11 +2390,11 @@ alsoFor: '亦用於：{names}',
     }
     m = first.match(/(\d+\s*\/\s*\d+|\d+(?:\.\d+)?)\s*(克|毫升|g|ml|茶匙|湯匙|隻|個|條|粒|杯|碗|片|朵|瓣|包|盒|罐|棵|束|塊|件|尾|磅|kg|L)/i);
     if (m) {
-     var qtyText = m[1].replace(/\s/g, '');
-     var qty = qtyText.indexOf('/') !== -1
-       ? parseFloat(qtyText.split('/')[0]) / parseFloat(qtyText.split('/')[1])
-       : parseFloat(qtyText);
-     return { name: name, qty: qty, unit: m[2] };
+      var qtyText = m[1].replace(/\s/g, '');
+      var qty = qtyText.indexOf('/') !== -1
+        ? parseFloat(qtyText.split('/')[0]) / parseFloat(qtyText.split('/')[1])
+        : parseFloat(qtyText);
+      return { name: name, qty: qty, unit: m[2] };
     }
     // Chinese numeral + other unit: 鹽一茶匙 / 雞湯半碗 / 蠔油一湯匙.
     m = first.match(/([一二兩三四五六七八九十半]+)\s*(克|毫升|茶匙|湯匙|隻|個|條|粒|杯|碗|片|朵|瓣|包|盒|罐|棵|束|塊|件|尾|磅)/);
@@ -2318,7 +2538,7 @@ alsoFor: '亦用於：{names}',
       var key = p.date || '';
       if (scopes.indexOf(key) === -1) scopes.push(key);
     });
-    scopes.sort(function (a, b) { return a < b ? -1 : 1; });
+    scopes.sort(scopeSort);
     return scopes;
   }
 
@@ -2328,8 +2548,17 @@ alsoFor: '亦用於：{names}',
     return all.filter(function (s) { return state.shopScopes.indexOf(s) !== -1; });
   }
 
+  // Scope order everywhere: this week ('') first, then 'later'
+  // (date to be decided), then specific dates oldest first.
+  function scopeSort(a, b) {
+    var rank = function (k) { return k === '' ? 0 : (k === 'later' ? 1 : 2); };
+    if (rank(a) !== rank(b)) return rank(a) - rank(b);
+    return a < b ? -1 : (a > b ? 1 : 0);
+  }
   function scopeLabel(key) {
-    return key === '' ? t('scopeThisWeek') : key;
+    if (key === '') return t('scopeThisWeek');
+    if (key === 'later') return t('scopeLater');
+    return key;
   }
 
   // Entries carry per-scope quantities so scope selection, overlap
@@ -2899,19 +3128,64 @@ alsoFor: '亦用於：{names}',
       applyI18n();
     });
   });
-  document.querySelectorAll('#audienceSeg button').forEach(function (b) {
+  document.querySelectorAll('#bottomNav button').forEach(function (b) {
     b.addEventListener('click', function () {
-      state.audience = b.dataset.audience;
-      localStorage.setItem('bbAudience', state.audience);
-      applyI18n();
-    });
-  });
-  document.querySelectorAll('#viewSeg button').forEach(function (b) {
-    b.addEventListener('click', function () {
-      state.view = b.dataset.view;
+      var nav = b.dataset.nav;
+      if (nav === 'adult' || nav === 'bb') {
+        state.audience = nav === 'bb' ? 'BB' : '大人';
+        localStorage.setItem('bbAudience', state.audience);
+        state.view = 'recipes';
+      } else {
+        state.view = nav;
+      }
       applyI18n();
       window.scrollTo({ top: 0 });
     });
+  });
+  $('searchInput').addEventListener('input', function () {
+    state.search = $('searchInput').value;
+    $('searchClear').hidden = !state.search;
+    render();
+  });
+  $('searchClear').addEventListener('click', function () {
+    $('searchInput').value = '';
+    state.search = '';
+    $('searchClear').hidden = true;
+    render();
+    $('searchInput').focus();
+  });
+  $('updateBtn').addEventListener('click', function () { location.reload(); });
+
+  // Coming back to the foreground: refresh plan + shopping data only
+  // (throttled, and never while a modal is open), so Cheng's changes
+  // show on Tini's phone without a manual reload. Also check whether a
+  // newer version of this page has been published; if so show the
+  // EN/ID banner instead of silently staying on the old code.
+  var lastForegroundRefresh = 0;
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'visible') return;
+    var now = Date.now();
+    if (now - lastForegroundRefresh < 60000) return;
+    lastForegroundRefresh = now;
+    if (state.recipes.length &&
+        $('modalBackdrop').hidden && $('planModalBackdrop').hidden &&
+        $('detailBackdrop').hidden) {
+      var url = BRIDGE_URL + '?key=' + encodeURIComponent(KEY) + '&action=recipes';
+      fetch(url).then(function (res) { return res.json(); }).then(function (data) {
+        if (!data || !data.ok) return;
+        state.plan = data.plan || [];
+        state.shoppingStates = data.shoppingStates || {};
+        renderPlan();
+      }).catch(function () { /* keep current data */ });
+    }
+    if (location.protocol.indexOf('http') === 0) {
+      fetch(location.pathname + '?v=' + now, { cache: 'no-store' })
+        .then(function (res) { return res.text(); })
+        .then(function (html) {
+          var m = html.match(/APP_VERSION\s*=\s*'([^']+)'/);
+          if (m && m[1] !== APP_VERSION) $('updateBanner').hidden = false;
+        }).catch(function () { /* offline or local file: no banner */ });
+    }
   });
   // Shrink the sticky header once the user scrolls down, so the title and
   // switchers stop hogging the screen; full header returns at the top.
