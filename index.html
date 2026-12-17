@@ -769,7 +769,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261217-40';
+  var APP_VERSION = '20261218-1';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -2788,8 +2788,28 @@ alsoFor: '亦用於：{names}',
   // No bridge action edits a plan date, so add the moved copy first and
   // only then remove the old row — if adding fails nothing is lost.
   var moveInFlight = {};
+  function bridgeRemovePlan(recipe, date) {
+    var variants = [date || '', normDateKey(date || '')];
+    // Only this-week items may be stored under the Monday key/date forms;
+    // never fall back to them for 'later' or a specific date, or a failed
+    // removal could delete the same dish planned for this week instead.
+    if (!date || date === mondayKey() || date === mondayKey().slice(5)) {
+      variants.push(mondayKey(), mondayKey().slice(5), '');
+    }
+    variants = variants.filter(function (v, i) { return variants.indexOf(v) === i; });
+    var attempt = function (i) {
+      return bridgeGet('removePlan', { recipe: recipe, date: variants[i], person: state.person })
+        .then(function (data) {
+          if (data && data.ok) return data;
+          if (i + 1 < variants.length) return attempt(i + 1);
+          throw new Error('bridge not ok');
+        });
+    };
+    return attempt(0);
+  }
+
   function movePlanItem(p, newDate) {
-    var guardKey = p.recipe + '|' + (p.date || '');
+    var guardKey = p.recipe;
     if (moveInFlight[guardKey]) return;
     moveInFlight[guardKey] = true;
     var item = {
@@ -2803,7 +2823,7 @@ alsoFor: '亦用於：{names}',
     renderPlan();
     bridgeGet('addPlan', item).then(function (data) {
       if (!data || !data.ok) throw new Error('bridge not ok');
-      return bridgeGet('removePlan', { recipe: p.recipe, date: oldDate, person: state.person });
+      return bridgeRemovePlan(p.recipe, oldDate);
     }).then(function (data) {
       if (!data || !data.ok) throw new Error('bridge not ok');
       delete moveInFlight[guardKey];
@@ -2856,15 +2876,16 @@ alsoFor: '亦用於：{names}',
       }).catch(function () { /* keep UI as-is; user can retry */ });
   }
 
+  var removeInFlight = {};
   function onPlanRemove(recipe, date) {
+    if (removeInFlight[recipe]) return;
+    removeInFlight[recipe] = true;
     var removed = state.plan.find(function (p) {
       return p.recipe === recipe && (p.date || '') === date;
     });
-    bridgeGet('removePlan', { recipe: recipe, date: date, person: state.person })
-      .then(function (data) {
-        if (!data || !data.ok) throw new Error('bridge not ok');
-        state.plan = state.plan.filter(function (p) { return p !== removed; });
-        renderPlan();
+    if (removed) { state.plan = state.plan.filter(function (p) { return p !== removed; }); renderPlan(); }
+    bridgeRemovePlan(recipe, date)
+      .then(function () { delete removeInFlight[recipe];
         if (removed) {
           $('planList').insertAdjacentHTML('afterbegin',
             '<div class="undo-bar"><span>' + esc(t('removedMsg')) + '</span>' +
@@ -2875,7 +2896,11 @@ alsoFor: '亦用於：{names}',
             });
           });
         }
-      }).catch(function () { /* keep UI as-is; user can retry */ });
+      }).catch(function () { delete removeInFlight[recipe];
+        if (removed) { state.plan.push(removed); renderPlan(); }
+        $('planList').insertAdjacentHTML('afterbegin',
+          '<div class="plan-empty">' + esc(t('saveError')) + '</div>');
+      });
   }
 
   // Parse "雞蛋1隻" / "清水約80ml" / "鹽1/2茶匙" into name + qty + unit.
