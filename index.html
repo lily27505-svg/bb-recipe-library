@@ -782,7 +782,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261218-4';
+  var APP_VERSION = '20261218-5';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -2741,6 +2741,7 @@ alsoFor: '亦用於：{names}',
     var today = todayLocal();
     return state.plan.filter(function (p) {
       if (p.status === '煮咗') return false;
+      if (normDateKey(p.date || '') === mondayKey()) return false;
       if (p.date && p.date.indexOf('week:') === 0) return p.date < mondayKey();
       return p.date && /^\d{4}-\d{2}-\d{2}$/.test(p.date) && p.date < today;
     }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
