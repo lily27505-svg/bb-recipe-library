@@ -782,7 +782,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261218-9';
+  var APP_VERSION = '20261218-10';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -3686,9 +3686,11 @@ alsoFor: '亦用於：{names}',
       var url = BRIDGE_URL + '?key=' + encodeURIComponent(KEY) + '&action=recipes&ts=' + now;
       fetch(url).then(function (res) { return res.json(); }).then(function (data) {
         if (!data || !data.ok) return;
-        state.plan = data.plan || [];
-        state.shoppingStates = data.shoppingStates || {};
-        renderPlan();
+        // Full refresh, not plan-only: a recipe added/renamed on the
+        // backend (e.g. 薑蔥蒸桂花魚) must arrive too, otherwise its
+        // plan detail opens nothing and shopping skips its ingredients.
+        try { localStorage.setItem('bbCacheV1', JSON.stringify(data)); } catch (e) {}
+        applyData(data);
       }).catch(function () { /* keep current data */ });
     }
     if (location.protocol.indexOf('http') === 0) {
