@@ -660,6 +660,9 @@
   .shop-fuzzy .shop-fuzzy-btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
   .shop-fuzzy button { min-height:44px; padding:8px 14px; border-radius:999px; border:1px solid var(--border); background:var(--card); color:var(--text); font-family:inherit; font-size:0.9375rem; cursor:pointer; }
   .shop-fuzzy button.primary { background:var(--accent); color:#fff; font-weight:700; border-color:var(--accent); }
+  .shop-brand { margin-top:8px; padding:10px 12px; border:1.5px solid var(--border); border-radius:12px; background:var(--card); color:var(--text); font-size:0.9375rem; line-height:1.5; }
+  .shop-brand .shop-brand-chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; max-height:180px; overflow-y:auto; }
+  .shop-brand button { min-height:44px; padding:8px 14px; border-radius:999px; border:1px solid var(--border); background:var(--card); color:var(--text); font-family:inherit; font-size:0.9375rem; cursor:pointer; }
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -770,7 +773,7 @@
 <div class="modal-backdrop" id="shopEditBackdrop" hidden>
   <div class="modal" role="dialog">
     <p id="shopEditTitle"></p>
-    <div class="field"><label id="shopEditNameLabel"></label><input type="text" id="shopEditName" autocomplete="off" list="shopNameList"><datalist id="shopNameList"></datalist><div class="shop-fuzzy" id="shopFuzzy" hidden></div></div>
+    <div class="field"><label id="shopEditNameLabel"></label><input type="text" id="shopEditName" autocomplete="off" list="shopNameList"><datalist id="shopNameList"></datalist><div class="shop-brand" id="shopBrand" hidden></div><div class="shop-fuzzy" id="shopFuzzy" hidden></div></div>
     <div class="field"><label id="shopEditQtyLabel"></label><input type="text" id="shopEditQty" autocomplete="off"></div>
     <div class="field"><label id="shopEditCatLabel"></label><select id="shopEditCat"></select></div>
     <div class="field" id="shopEditScopeField"><label id="shopEditScopeLabel"></label><select id="shopEditScope"></select></div>
@@ -813,7 +816,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261219-3';
+  var APP_VERSION = '20261219-4';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -931,7 +934,7 @@ alsoFor: '亦用於：{names}',
       stageSource: '資料：衞生署家庭健康服務（按 BB 實際能力，唔係淨睇月齡）',
       cat_veg: '菜類', cat_fruit: '生果', cat_pork: '豬肉', cat_beef: '牛肉', cat_lamb: '羊肉', cat_poultry: '禽類（雞鴨鵝）', cat_egg: '蛋類', cat_seafood: '海鮮',
       cat_dry: '乾貨雜貨', cat_super: '超級市場', cat_other: '其他',
-      editShopItem: '編輯購物項目', addShopItem: '＋ 新增購買項目', shopNameLabel: '名稱', shopQtyLabel: '份量（例：2斤、1包、適量）', shopCatLabel: '分類', shopScopeLabel: '邊個日期／範圍', hideShopItem: '唔買呢樣', deleteShopItem: '刪除', restoreAuto: '還原自動', hiddenShopItems: '已隱藏（唔買）', restoreItem: '加返', customShopItem: '自加項目', editedShopItem: '已編輯', shopEditNote: '只改呢次購物清單，唔會改食譜。', shopNameRequired: '請填名稱', shopFuzzyAsk: '係咪想打「{name}」？', shopFuzzyUse: '係，用「{name}」', shopFuzzyKeep: '唔係，照用原文'
+      editShopItem: '編輯購物項目', addShopItem: '＋ 新增購買項目', shopNameLabel: '名稱', shopQtyLabel: '份量（例：2斤、1包、適量）', shopCatLabel: '分類', shopScopeLabel: '邊個日期／範圍', hideShopItem: '唔買呢樣', deleteShopItem: '刪除', restoreAuto: '還原自動', hiddenShopItems: '已隱藏（唔買）', restoreItem: '加返', customShopItem: '自加項目', editedShopItem: '已編輯', shopEditNote: '只改呢次購物清單，唔會改食譜。', shopNameRequired: '請填名稱', shopFuzzyAsk: '係咪想打「{name}」？', shopFuzzyUse: '係，用「{name}」', shopFuzzyKeep: '唔係，照用原文', shopBrandPick: '李錦記醬料，揀一樣（名稱唔使加「李錦記」）：'
     },
     en: {
       title: 'Recipe Library',
@@ -1046,7 +1049,7 @@ alsoFor: '亦用於：{names}',
       stageSource: 'Source: HK Family Health Service (follow baby ability, not age alone)',
       cat_veg: 'Vegetables', cat_fruit: 'Fruit', cat_pork: 'Pork', cat_beef: 'Beef', cat_lamb: 'Lamb', cat_poultry: 'Poultry', cat_egg: 'Eggs', cat_seafood: 'Seafood',
       cat_dry: 'Dry goods', cat_super: 'Supermarket', cat_other: 'Other',
-      editShopItem: 'Edit shopping item', addShopItem: '+ Add item to buy', shopNameLabel: 'Name', shopQtyLabel: 'Quantity (e.g. 2 packs)', shopCatLabel: 'Category', shopScopeLabel: 'Date / scope', hideShopItem: 'Skip this', deleteShopItem: 'Delete', restoreAuto: 'Reset to auto', hiddenShopItems: 'Hidden (skip)', restoreItem: 'Restore', customShopItem: 'Added by you', editedShopItem: 'Edited', shopEditNote: 'Changes this shopping list only — the recipe is not changed.', shopNameRequired: 'Please enter a name', shopFuzzyAsk: 'Did you mean “{name}”?', shopFuzzyUse: 'Yes, use “{name}”', shopFuzzyKeep: 'No, keep what I typed'
+      editShopItem: 'Edit shopping item', addShopItem: '+ Add item to buy', shopNameLabel: 'Name', shopQtyLabel: 'Quantity (e.g. 2 packs)', shopCatLabel: 'Category', shopScopeLabel: 'Date / scope', hideShopItem: 'Skip this', deleteShopItem: 'Delete', restoreAuto: 'Reset to auto', hiddenShopItems: 'Hidden (skip)', restoreItem: 'Restore', customShopItem: 'Added by you', editedShopItem: 'Edited', shopEditNote: 'Changes this shopping list only — the recipe is not changed.', shopNameRequired: 'Please enter a name', shopFuzzyAsk: 'Did you mean “{name}”?', shopFuzzyUse: 'Yes, use “{name}”', shopFuzzyKeep: 'No, keep what I typed', shopBrandPick: 'Lee Kum Kee sauces — pick one (no brand prefix needed):'
     },
     id: {
       title: 'Buku Resep',
@@ -1161,7 +1164,7 @@ alsoFor: '亦用於：{names}',
       stageSource: 'Sumber: Family Health Service HK (ikuti kemampuan bayi, bukan umur saja)',
       cat_veg: 'Sayuran', cat_fruit: 'Buah', cat_pork: 'Daging babi', cat_beef: 'Daging sapi', cat_lamb: 'Daging kambing', cat_poultry: 'Unggas', cat_egg: 'Telur', cat_seafood: 'Seafood',
       cat_dry: 'Bahan kering', cat_super: 'Supermarket', cat_other: 'Lainnya',
-      editShopItem: 'Ubah barang belanja', addShopItem: '+ Tambah barang', shopNameLabel: 'Nama', shopQtyLabel: 'Jumlah (misal: 2 bungkus)', shopCatLabel: 'Kategori', shopScopeLabel: 'Tanggal / rentang', hideShopItem: 'Lewati ini', deleteShopItem: 'Hapus', restoreAuto: 'Kembalikan otomatis', hiddenShopItems: 'Disembunyikan', restoreItem: 'Kembalikan', customShopItem: 'Ditambah sendiri', editedShopItem: 'Diubah', shopEditNote: 'Hanya mengubah daftar belanja ini — resep tidak berubah.', shopNameRequired: 'Isi nama dulu', shopFuzzyAsk: 'Maksudnya “{name}”?', shopFuzzyUse: 'Ya, pakai “{name}”', shopFuzzyKeep: 'Tidak, pakai tulisan saya'
+      editShopItem: 'Ubah barang belanja', addShopItem: '+ Tambah barang', shopNameLabel: 'Nama', shopQtyLabel: 'Jumlah (misal: 2 bungkus)', shopCatLabel: 'Kategori', shopScopeLabel: 'Tanggal / rentang', hideShopItem: 'Lewati ini', deleteShopItem: 'Hapus', restoreAuto: 'Kembalikan otomatis', hiddenShopItems: 'Disembunyikan', restoreItem: 'Kembalikan', customShopItem: 'Ditambah sendiri', editedShopItem: 'Diubah', shopEditNote: 'Hanya mengubah daftar belanja ini — resep tidak berubah.', shopNameRequired: 'Isi nama dulu', shopFuzzyAsk: 'Maksudnya “{name}”?', shopFuzzyUse: 'Ya, pakai “{name}”', shopFuzzyKeep: 'Tidak, pakai tulisan saya', shopBrandPick: 'Saus Lee Kum Kee — pilih satu (tanpa awalan merek):'
     }
   };
 
@@ -3125,7 +3128,7 @@ alsoFor: '亦用於：{names}',
     '麻油':['sesame oil','minyak wijen'],'雞粉':['chicken powder','kaldu ayam bubuk'],
     '沙茶醬':['shacha sauce','saus shacha'],'XO醬':['XO sauce','saus XO'],
     '鮑魚汁':['abalone sauce','saus abalone'],'瑞士汁':['Swiss sauce','saus Swiss'],
-    '黑椒汁':['black pepper sauce','saus lada hitam'],'甜醬':['sweet bean sauce','saus kacang manis'],
+    '黑椒汁':['black pepper sauce','saus lada hitam'],'甜醬':['sweet bean sauce','saus kacang manis'],'甜酸醬':['sweet and sour sauce','saus asam manis'],
     '磨豉醬':['ground bean sauce','saus kacang giling'],'豆豉醬':['black bean sauce','saus tausi'],
     '蒜蓉豆豉醬':['black bean garlic sauce','saus tausi bawang putih'],
     '番茄醬':['tomato ketchup','saus tomat'],'茄汁':['tomato ketchup','saus tomat'],
@@ -3249,7 +3252,7 @@ alsoFor: '亦用於：{names}',
     '蚝油':'蠔油','耗油':'蠔油','蠔汁':'蠔油','柱候醬':'柱侯醬','柱候':'柱侯醬',
     '豆辦醬':'豆瓣醬','叉燒將':'叉燒醬','海鮮將':'海鮮醬','蒜蓉辣椒將':'蒜蓉辣椒醬',
     '辣椒將':'辣椒醬','沙茶將':'沙茶醬','甜將':'甜醬','磨豉將':'磨豉醬',
-    '雞精粉':'雞粉','麻芝醬':'芝麻醬','蕃茄醬':'番茄醬','蕃茄':'番茄',
+    '咕嚕醬':'甜酸醬','咕噜醬':'甜酸醬','古嚕醬':'甜酸醬','雞精粉':'雞粉','麻芝醬':'芝麻醬','蕃茄醬':'番茄醬','蕃茄':'番茄',
     '西紅柿':'番茄','土豆':'薯仔','馬鈴薯':'薯仔','洋葱':'洋蔥','葱':'蔥',
     '薑蔥':'蔥','廁所紙':'廁紙','衛生紙':'廁紙','紙包巾':'紙巾'
   };
@@ -3325,6 +3328,51 @@ alsoFor: '亦用於：{names}',
       $('shopEditQty').focus();
     });
     return suggest;
+  }
+
+  // Brand search picker: typing 李錦記 (or Lee Kum Kee) in the name
+  // box shows an inline suggestion list under the input (no popup) with the Lee Kum Kee sauces to choose from. Picking
+  // fills the bare sauce name — no 李錦記 prefix needed in the name.
+  var LKK_SAUCES = ['蠔油','舊庄蠔油','生抽','老抽','頭抽','蒸魚豉油','叉燒醬',
+    '海鮮醬','柱侯醬','豆瓣醬','辣椒醬','蒜蓉辣椒醬','甜酸醬','甜醬','磨豉醬',
+    '豆豉醬','蒜蓉豆豉醬','沙茶醬','XO醬','鮑魚汁','瑞士汁','黑椒汁','芝麻醬',
+    '麻油','雞粉'];
+  function lkkSauceMatches(rest) {
+    if (!rest) return LKK_SAUCES.slice();
+    return LKK_SAUCES.filter(function (sauce) {
+      if (sauce.indexOf(rest) !== -1) return true;
+      return Object.keys(SHOP_ALIASES).some(function (alias) {
+        return SHOP_ALIASES[alias] === sauce && alias.indexOf(rest) !== -1;
+      });
+    });
+  }
+  function renderShopBrandPicker() {
+    var box = $('shopBrand');
+    if (!box) return null;
+    var raw = $('shopEditName').value.trim();
+    var norm = raw.replace(/[\s　]/g, '');
+    var rest = null;
+    if (norm.indexOf('李錦記') === 0) rest = norm.slice(3);
+    else if (/^leekumkee/i.test(norm)) rest = norm.slice(9);
+    else if (/^lkk/i.test(norm)) rest = norm.slice(3);
+    if (rest === null) { box.hidden = true; box.innerHTML = ''; return null; }
+    var sauces = lkkSauceMatches(rest);
+    if (!sauces.length) { box.hidden = true; box.innerHTML = ''; return null; }
+    box.innerHTML = '<div>' + esc(t('shopBrandPick')) + '</div>' +
+      '<div class="shop-brand-chips">' + sauces.map(function (sauce) {
+        return '<button type="button" data-lkk-sauce="' + esc(sauce) + '">' + esc(sauce) + '</button>';
+      }).join('') + '</div>';
+    box.hidden = false;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-lkk-sauce]'), function (btn) {
+      btn.addEventListener('click', function () {
+        $('shopEditName').value = btn.getAttribute('data-lkk-sauce');
+        shopFuzzyDismissedFor = '';
+        renderShopBrandPicker();
+        renderShopFuzzy();
+        $('shopEditQty').focus();
+      });
+    });
+    return sauces;
   }
 
   var CUSTOM_SHOP_KEY = '__custom_shop__';
@@ -3485,6 +3533,7 @@ alsoFor: '亦用於：{names}',
     $('shopEditCancel').textContent = t('cancel');
     $('shopEditOk').textContent = t('save');
     shopFuzzyDismissedFor = '';
+    renderShopBrandPicker();
     renderShopFuzzy();
     $('shopEditBackdrop').hidden = false;
     setTimeout(function () { $('shopEditName').focus(); }, 50);
@@ -4249,7 +4298,7 @@ alsoFor: '亦用於：{names}',
   $('shopEditRestore').addEventListener('click', restoreShopAuto);
   $('shopEditBackdrop').addEventListener('click', function (ev) { if (ev.target === $('shopEditBackdrop')) closeShopEdit(); });
   $('shopEditName').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') submitShopEdit(); });
-  $('shopEditName').addEventListener('input', renderShopFuzzy);
+  $('shopEditName').addEventListener('input', function () { renderShopBrandPicker(); renderShopFuzzy(); });
   $('shopEditName').addEventListener('blur', renderShopFuzzy);
   $('planModalOk').addEventListener('click', submitPlanModal);
   $('planModalBackdrop').addEventListener('click', function (ev) {
