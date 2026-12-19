@@ -766,7 +766,7 @@
 <div class="modal-backdrop" id="shopEditBackdrop" hidden>
   <div class="modal" role="dialog">
     <p id="shopEditTitle"></p>
-    <div class="field"><label id="shopEditNameLabel"></label><input type="text" id="shopEditName" autocomplete="off"></div>
+    <div class="field"><label id="shopEditNameLabel"></label><input type="text" id="shopEditName" autocomplete="off" list="shopNameList"><datalist id="shopNameList"></datalist></div>
     <div class="field"><label id="shopEditQtyLabel"></label><input type="text" id="shopEditQty" autocomplete="off"></div>
     <div class="field"><label id="shopEditCatLabel"></label><select id="shopEditCat"></select></div>
     <div class="field" id="shopEditScopeField"><label id="shopEditScopeLabel"></label><select id="shopEditScope"></select></div>
@@ -809,7 +809,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261219-1';
+  var APP_VERSION = '20261219-2';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -3105,6 +3105,134 @@ alsoFor: '亦用於：{names}',
     }).catch(function () { /* stays local; next load may differ */ });
   }
 
+
+  // Trilingual dictionary for custom / edited shopping items (no AI):
+  // zh -> [English, Indonesian]. 李錦記 sauces first, then common
+  // ingredients and daily items. Unknown names fall back to original.
+  var SHOP_DICT = {
+    '李錦記蠔油':['Lee Kum Kee oyster sauce','saus tiram Lee Kum Kee'],
+    '蠔油':['oyster sauce','saus tiram'],'舊庄蠔油':['premium oyster sauce','saus tiram premium'],
+    '生抽':['light soy sauce','kecap asin encer'],'老抽':['dark soy sauce','kecap asin pekat'],
+    '頭抽':['premium light soy sauce','kecap asin premium'],'豉油':['soy sauce','kecap asin'],
+    '蒸魚豉油':['seasoned soy sauce for seafood','kecap asin untuk ikan kukus'],
+    '叉燒醬':['char siu sauce','saus char siu'],'海鮮醬':['hoisin sauce','saus hoisin'],
+    '柱侯醬':['chu hou paste','pasta chu hou'],'豆瓣醬':['broad bean chili paste','pasta kacang pedas (doubanjiang)'],
+    '辣椒醬':['chili sauce','saus cabai'],'蒜蓉辣椒醬':['chili garlic sauce','saus cabai bawang putih'],
+    '麻油':['sesame oil','minyak wijen'],'雞粉':['chicken powder','kaldu ayam bubuk'],
+    '沙茶醬':['shacha sauce','saus shacha'],'XO醬':['XO sauce','saus XO'],
+    '鮑魚汁':['abalone sauce','saus abalone'],'瑞士汁':['Swiss sauce','saus Swiss'],
+    '黑椒汁':['black pepper sauce','saus lada hitam'],'甜醬':['sweet bean sauce','saus kacang manis'],
+    '磨豉醬':['ground bean sauce','saus kacang giling'],'豆豉醬':['black bean sauce','saus tausi'],
+    '蒜蓉豆豉醬':['black bean garlic sauce','saus tausi bawang putih'],
+    '番茄醬':['tomato ketchup','saus tomat'],'茄汁':['tomato ketchup','saus tomat'],
+    '沙律醬':['mayonnaise','mayones'],'蛋黃醬':['mayonnaise','mayones'],
+    '芥末':['mustard','moster'],'魚露':['fish sauce','kecap ikan'],
+    '醋':['vinegar','cuka'],'米醋':['rice vinegar','cuka beras'],'黑醋':['black vinegar','cuka hitam'],
+    '料酒':['cooking wine','arak masak'],'紹興酒':['Shaoxing wine','arak Shaoxing'],
+    '味醂':['mirin','mirin'],'糖':['sugar','gula'],'鹽':['salt','garam'],
+    '胡椒粉':['pepper powder','lada bubuk'],'五香粉':['five-spice powder','bubuk ngohiong'],
+    '咖喱粉':['curry powder','bubuk kari'],'咖喱醬':['curry paste','pasta kari'],
+    '生粉':['cornstarch','tepung maizena'],'粟粉':['cornstarch','tepung maizena'],
+    '麵粉':['flour','tepung terigu'],'糯米粉':['glutinous rice flour','tepung ketan'],
+    '粘米粉':['rice flour','tepung beras'],'泡打粉':['baking powder','baking powder'],
+    '梳打粉':['baking soda','soda kue'],'酵母':['yeast','ragi'],
+    '蜜糖':['honey','madu'],'花生醬':['peanut butter','selai kacang'],
+    '煉奶':['condensed milk','susu kental manis'],'淡奶':['evaporated milk','susu evaporasi'],
+    '椰漿':['coconut milk','santan'],'椰奶':['coconut milk','santan'],
+    '雞湯':['chicken broth','kaldu ayam'],'上湯':['broth','kaldu'],'高湯':['broth','kaldu'],
+    '食用油':['cooking oil','minyak goreng'],'花生油':['peanut oil','minyak kacang'],
+    '橄欖油':['olive oil','minyak zaitun'],'牛油':['butter','mentega'],
+    '芝士':['cheese','keju'],'鮮奶':['fresh milk','susu segar'],'牛奶':['milk','susu'],
+    '雞蛋':['eggs','telur'],'蛋':['eggs','telur'],'皮蛋':['century eggs','telur pitan'],
+    '鹹蛋':['salted eggs','telur asin'],'豆腐':['tofu','tahu'],'豆漿':['soy milk','susu kedelai'],
+    '豬肉':['pork','daging babi'],'排骨':['pork ribs','iga babi'],'梅頭肉':['pork shoulder','daging babi bagian bahu'],
+    '腩肉':['pork belly','samcan'],'肉碎':['minced meat','daging cincang'],'免治豬肉':['minced pork','babi cincang'],
+    '牛肉':['beef','daging sapi'],'牛腩':['beef brisket','sandung lamur sapi'],'肥牛':['sliced beef','daging sapi iris'],
+    '羊肉':['lamb','daging kambing'],'雞肉':['chicken','daging ayam'],'雞翼':['chicken wings','sayap ayam'],
+    '雞髀':['chicken legs','paha ayam'],'全雞':['whole chicken','ayam utuh'],'鴨':['duck','bebek'],
+    '魚':['fish','ikan'],'桂花魚':['mandarin fish','ikan mandarin'],'三文魚':['salmon','salmon'],
+    '蝦':['shrimp','udang'],'蟹':['crab','kepiting'],'蜆':['clams','kerang'],'帶子':['scallops','scallop'],
+    '魷魚':['squid','cumi-cumi'],'墨魚':['cuttlefish','sotong'],'鮑魚':['abalone','abalone'],
+    '蠔':['oysters','tiram'],'龍蝦':['lobster','lobster'],'青口':['mussels','kerang hijau'],
+    '菜心':['choy sum','sawi hijau'],'白菜':['Chinese cabbage','sawi putih'],'生菜':['lettuce','selada'],
+    '菠菜':['spinach','bayam'],'西蘭花':['broccoli','brokoli'],'椰菜花':['cauliflower','kembang kol'],
+    '椰菜':['cabbage','kubis'],'青瓜':['cucumber','mentimun'],'翠玉瓜':['zucchini','zukini'],
+    '冬瓜':['winter melon','labu air'],'南瓜':['pumpkin','labu kuning'],'苦瓜':['bitter melon','pare'],
+    '絲瓜':['luffa','oyong'],'節瓜':['hairy gourd','labu berbulu'],'茄子':['eggplant','terong'],
+    '番茄':['tomatoes','tomat'],'薯仔':['potatoes','kentang'],'番薯':['sweet potatoes','ubi jalar'],
+    '芋頭':['taro','talas'],'蘿蔔':['white radish','lobak'],'紅蘿蔔':['carrots','wortel'],
+    '洋蔥':['onions','bawang bombai'],'蔥':['spring onions','daun bawang'],'薑':['ginger','jahe'],
+    '蒜':['garlic','bawang putih'],'蒜頭':['garlic','bawang putih'],'辣椒':['chilies','cabai'],
+    '青椒':['green peppers','paprika hijau'],'紅椒':['red peppers','paprika merah'],
+    '粟米':['corn','jagung'],'玉米':['corn','jagung'],'豆角':['long beans','kacang panjang'],
+    '四季豆':['green beans','buncis'],'荷蘭豆':['snow peas','kacang kapri'],
+    '蘑菇':['mushrooms','jamur'],'冬菇':['shiitake mushrooms','jamur shiitake'],
+    '金菇':['enoki mushrooms','jamur enoki'],'木耳':['wood ear mushrooms','jamur kuping'],
+    '蓮藕':['lotus root','akar teratai'],'馬蹄':['water chestnuts','kastanye air'],
+    '芫荽':['coriander','daun ketumbar'],'西芹':['celery','seledri'],'韭菜':['chives','kucai'],
+    '芽菜':['bean sprouts','tauge'],'蘋果':['apples','apel'],'橙':['oranges','jeruk'],
+    '香蕉':['bananas','pisang'],'梨':['pears','pir'],'提子':['grapes','anggur'],
+    '士多啤梨':['strawberries','stroberi'],'藍莓':['blueberries','blueberry'],
+    '芒果':['mangoes','mangga'],'西瓜':['watermelon','semangka'],'菠蘿':['pineapple','nanas'],
+    '檸檬':['lemons','lemon'],'青檸':['limes','jeruk nipis'],'牛油果':['avocado','alpukat'],
+    '木瓜':['papaya','pepaya'],'火龍果':['dragon fruit','buah naga'],'奇異果':['kiwi','kiwi'],
+    '白米':['rice','beras'],'米':['rice','beras'],'糯米':['glutinous rice','beras ketan'],
+    '麵':['noodles','mie'],'意粉':['spaghetti','spageti'],'米粉':['rice vermicelli','bihun'],
+    '河粉':['flat rice noodles','kwetiau'],'烏冬':['udon','udon'],'麵包':['bread','roti'],
+    '餅乾':['biscuits','biskuit'],'湯圓':['glutinous rice balls','bola ketan'],
+    '餃子':['dumplings','pangsit'],'雲吞':['wontons','pangsit'],'臘腸':['Chinese sausage','sosis babi kering'],
+    '臘肉':['cured pork','daging babi awet'],'火腿':['ham','ham'],'午餐肉':['luncheon meat','daging kaleng'],
+    '紙巾':['tissues','tisu'],'廁紙':['toilet paper','tisu toilet'],'濕紙巾':['wet wipes','tisu basah'],
+    '廚房紙':['kitchen paper','tisu dapur'],'垃圾袋':['garbage bags','kantong sampah'],
+    '保鮮紙':['cling film','plastik wrap'],'錫紙':['aluminium foil','aluminium foil'],
+    '牛油紙':['baking paper','kertas roti'],'洗潔精':['dishwashing liquid','sabun cuci piring'],
+    '洗衣液':['laundry detergent','deterjen cair'],'洗衣粉':['laundry powder','deterjen bubuk'],
+    '漂白水':['bleach','pemutih'],'消毒液':['disinfectant','cairan disinfektan'],
+    '洗手液':['hand soap','sabun cuci tangan'],'沐浴露':['shower gel','sabun mandi cair'],
+    '洗頭水':['shampoo','sampo'],'牙膏':['toothpaste','pasta gigi'],'牙刷':['toothbrush','sikat gigi'],
+    '尿片':['diapers','popok'],'奶粉':['formula milk','susu formula'],'奶樽':['baby bottles','botol susu'],
+    '電池':['batteries','baterai'],'燈膽':['light bulbs','bohlam lampu'],'膠袋':['plastic bags','kantong plastik'],
+    '米酒':['rice wine','arak beras'],'啤酒':['beer','bir'],'紅酒':['red wine','anggur merah'],
+    '咖啡':['coffee','kopi'],'茶葉':['tea leaves','daun teh'],'茶包':['tea bags','kantong teh']
+  };
+  function shopDictLookup(name) {
+    if (!name) return null;
+    var raw = String(name).trim();
+    var norm = raw.replace(/[\s　]/g, '');
+    if (SHOP_DICT[norm]) return { zh: norm, en: SHOP_DICT[norm][0], id: SHOP_DICT[norm][1] };
+    // Brand prefix: 李錦記 + sauce (or Lee Kum Kee + English)
+    var brand = '';
+    var rest = norm;
+    if (rest.indexOf('李錦記') === 0) { brand = '李錦記'; rest = rest.slice(3); }
+    if (brand && SHOP_DICT[rest]) {
+      return { zh: norm, en: 'Lee Kum Kee ' + SHOP_DICT[rest][0], id: SHOP_DICT[rest][1] + ' Lee Kum Kee' };
+    }
+    // Longest dictionary key contained in the name (e.g. 蠔油510克)
+    var keys = Object.keys(SHOP_DICT).sort(function (a, b) { return b.length - a.length; });
+    for (var i = 0; i < keys.length; i++) {
+      if (norm.indexOf(keys[i]) !== -1 && norm.length - keys[i].length <= 6) {
+        var pre = norm.indexOf('李錦記') !== -1;
+        return { zh: norm,
+          en: (pre ? 'Lee Kum Kee ' : '') + SHOP_DICT[keys[i]][0],
+          id: SHOP_DICT[keys[i]][1] + (pre ? ' Lee Kum Kee' : '') };
+      }
+    }
+    // Reverse lookup when typed in English
+    var low = raw.toLowerCase();
+    for (var j = 0; j < keys.length; j++) {
+      if (SHOP_DICT[keys[j]][0].toLowerCase() === low) {
+        return { zh: keys[j], en: SHOP_DICT[keys[j]][0], id: SHOP_DICT[keys[j]][1] };
+      }
+    }
+    return null;
+  }
+  function translateShopName(name) {
+    if (state.lang === 'zh') return name;
+    var hit = shopDictLookup(name);
+    if (!hit) return name;
+    return state.lang === 'en' ? hit.en : hit.id;
+  }
+
   var CUSTOM_SHOP_KEY = '__custom_shop__';
   function customShopItems() {
     var rec = state.shoppingStates[CUSTOM_SHOP_KEY];
@@ -3243,6 +3371,7 @@ alsoFor: '亦用於：{names}',
     $('shopEditScopeLabel').textContent = t('shopScopeLabel');
     $('shopEditNote').textContent = t('shopEditNote');
     $('shopEditName').value = name || '';
+    var dl = $('shopNameList'); if (dl && !dl.children.length) dl.innerHTML = Object.keys(SHOP_DICT).map(function (k) { return '<option value="' + esc(k) + '"></option>'; }).join('');
     $('shopEditQty').value = qty || '';
     $('shopEditCat').innerHTML = SHOP_CAT_ORDER.map(function (c) {
       return '<option value="' + c + '"' + (c === cat ? ' selected' : '') + '>' + esc(t('cat_' + c)) + '</option>';
@@ -3424,13 +3553,13 @@ alsoFor: '亦用於：{names}',
       it.allCovered = coveredDates.length > 0 && !parts.length && !noQty;
       var edit = shopEditOf(it.name, it.presentScopes || selected);
       it.edit = edit;
-      it.displayName = (edit && edit.name) || it.display;
+      it.displayName = (edit && edit.name) ? translateShopName(edit.name) : it.display;
       if (edit && edit.qty !== undefined && edit.qty !== '') it.qtyText = edit.qty;
       else if (edit && edit.qty === '' && edit.name) it.qtyText = it.qtyText; // name-only edit keeps auto qty
       it.catOverride = (edit && edit.cat) || '';
     });
     customs.forEach(function (it) {
-      it.displayName = it.name;
+      it.displayName = translateShopName(it.name);
       it.qtyText = it.qty || '';
       it.sources = [];
       it.audiences = {};
