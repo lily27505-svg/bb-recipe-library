@@ -463,12 +463,14 @@
   }
   .shop-group-head .count { color: var(--muted); font-weight: 400; font-size: 0.8125rem; }
   .shop-row {
-    display: flex; align-items: center; gap: 8px;
-    padding: 7px 0; border-top: 1px solid var(--border);
+    display: flex; flex-direction: column; align-items: stretch; gap: 5px;
+    padding: 8px 0; border-top: 1px solid var(--border);
   }
-  .shop-row .grow { flex: 1; min-width: 0; font-size: 0.9375rem; }
-  .shop-row .meta { font-size: 0.75rem; color: var(--muted); }
-  .shop-jyut { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.02em; margin-top: 1px; }
+  .shop-row .grow { min-width: 0; font-size: 0.9375rem; overflow-wrap: anywhere; }
+  .shop-row .meta { font-size: 0.75rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .shop-jyut { font-size: 0.6875rem; color: var(--muted); letter-spacing: 0.02em; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .shop-actions { display: flex; gap: 6px; align-items: stretch; }
+  .shop-actions .shop-btn { flex: 1 1 0; min-height: 40px; padding: 6px 8px; }
   .shop-brand button small { display: block; font-size: 0.6875rem; color: var(--muted); letter-spacing: 0.02em; }
   .shop-row.have .grow, .shop-row.bought .grow { color: var(--muted); text-decoration: line-through; }
   .shop-btn {
@@ -665,7 +667,7 @@
   .wishlist-box h3 { font-size:1rem; margin:0 0 4px; }
   .wishlist-note { color:var(--muted); font-size:0.8125rem; margin-bottom:8px; }
   .shop-add-btn { width:100%; border:1.5px dashed var(--accent); background:#fff7ed; color:var(--accent-dark,#9a4a12); border-radius:12px; padding:12px; font-size:1rem; font-weight:700; cursor:pointer; font-family:inherit; margin:0 0 10px; min-height:48px; }
-  .shop-edit-btn { border:1px solid var(--border); background:var(--bg); border-radius:999px; width:38px; height:38px; flex:0 0 auto; cursor:pointer; font-size:0.9375rem; }
+  .shop-edit-btn { border:1px solid var(--border); background:var(--bg); border-radius:999px; width:34px; min-height:34px; flex:0 0 34px; align-self:center; cursor:pointer; font-size:0.8125rem; padding:0; }
   .shop-row .shop-btn { min-height:38px; }
   .shop-hidden-box { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:10px 14px; margin-top:10px; color:var(--muted); font-size:0.875rem; }
   .shop-hidden-row { display:flex; align-items:center; gap:8px; padding:7px 0; border-top:1px solid var(--border); }
@@ -836,7 +838,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261219-11';
+  var APP_VERSION = '20261219-14';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -4552,7 +4554,8 @@ alsoFor: '亦用於：{names}',
           }
         }
         var speakName = it.isCustom ? it.name : ((it.edit && it.edit.name) || it.name);
-        var pronBtn = '<button type="button" class="shop-edit-btn" aria-label="' + esc(t('pronounce')) + '" data-shop-pron="' + esc(speakName) + '">🔊</button>';
+        // 🔊 pronounce lives in the ingredient popup only (tap the name);
+        // shopping row keeps just ✏️ + state buttons to stay uncluttered.
         var editBtn = it.isCustom
           ? '<button type="button" class="shop-edit-btn" aria-label="' + esc(t('editShopItem')) + '" data-shop-edit-custom="' + esc(it.id) + '">✏️</button>'
           : '<button type="button" class="shop-edit-btn" aria-label="' + esc(t('editShopItem')) + '" data-shop-edit="' + esc(it.name) + '">✏️</button>';
@@ -4561,15 +4564,15 @@ alsoFor: '亦用於：{names}',
             '<button type="button" class="shop-btn' + (st === '已購' ? ' on-bought' : '') + '" data-custom-set="已購" data-custom-id="' + esc(it.id) + '">' + esc(t('stateBought')) + '</button>'
           : '<button type="button" class="shop-btn' + (st === '已有' ? ' on-have' : '') + '" data-shop-set="已有" data-shop-name="' + esc(it.name) + '">' + esc(t('stateHave')) + '</button>' +
             '<button type="button" class="shop-btn' + (st === '已購' || it.allCovered ? ' on-bought' : '') + '" data-shop-set="已購" data-shop-name="' + esc(it.name) + '">' + esc(t('stateBought')) + '</button>';
-        var jyut = jyutpingOf(speakName);
-        var jyutLine = jyut ? '<div class="shop-jyut">' +
-          (state.lang !== 'zh' && /[\u4e00-\u9fff]/.test(speakName) && it.displayName !== speakName
-            ? esc(speakName) + ' · ' : '') + esc(jyut) + '</div>' : '';
+        // Jyutping hidden in list (tap name -> ingredient popup shows it);
+        // non-Chinese UI still shows the Chinese name on one small line.
+        var zhLine = (state.lang !== 'zh' && /[\u4e00-\u9fff]/.test(speakName) && it.displayName !== speakName)
+          ? '<div class="shop-jyut">' + esc(speakName) + '</div>' : '';
         return '<div class="shop-row' + cls + '">' +
           '<div class="grow" data-ing-pop="' + esc(speakName) + '">' + esc(it.displayName) +
-          (it.qtyText ? ' <span class="qty">' + esc(it.qtyText) + '</span>' : '') + jyutLine +
-          (meta ? '<div class="meta">' + esc(meta) + '</div>' : '') + '</div>' +
-          pronBtn + editBtn + stateBtns + '</div>';
+          (it.qtyText ? ' <span class="qty">' + esc(it.qtyText) + '</span>' : '') + zhLine +
+          (meta ? '<div class="meta" title="' + esc(meta) + '">' + esc(meta) + '</div>' : '') + '</div>' +
+          '<div class="shop-actions">' + editBtn + stateBtns + '</div></div>';
       }).join('');
       return '<div class="shop-group">' + head + rows + '</div>';
     }).join('') + hiddenHtml;
@@ -4586,9 +4589,6 @@ alsoFor: '亦用於：{names}',
     });
     shopEl.querySelectorAll('[data-ing-pop]').forEach(function (el) {
       el.addEventListener('click', function () { openIngredientPop(el.dataset.ingPop); });
-    });
-    shopEl.querySelectorAll('[data-shop-pron]').forEach(function (b) {
-      b.addEventListener('click', function (ev) { ev.stopPropagation(); speakCantonese(b.dataset.shopPron); });
     });
     shopEl.querySelectorAll('[data-shop-group]').forEach(function (h) {
       h.addEventListener('click', function () {
