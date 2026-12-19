@@ -838,7 +838,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261219-17';
+  var APP_VERSION = '20261219-18';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -4005,10 +4005,10 @@ alsoFor: '亦用於：{names}',
           id: SHOP_DICT[keys[i]][1] + (pre ? ' Lee Kum Kee' : '') };
       }
     }
-    // Reverse lookup when typed in English
+    // Reverse lookup when typed/picked in English or Indonesian
     var low = raw.toLowerCase();
     for (var j = 0; j < keys.length; j++) {
-      if (SHOP_DICT[keys[j]][0].toLowerCase() === low) {
+      if (SHOP_DICT[keys[j]][0].toLowerCase() === low || SHOP_DICT[keys[j]][1].toLowerCase() === low) {
         return { zh: keys[j], en: SHOP_DICT[keys[j]][0], id: SHOP_DICT[keys[j]][1] };
       }
     }
@@ -4019,6 +4019,12 @@ alsoFor: '亦用於：{names}',
     var hit = shopDictLookup(name);
     if (!hit) return name;
     return state.lang === 'en' ? hit.en : hit.id;
+  }
+  // Dictionary name as shown in the current UI language, for
+  // search suggestions: EN/ID users pick from EN/ID names, not Chinese.
+  function shopNameInLang(zh) {
+    if (state.lang === 'zh' || !SHOP_DICT[zh]) return zh;
+    return state.lang === 'en' ? SHOP_DICT[zh][0] : SHOP_DICT[zh][1];
   }
 
   // Fuzzy suggestion for typos / informal names. Never auto-applied:
@@ -4087,13 +4093,15 @@ alsoFor: '亦用於：{names}',
     var name = $('shopEditName').value.trim();
     var suggest = (name && name !== shopFuzzyDismissedFor) ? shopFuzzySuggest(name) : null;
     if (!suggest) { box.hidden = true; box.innerHTML = ''; return null; }
-    box.innerHTML = '<div>' + esc(t('shopFuzzyAsk').replace('{name}', suggest)) + '</div>' +
+    var shown = shopNameInLang(suggest.replace(/^李錦記/, ''));
+    if (suggest.indexOf('李錦記') === 0 && state.lang !== 'zh') shown = 'Lee Kum Kee ' + shown;
+    box.innerHTML = '<div>' + esc(t('shopFuzzyAsk').replace('{name}', shown)) + '</div>' +
       '<div class="shop-fuzzy-btns">' +
-      '<button type="button" class="primary" id="shopFuzzyUse">' + esc(t('shopFuzzyUse').replace('{name}', suggest)) + '</button>' +
+      '<button type="button" class="primary" id="shopFuzzyUse">' + esc(t('shopFuzzyUse').replace('{name}', shown)) + '</button>' +
       '<button type="button" id="shopFuzzyKeep">' + esc(t('shopFuzzyKeep')) + '</button></div>';
     box.hidden = false;
     $('shopFuzzyUse').addEventListener('click', function () {
-      $('shopEditName').value = suggest;
+      $('shopEditName').value = shown;
       shopFuzzyDismissedFor = '';
       renderShopFuzzy();
       $('shopEditQty').focus();
@@ -4115,8 +4123,11 @@ alsoFor: '亦用於：{names}',
     '麻油','雞粉'];
   function lkkSauceMatches(rest) {
     if (!rest) return LKK_SAUCES.slice();
+    var lowRest = rest.toLowerCase();
     return LKK_SAUCES.filter(function (sauce) {
       if (sauce.indexOf(rest) !== -1) return true;
+      if (SHOP_DICT[sauce] && (SHOP_DICT[sauce][0].toLowerCase().replace(/\s/g,'').indexOf(lowRest) !== -1 ||
+          SHOP_DICT[sauce][1].toLowerCase().replace(/\s/g,'').indexOf(lowRest) !== -1)) return true;
       return Object.keys(SHOP_ALIASES).some(function (alias) {
         return SHOP_ALIASES[alias] === sauce && alias.indexOf(rest) !== -1;
       });
@@ -4136,8 +4147,9 @@ alsoFor: '亦用於：{names}',
     if (!sauces.length) { box.hidden = true; box.innerHTML = ''; return null; }
     box.innerHTML = '<div>' + esc(t('shopBrandPick')) + '</div>' +
       '<div class="shop-brand-chips">' + sauces.map(function (sauce) {
-        var sj = jyutpingOf(sauce);
-        return '<button type="button" data-lkk-sauce="' + esc(sauce) + '">' + esc(sauce) +
+        var label = shopNameInLang(sauce);
+        var sj = state.lang === 'zh' ? jyutpingOf(sauce) : '';
+        return '<button type="button" data-lkk-sauce="' + esc(label) + '">' + esc(label) +
           (sj ? '<small>' + esc(sj) + '</small>' : '') + '</button>';
       }).join('') + '</div>';
     box.hidden = false;
@@ -4292,7 +4304,13 @@ alsoFor: '亦用於：{names}',
     $('shopEditScopeLabel').textContent = t('shopScopeLabel');
     $('shopEditNote').textContent = t('shopEditNote');
     $('shopEditName').value = name || '';
-    var dl = $('shopNameList'); if (dl && !dl.children.length) dl.innerHTML = Object.keys(SHOP_DICT).map(function (k) { return '<option value="' + esc(k) + '"></option>'; }).join('');
+    var dl = $('shopNameList');
+    if (dl) {
+      var seen = {};
+      dl.innerHTML = Object.keys(SHOP_DICT).map(function (k) { return shopNameInLang(k); })
+        .filter(function (v) { if (!v || seen[v]) return false; seen[v] = 1; return true; })
+        .map(function (v) { return '<option value="' + esc(v) + '"></option>'; }).join('');
+    }
     $('shopEditQty').value = qty || '';
     $('shopEditCat').innerHTML = SHOP_CAT_ORDER.map(function (c) {
       return '<option value="' + c + '"' + (c === cat ? ' selected' : '') + '>' + esc(t('cat_' + c)) + '</option>';
@@ -5097,7 +5115,13 @@ alsoFor: '亦用於：{names}',
   $('shopEditRestore').addEventListener('click', restoreShopAuto);
   $('shopEditBackdrop').addEventListener('click', function (ev) { if (ev.target === $('shopEditBackdrop')) closeShopEdit(); });
   $('shopEditName').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') submitShopEdit(); });
-  $('shopEditName').addEventListener('input', function () { renderShopBrandPicker(); renderShopFuzzy(); });
+  $('shopEditName').addEventListener('input', function () {
+    renderShopBrandPicker(); renderShopFuzzy();
+    // Picked a suggestion (any language): set its category from the
+    // Chinese dictionary name so EN/ID picks don't land in "other".
+    var hit = shopDictLookup($('shopEditName').value.trim());
+    if (hit) $('shopEditCat').value = shopCategory(hit.zh);
+  });
   $('shopEditName').addEventListener('blur', renderShopFuzzy);
   $('planModalOk').addEventListener('click', submitPlanModal);
   $('planModalBackdrop').addEventListener('click', function (ev) {
