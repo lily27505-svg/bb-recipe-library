@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="dns-prefetch" href="https://script.google.com">
 <title>食譜庫</title>
@@ -27,7 +27,7 @@
     background: var(--bg);
     color: var(--text);
     line-height: 1.6;
-    padding-bottom: 40px;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
   }
   header.sticky {
     position: sticky;
@@ -575,16 +575,21 @@
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
     display: flex; background: #fff; border-top: 1px solid var(--border);
     box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+    height: calc(76px + env(safe-area-inset-bottom));
     padding-bottom: env(safe-area-inset-bottom);
+    transform: translate3d(0,0,0); -webkit-transform: translate3d(0,0,0);
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    will-change: transform; contain: layout paint;
   }
   .bottom-nav button {
     flex: 1; border: none; background: none; cursor: pointer;
     font-family: inherit; color: var(--muted);
-    padding: 12px 2px 12px; font-size: 0.75rem; line-height: 1.25;
+    padding: 8px 2px 6px; font-size: 0.75rem; line-height: 1.25; height: 76px; min-width: 0; overflow: hidden;
     display: flex; flex-direction: column; align-items: center; gap: 1px;
-    position: relative; min-height: 76px;
+    position: relative;
   }
-  .bottom-nav button .nav-icon { font-size: 1.5rem; line-height: 1.15; }
+  .bottom-nav button .nav-icon { font-size: 1.5rem; line-height: 1.15; height: 30px; flex: 0 0 30px; }
+  .bottom-nav button .nav-label { height: 18px; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .bottom-nav button.active { color: var(--accent-dark); font-weight: 700; }
   .bottom-nav button.active::before {
     content: ''; position: absolute; top: 0; left: 22%; right: 22%;
@@ -618,7 +623,7 @@
   }
   /* New-version banner (EN + ID for Tini) */
   .update-banner {
-    position: fixed; left: 12px; right: 12px; bottom: 72px; z-index: 46;
+    position: fixed; left: 12px; right: 12px; bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 46;
     background: #2b2118; color: #fff; border-radius: 12px;
     padding: 12px 14px; display: flex; align-items: center; gap: 10px;
     font-size: 0.875rem; box-shadow: 0 6px 20px rgba(0,0,0,0.25);
@@ -645,6 +650,11 @@
     background: var(--accent); color: #fff; font-weight: 700;
     padding: 9px 16px; font-size: 0.875rem; font-family: inherit;
   }
+  .wishlist-btn { flex: 1 1 40%; border: 1.5px solid var(--accent); color: var(--accent-dark); background: #fff7ed; border-radius: 999px; padding: 9px 10px; font-size: 0.9375rem; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap; min-height: 44px; }
+  .wishlist-btn.on { background: #ffe4c7; }
+  .wishlist-box { background:#fff7ed; border:1.5px dashed var(--accent); border-radius:14px; padding:12px; margin:10px 0 14px; }
+  .wishlist-box h3 { font-size:1rem; margin:0 0 4px; }
+  .wishlist-note { color:var(--muted); font-size:0.8125rem; margin-bottom:8px; }
   .shop-add-btn { width:100%; border:1.5px dashed var(--accent); background:#fff7ed; color:var(--accent-dark,#9a4a12); border-radius:12px; padding:12px; font-size:1rem; font-weight:700; cursor:pointer; font-family:inherit; margin:0 0 10px; min-height:48px; }
   .shop-edit-btn { border:1px solid var(--border); background:var(--bg); border-radius:999px; width:38px; height:38px; flex:0 0 auto; cursor:pointer; font-size:0.9375rem; }
   .shop-row .shop-btn { min-height:38px; }
@@ -722,6 +732,7 @@
   </section>
   <section class="plan-section" id="planSection" hidden>
     <h2 id="planTitle"></h2>
+    <div id="wishlistBox"></div>
     <div class="shop-scopes" id="planScopes"></div>
     <div id="planList"></div>
   </section>
@@ -816,7 +827,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261219-4';
+  var APP_VERSION = '20261219-5';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -888,7 +899,7 @@
       viewRecipes: '食譜',
       viewPlan: '計劃',
       viewShopping: '購物清單',
-      addToPlan: '加入計劃',
+      addToPlan: '加入計劃', addWishlist: '⭐ 想試', inWishlist: '⭐ 已想試', wishlistTitle: '⭐ 想試清單', wishlistNote: '未入計劃，唔會入購物清單。搬去本週或揀日子，先正式加入計劃。', wishlistEmpty: '未有想試嘅餸。去食譜卡撳「想試」啦。', moveToPlan: '搬入計劃',
       planTitle: '食飯計劃',
       shoppingTitle: '購物清單（自動計）',
       thisWeek: '本週想試（未編日子）',
@@ -1003,7 +1014,7 @@ alsoFor: '亦用於：{names}',
       viewRecipes: 'Recipes',
       viewPlan: 'Plan',
       viewShopping: 'Shopping',
-      addToPlan: '+ Plan',
+      addToPlan: '+ Plan', addWishlist: '⭐ Want to try', inWishlist: '⭐ Saved', wishlistTitle: '⭐ Want to try', wishlistNote: 'Not in the plan yet, so not in the shopping list. Move to this week or pick a date to add it to the plan.', wishlistEmpty: 'Nothing saved yet. Tap Want to try on a recipe.', moveToPlan: 'Move to plan',
       planTitle: 'Meal plan',
       shoppingTitle: 'Shopping list (auto)',
       thisWeek: 'Want to try this week (no date yet)',
@@ -1118,7 +1129,7 @@ alsoFor: '亦用於：{names}',
       viewRecipes: 'Resep',
       viewPlan: 'Rencana',
       viewShopping: 'Belanja',
-      addToPlan: '+ Rencana',
+      addToPlan: '+ Rencana', addWishlist: '⭐ Mau coba', inWishlist: '⭐ Tersimpan', wishlistTitle: '⭐ Mau coba', wishlistNote: 'Belum masuk rencana, jadi belum masuk daftar belanja. Pindahkan ke minggu ini atau pilih tanggal untuk masuk rencana.', wishlistEmpty: 'Belum ada yang disimpan. Ketuk Mau coba pada resep.', moveToPlan: 'Pindah ke rencana',
       planTitle: 'Rencana makan',
       shoppingTitle: 'Daftar belanja (otomatis)',
       thisWeek: 'Mau coba minggu ini (belum ada tanggal)',
@@ -1694,6 +1705,8 @@ alsoFor: '亦用於：{names}',
           '<span>' + esc(t('servingsN').replace('{n}', cs)) + '</span>' +
           '<button type="button" class="mini-btn" data-card-serv="1" data-recipe="' + esc(name) + '">＋</button></span>';
       }
+      var inWish = !!wishlistItem(name);
+      html += '<button type="button" class="wishlist-btn' + (inWish ? ' on' : '') + '" data-wishlist="' + esc(name) + '" aria-pressed="' + (inWish ? 'true' : 'false') + '">' + esc(inWish ? t('inWishlist') : t('addWishlist')) + '</button>';
       html += '<button type="button" class="add-plan-btn" data-recipe="' + esc(name) + '">' + esc(t('addToPlan')) + '</button>';
       if (orig) {
         html += '<a class="orig-btn" href="' + esc(orig) + '" target="_blank" rel="noopener">' + esc(t('original')) + ' ↗</a>';
@@ -1754,6 +1767,9 @@ alsoFor: '亦用於：{names}',
       });
     });
 
+    wrap.querySelectorAll('[data-wishlist]').forEach(function (btn) {
+      btn.addEventListener('click', function () { onToggleWishlist(btn.dataset.wishlist); });
+    });
     wrap.querySelectorAll('.add-plan-btn').forEach(function (btn) {
       btn.addEventListener('click', function () { onAddToPlan(btn.dataset.recipe); });
     });
@@ -2318,6 +2334,35 @@ alsoFor: '亦用於：{names}',
     return code === 'mama' ? t('personMama') : t('personTini');
   }
 
+  var WISHLIST_DATE = 'wishlist';
+  function isWishlist(p) { return p && p.date === WISHLIST_DATE; }
+  function wishlistItem(name) { return state.plan.find(function (p) { return p.recipe === name && isWishlist(p); }); }
+  var wishlistInFlight = {};
+  function onToggleWishlist(name) {
+    var recipe = recipeByName(name); if (!recipe || wishlistInFlight[name]) return;
+    wishlistInFlight[name] = true;
+    var existing = wishlistItem(name);
+    if (existing) {
+      state.plan = state.plan.filter(function (p) { return p !== existing; });
+      render(); renderPlan();
+      bridgeGet('removePlan', { recipe: name, date: WISHLIST_DATE, person: state.person }).then(function (d) {
+        if (!d || !d.ok) throw new Error('bridge not ok');
+      }).catch(function () { state.plan.push(existing); render(); renderPlan(); })
+      .then(function () { delete wishlistInFlight[name]; });
+    } else {
+      var isBB = (recipe['對象'] || 'BB') === 'BB';
+      var item = { date: WISHLIST_DATE, recipe: recipe['中文名'], audience: recipe['對象'] || 'BB',
+        person: state.person, status: '想試',
+        servings: isBB ? 1 : (state.cardServings[name] || parseInt(recipe['人數基準'], 10) || 3) };
+      state.plan.push(item); render(); renderPlan();
+      bridgeGet('addPlan', item).then(function (d) {
+        if (!d || !d.ok) throw new Error('bridge not ok');
+      }).catch(function () {
+        state.plan = state.plan.filter(function (p) { return p !== item; }); render(); renderPlan();
+      }).then(function () { delete wishlistInFlight[name]; });
+    }
+  }
+
   var planModalRecipe = null;
   var planModalServings = 3;
   var planDiners = parseInt(localStorage.getItem('bbDiners'), 10) || 3;
@@ -2527,7 +2572,7 @@ alsoFor: '亦用於：{names}',
     var sug = suggestedServings(recipe, date);
     planModalServings = sug.servings;
     updateServVal();
-    var dup = state.plan.some(function (p) {
+    var dup = state.plan.some(function (p) { if (isWishlist(p)) return false;
       return p.recipe === recipe['中文名'] && (p.date || '') === date;
     });
     var warn = $('planWarn');
@@ -2669,6 +2714,7 @@ alsoFor: '亦用於：{names}',
     // same chips as the shopping list so a long plan stays readable.
     var allPlanScopes = [];
     state.plan.forEach(function (p) {
+      if (isWishlist(p)) return;
       var key = p.date || '';
       if (allPlanScopes.indexOf(key) === -1) allPlanScopes.push(key);
     });
@@ -2690,8 +2736,12 @@ alsoFor: '亦用於：{names}',
         renderPlan();
       });
     });
+    var wishItems = state.plan.filter(isWishlist);
+    $('wishlistBox').innerHTML = '<div class="wishlist-box"><h3>' + esc(t('wishlistTitle')) + ' (' + wishItems.length + ')</h3>' +
+      '<div class="wishlist-note">' + esc(t('wishlistNote')) + '</div>' +
+      (wishItems.length ? wishItems.map(planItemHtml).join('') : '<div class="plan-empty">' + esc(t('wishlistEmpty')) + '</div>') + '</div>';
     var visiblePlan = state.plan.filter(function (p) {
-      return planSelected.indexOf(p.date || '') !== -1;
+      return !isWishlist(p) && planSelected.indexOf(p.date || '') !== -1;
     });
     var html = overdueHtml();
     if (!visiblePlan.length) {
@@ -2720,40 +2770,41 @@ alsoFor: '亦用於：{names}',
     }
     listEl.innerHTML = html;
     bindOverdueButtons(listEl);
-    listEl.querySelectorAll('[data-plan-cooked]').forEach(function (b) {
+    var wishEl = $('wishlistBox');
+    [listEl, wishEl].forEach(function (root) { root.querySelectorAll('[data-plan-cooked]').forEach(function (b) {
       b.addEventListener('click', function () {
         onPlanStatus(b.dataset.recipe, b.dataset.date, b.dataset.planCooked === '1' ? '想試' : '煮咗');
       });
-    });
-    listEl.querySelectorAll('[data-plan-detail]').forEach(function (b) {
+    }); });
+    [listEl, wishEl].forEach(function (root) { root.querySelectorAll('[data-plan-detail]').forEach(function (b) {
       b.addEventListener('click', function () {
         openDetail(b.dataset.planDetail, parseInt(b.dataset.servings, 10) || null);
       });
-    });
-    listEl.querySelectorAll('[data-plan-remove]').forEach(function (b) {
+    }); });
+    [listEl, wishEl].forEach(function (root) { root.querySelectorAll('[data-plan-remove]').forEach(function (b) {
       b.addEventListener('click', function () {
         onPlanRemove(b.dataset.recipe, b.dataset.date);
       });
-    });
-    listEl.querySelectorAll('[data-plan-move]').forEach(function (b) {
+    }); });
+    [listEl, wishEl].forEach(function (root) { root.querySelectorAll('[data-plan-move]').forEach(function (b) {
       b.addEventListener('click', function () {
         var row = $('planMoveRow' + b.dataset.planMove);
         if (row) row.hidden = !row.hidden;
       });
-    });
-    listEl.querySelectorAll('[data-plan-move-confirm]').forEach(function (b) {
+    }); });
+    [listEl, wishEl].forEach(function (root) { root.querySelectorAll('[data-plan-move-confirm]').forEach(function (b) {
       b.addEventListener('click', function () {
         var item = state.plan[parseInt(b.dataset.planMoveConfirm, 10)];
         var input = $('planMoveDate' + b.dataset.planMoveConfirm);
         if (item && input && input.value) movePlanItem(item, input.value);
       });
-    });
-    listEl.querySelectorAll('[data-plan-move-to]').forEach(function (b) {
+    }); });
+    [listEl, wishEl].forEach(function (root) { root.querySelectorAll('[data-plan-move-to]').forEach(function (b) {
       b.addEventListener('click', function () {
         var item = state.plan[parseInt(b.dataset.planMoveIdx, 10)];
         if (item) movePlanItem(item, b.dataset.planMoveTo === '__WEEK__' ? mondayKey() : b.dataset.planMoveTo);
       });
-    });
+    }); });
     renderShopping(shopEl);
     updateNavBadges();
   }
@@ -2761,7 +2812,7 @@ alsoFor: '亦用於：{names}',
   // Pending counts on the bottom nav: uncooked plan dishes, and
   // shopping ingredients not yet marked have-it/bought.
   function updateNavBadges() {
-    var planN = state.plan.filter(function (p) { return p.status !== '煮咗'; }).length;
+    var planN = state.plan.filter(function (p) { return p.status !== '煮咗' && !isWishlist(p); }).length;
     var shopN = 0;
     try {
       shopN = computeShopping().filter(function (it) {
@@ -2913,17 +2964,18 @@ alsoFor: '亦用於：{names}',
     if (p.person) meta.push(t('suggestedBy').replace('{person}', personName(p.person)));
     var idx = state.plan.indexOf(p);
     var cur = p.date || '';
+    var wish = isWishlist(p);
     var moveBtns = '';
     if (normDateKey(cur) !== mondayKey()) moveBtns += '<button type="button" class="mini-btn" data-plan-move-to="__WEEK__" data-plan-move-idx="' + idx + '">' + esc(t('moveThisWeek')) + '</button>';
-    if (cur !== 'later') moveBtns += '<button type="button" class="mini-btn" data-plan-move-to="later" data-plan-move-idx="' + idx + '">' + esc(t('moveLater')) + '</button>';
+    if (!wish && cur !== 'later') moveBtns += '<button type="button" class="mini-btn" data-plan-move-to="later" data-plan-move-idx="' + idx + '">' + esc(t('moveLater')) + '</button>';
     return '<div class="plan-item' + (done ? ' done' : '') + '">' +
       '<div class="grow"><div class="name" data-plan-detail="' + esc(p.recipe) +
       '" data-servings="' + esc(p.servings || '') + '">' + esc(displayName) + ' ›</div>' +
       '<div class="meta">' + esc(meta.join(' · ')) + '</div></div>' +
-      '<button type="button" class="mini-btn" data-plan-move="' + idx + '">' + esc(t('movePlan')) + '</button>' +
-      '<button type="button" class="mini-btn' + (done ? ' on' : '') + '" data-plan-cooked="' + (done ? '1' : '0') +
+      '<button type="button" class="mini-btn" data-plan-move="' + idx + '">' + esc(wish ? t('moveToPlan') : t('movePlan')) + '</button>' +
+      (wish ? '' : '<button type="button" class="mini-btn' + (done ? ' on' : '') + '" data-plan-cooked="' + (done ? '1' : '0') +
       '" data-recipe="' + esc(p.recipe) + '" data-date="' + esc(p.date || '') + '">' +
-      esc(done ? t('cookedPlan') : t('undoCookedPlan')) + '</button>' +
+      esc(done ? t('cookedPlan') : t('undoCookedPlan')) + '</button>') +
       '<button type="button" class="mini-btn" data-plan-remove="1" data-recipe="' + esc(p.recipe) +
       '" data-date="' + esc(p.date || '') + '" aria-label="' + esc(t('removeItem')) + '">✕</button>' +
       '<div class="plan-move-row" id="planMoveRow' + idx + '" hidden>' +
@@ -3200,7 +3252,509 @@ alsoFor: '亦用於：{names}',
     '尿片':['diapers','popok'],'奶粉':['formula milk','susu formula'],'奶樽':['baby bottles','botol susu'],
     '電池':['batteries','baterai'],'燈膽':['light bulbs','bohlam lampu'],'膠袋':['plastic bags','kantong plastik'],
     '米酒':['rice wine','arak beras'],'啤酒':['beer','bir'],'紅酒':['red wine','anggur merah'],
-    '咖啡':['coffee','kopi'],'茶葉':['tea leaves','daun teh'],'茶包':['tea bags','kantong teh']
+    '咖啡':['coffee','kopi'],'茶葉':['tea leaves','daun teh'],'茶包':['tea bags','kantong teh'],
+    // FEHD market booklet text (Chinese/English/Indonesian), no images
+    "唐芹":["Chinese celery","Seledri cina"],
+    "天津菜":["Tientsin cabbage","Kol Tientsin"],
+    "娃娃菜":["Mini Tientsin cabbage","Kol Tientsin mini"],
+    "小棠菜":["Green Chinese cabbage","Kol"],
+    "西洋菜":["Watercress","Selada"],
+    "枸杞葉":["Matrimony vine","Goji berry"],
+    "豆苗":["Pea shoot","Tunas kacang"],
+    "油麥菜":["Indian lettuce","Kol India"],
+    "芥菜":["Mustard leaf","Sawi hijau"],
+    "芥蘭":["Chinese kale","Kol cina"],
+    "羽衣甘藍":["Curlykale","Kale"],
+    "珍珠菜":["White mugwort","Daun ketumbar"],
+    "皇帝菜":["Emperorvegetable","Sayuran kaisar"],
+    "茼蒿":["Garlandchrysanthemum","Garland chrysanthemum"],
+    "莧菜":["Chinese spinach","Bayam cina"],
+    "馬菜":["Wild amaranth","Bayam Bali"],
+    "通菜":["Water spinach","Kangkung"],
+    "潺菜":["Indian spinach","Bayam"],
+    "塔菜":["Chinese flat cabbage","Sawipagoda"],
+    "唐生菜":["Chinese lettuce","Selada cina/Causim"],
+    "西生菜":["Iceberg lettuce","Seladaair"],
+    "韭菜花":["Bud chive","Kembang bawang"],
+    "佛手瓜":["Chayote","Labu siam"],
+    "老黃瓜":["Yellowcucumber","Timun kuning"],
+    "矮瓜":["Eggplant","Terong ungu"],
+    "青毛豆":["Green soybean","Kacang kedelai hijau"],
+    "豌豆":["Garden pea","Kapri"],
+    "甜豆":["Sweet pea","Kapri manis"],
+    "鮮冬菇":["Fresh Shitakemushroom","Jamur shiitake segar"],
+    "秀珍菇":["Small oystermushroom","Jamur tiram"],
+    "草菇":["Strawmushroom","Jamur merang"],
+    "茶樹菇":["Tea tree mushroom","Shimejo"],
+    "鮑魚菇":["Abalonemushroom","Jamur abalone"],
+    "雞腿菇":["Shaggy mane","Jamur rambut kusut"],
+    "竹筍":["Bamboo shoot","Rebung"],
+    "蘆筍":["Asparagus","Asparagus"],
+    "珍珠筍":["Baby corn","Jagungmuda/Putren"],
+    "沙葛":["Yam bean","Biji ubi"],
+    "粉葛":["Kudzu","Kudzu"],
+    "牛蒡":["Burdock","Ketela Jepang"],
+    "馬鈴薯":["Potato","Kentang"],
+    "百合":["Lily bulb","Sayur bakung"],
+    "紅菜頭":["Beetroot","Gulabit"],
+    "蔥頭":["Shallot bulb","Bawangmerah"],
+    "京蔥":["Green scallion","Bawang hijau"],
+    "指天椒":["Chili pepper","Cabe rawit"],
+    "紅尖椒":["Red hot pepper","Cabe merah"],
+    "青尖椒":["Green hot pepper","Cabe hijau"],
+    "燈籠椒":["Sweetpepper","Merica manis"],
+    "韭黃":["Blanching chive","Kucai"],
+    "栗子":["Chestmut","kacang mete"],
+    "竹蔗":["Sugar cane","Tebu"],
+    "茅根":["India Perotis","Perotis"],
+    "香茅":["Lemon grass","Sereh"],
+    "臭草":["Commonrue","(Halamang biyaya)"],
+    "羅勒":["Basil","Kemangi"],
+    "荷葉":["Lotus leaf","Daun lotus"],
+    "薄荷葉":["Mintleaf","Daun mint"],
+    "西洋菜乾":["Europeanleek","Bawang perai"],
+    "檸葉":["Lemon leaf","Daun jeruk"],
+    "蘆薈":["Aloe","Lidah buaya"],
+    "木薯":["Cassava","Singkong"],
+    "番茜":["Parsley","Peterseli"],
+    "菱角":["Water caltrop","Purun tikus"],
+    "芋絲":["Konjac noodles","Mi konyaku"],
+    "香草":["Vanilla","Vanila"],
+    "月桂葉":["Bay leaf","Daun salam"],
+    "肉桂":["Cinnamon","Kayu manis"],
+    "枇杷葉":["Loquat leaf","Daun biwa"],
+    "龍脷葉":["Dragon's tongue leaf","Daun lire"],
+    "紫蘇葉":["Perilla leaf","Daun shiso"],
+    "豬𦟌":["Pork shin","Betis babi"],
+    "梅頭":["Pork collar butt","Belungkang babi"],
+    "瘦肉":["Lean pork","Daging babi tipis"],
+    "豬扒":["Pork chop","Babi potongan"],
+    "豬柳":["Pork tenderloin","Tenderloin"],
+    "豬腩肉":["Pork belly","Perut babi"],
+    "豬肋骨":["Porkrib","Igababi"],
+    "腩排":["Porkloinrib","Daging iga"],
+    "豬上肉":["Porkshoulder","Punggung babi"],
+    "豬骨":["Porkbone","Tulang babi"],
+    "豬手":["Pighock","Kaki babi bagian atas"],
+    "豬脚":["Pig feet","Kakibabi"],
+    "豬舌":["Pig tongue","Lidah babi"],
+    "豬耳":["Pig ear","Kuping babi"],
+    "豬尾":["Pig tail","Ekorbabi"],
+    "豬橫脷":["Pig spleen","Pig spleen"],
+    "豬軟骨":["Pork cartilage","Tulang rawan babi"],
+    "豬腦":["Pig brain","Pig brain"],
+    "豬心":["Pig heart","Jantung babi"],
+    "豬肺":["Pig lung","Pig lung"],
+    "豬肝":["Pig liver","Pigliver"],
+    "豬腰":["Pig kidney","Pig kidney"],
+    "豬肚":["Pig stomach","Pig stomach"],
+    "豬小腸":["Pig small intestine","ususbabi"],
+    "豬大腸":["Pig large intestine","Usus besar babi"],
+    "豬血":["Pig blood","Darah babi"],
+    "牛扒":["Beef steak","Steak sapi"],
+    "牛𦟌":["Beefshin","Sengkel sapi"],
+    "牛仔骨":["Vealrib","Tulang iga muda"],
+    "牛尾":["Oxtail","Buntut sapi"],
+    "牛骨":["Beef bone","Tulang sapi"],
+    "牛骨髓":["Beefbonemarrow","Tulang sumsum sapi"],
+    "牛筋":["Beeftendon","Daging paha atas"],
+    "牛肚":["Ox tripe","Babat sapi"],
+    "肥牛肉":["Marblebeef","Dagingsapimarmer"],
+    "羊腩":["Muttonflank","Pinggul kambing"],
+    "羊扒":["Mutton rack","Iga domba"],
+    "山羊肉":["Goat meat","Daging kambing"],
+    "九肚魚":["Bombay duck","Bebekbombai"],
+    "狗棍":["Lizard fish","Ikan kadal"],
+    "大頭魚":["Bighead carp","Ikan mola"],
+    "木棉":["Bigeye","Ikan mata besar"],
+    "牙帶":["Hairtail","Ikan ekor rambut"],
+    "牛鰍":["Flathead","Ikan kepala datar"],
+    "鰱魚":["Seabass","Kakap Putih"],
+    "左口":["Flounder","Ikan gelepar"],
+    "瓜子䱽":["Japanesegolden thread","Japanesegolden thread"],
+    "生魚":["Snakehead","Snakehead"],
+    "白飯魚":["Noodlefish","Ikan mie teri"],
+    "白鱔":["Japanese eel","Belut Jepang"],
+    "白䱽":["White seabream","Bream laut"],
+    "石九公":["Rockfish","Kerapu merah"],
+    "石蚌":["Star snapper","Snapper bintang"],
+    "老虎斑":["Brown-marbled grouper","Ikan grouper coklat"],
+    "杉斑":["Camouflage grouper","Grouperkamuflase"],
+    "沙鑽":["Filefish","Ikan kikir"],
+    "東星斑":["Leopard coralgrouper","Ikan kerapu merah"],
+    "沙巴龍躉":["Hybrid grouper","Kerapu hibrid"],
+    "泥鯭":["Rabbit fish","Rabbitfish"],
+    "盲鰽":["Barramundi","Barramundi"],
+    "芝麻斑":["Brown-spottedgrouper","Brown-spottedgrouper"],
+    "青衣":["Blackspottuskfish","Ikan napoleon"],
+    "青斑":["Orange-spottedgrouper","Ikan kerapu tutul"],
+    "紅衫":["Golden thread","Golden thread"],
+    "紅𩵚":["Mangrove red snapper","Ikan kakap"],
+    "紅鳕":["Two-spot red snapper","Two-spotred snapper"],
+    "烏頭":["Greymullet","Grey mullet"],
+    "馬頭":["Horsehead","Ikan bandeng"],
+    "麻蚌":["Rudder fish","Rudderfish"],
+    "細鳞":["Sweetlip","Sweetlip"],
+    "䱽魚":["Pomfret","Pomfret"],
+    "鯪魚":["Mud carp","Ikankarp lumpur"],
+    "黃花魚":["Yellow croaker","Yellow croaker"],
+    "黃腳鱲":["Yellowfinseabream","Sparidae sirip kuning"],
+    "黃䱽":["Pompano","Pompano"],
+    "塘虱魚":["Catfish","Ikan lele"],
+    "雞魚":["Head grunt","Head grunt"],
+    "鮫魚":["Mackerel","Ikan Makarel"],
+    "鯉魚":["Commoncarp","Ikan karp biasa"],
+    "鯽魚":["Crucian carp","Ikan karp krusia"],
+    "鯇魚":["Grass carp","Ikankarp rumput"],
+    "鲮魚肉":["Mincedmud carp","Minced mud carp"],
+    "三點蟹":["Three-spotted crab","Kepiting tiga jemplok"],
+    "大蟹":["Mitten crab","Kepiting sarung"],
+    "花蟹":["Flowercrab","Rajungan"],
+    "青蟹":["Mud crab","Kepiting lumpur"],
+    "紅蟹":["Red crab","Kepiting merah"],
+    "草蝦":["Tiger prawn","udang galah"],
+    "基圍蝦":["Greasyback shrimp","Udang peci"],
+    "大蝦":["King prawn","Udang susu"],
+    "琵琶蝦":["Bay lobster","Lobster"],
+    "瀨尿蝦":["Mantis shrimp","Udangmantis"],
+    "水魚":["Soft-shell turtle","Kura-kurakeranglunak"],
+    "沙蜆":["Sand clam","Kerang pasir"],
+    "花蛤":["Common basket lucina","Lucinakeranjangbiasa"],
+    "東風螺":["Spiral babylon","Babylon spiral"],
+    "花螺":["Areola babylon","Babylon areola"],
+    "響螺":["Conch","Siput"],
+    "扇貝":["Fan scallop","Kerang kipas"],
+    "貴妃蚌":["Queenclam","Kerangratu"],
+    "象拔蚌":["Geoduck","Geoduck"],
+    "蓮子":["Razorclam","Kerang pisau/Kerang bamboo"],
+    "八爪魚":["Octopus","Gurita"],
+    "雞扒":["Chicken steak","Steak ayam"],
+    "雞胸":["Chicken breast","Dada ayam"],
+    "雞腿":["Chicken leg","Paha ayam"],
+    "雞殼":["Chicken breast carcass","Tulang dada ayam"],
+    "雞腳":["Chicken claw","Ceker ayam"],
+    "雞心":["Chicken heart","Jantung ayam"],
+    "雞肝":["Chicken liver","Hati ayam"],
+    "雞腎":["Chicken gizzard","Ampela ayam"],
+    "雞腸":["Chicken intestine","Usus ayam"],
+    "雞紅":["Chicken blood","Darah ayam"],
+    "竹絲雞":["Silky fowl","Unggas sutra"],
+    "雞软骨":["Chicken cartilage","Tulang Rawan Ayam"],
+    "臘鴨":["Whole duck","Bebekutuh"],
+    "鴨掌":["Duckweb","Webbebek"],
+    "鴨翼":["Duckwing","Sayap bebek"],
+    "鴨肝":["Duck liver","Hati bebek"],
+    "鴨腸":["Duck intestine","Usus bebek"],
+    "全鴿":["Whole pigeon","Burung dara utuh"],
+    "全鵝":["Whole goose","Soangl ekor"],
+    "鵝掌":["Gooseweb","Web soang"],
+    "鵝翼":["Goose wing","Sayap soang"],
+    "鵝肝":["Goose liver","Hati soang"],
+    "鵝腸":["Goose intestine","Usus soang"],
+    "鴨胃":["Duck gizzard","Empedal bebek"],
+    "鵝臀":["Goose gizzard","Empedal angsa"],
+    "鷓鴣":["Partridge","Ayam hutan"],
+    "鵪鶉":["Quail","Burung puyuh"],
+    "大樹菠蘿":["Jackfruit","Nangka"],
+    "山竹":["Mangosteen","Manggis"],
+    "西柚":["Grapefruit","Grapefruit"],
+    "西梅":["Prune","Plum"],
+    "枇杷":["Loquat","Buah loquat"],
+    "青蘋果":["Green apple","Apelhijau"],
+    "哈密瓜":["Hami melon","Melon hami"],
+    "柿":["Chinesepersimmon","Kesemek cina"],
+    "柑":["Mandarin","Jeruk mandarin"],
+    "柚子":["Pummelo","Delima"],
+    "紅毛丹":["Rambutan","Rambutan"],
+    "紅桑子":["Raspberry","Rasberi"],
+    "桃":["Peach","Peach"],
+    "啤梨":["Nectarine","Nektarin"],
+    "荔枝":["Lychee","Leci"],
+    "番石榴":["Guava","Jambu biji"],
+    "番荔枝":["Sugar-apple","Srikaya"],
+    "黑莓":["Blackberry","Blackberry"],
+    "楊桃":["Starfruit","Belimbing"],
+    "榴槤":["Durian","Durian"],
+    "蜜瓜":["Honeydew-melon","Melon"],
+    "熱情果":["Passion-fruit","Markisa"],
+    "蓮霧":["Wax apple","Jambu air"],
+    "龍眼":["Longan","Kelengkeng"],
+    "櫻桃":["Cherry","Ceri"],
+    "椰子":["Coconut","Kelapa"],
+    "黃皮":["Wampi","Wampi"],
+    "無花果":["Fig","Buah ara"],
+    "椰青":["Young coconut","Kelapa muda"],
+    "叉燒":["Barbecued pork","Babi bumbu barbeque"],
+    "白切雞":["Poached chicken","Ayamrebus"],
+    "豉油雞":["Soy sauce chicken","Ayamkecap"],
+    "鹽焗雞":["Salt-baked chicken","Ayam panggang garam"],
+    "貴妃雞":["Poachedmarinatedchicken","Ayam bumbu pop"],
+    "燒肉":["Roasted pork","Babi bakar"],
+    "燒乳豬":["Roasted suckling pig","Anakbabibakar"],
+    "燒乳鴿":["Roasted pigeon","Burung dara bakar"],
+    "燒骨":["Roasted rib","Iga panggang"],
+    "燒鴨":["Roasted duck","Bebek bakar"],
+    "燒鵝":["Roasted goose","Angsa Panggang"],
+    "滷水鵝":["Marinated goose","Angsa Bumbu"],
+    "滷水鴨":["Marinated duck","Bebek bumbu mentega"],
+    "滷水鵝片":["Marinated slicedgoosemeat","Marinated slicedgoosemeat"],
+    "滷水鴨掌":["Marinated duckweb","Marinated duckweb"],
+    "滷水鴨翼":["Marinated duck wing","Marinated duckwing"],
+    "滷水鴨舌":["Marinated duck tongue","Marinated duck tongue"],
+    "滷水牛𦟌":["Marinated beef shin","Betis sapi bumbu"],
+    "滷水鴨尾":["Marinated duckgizzard","Empedu bumbu mentega"],
+    "滷水大腸":["Marinated pig intestine","Marinated pig intestine"],
+    "滷水鵝腸":["Marinated goose intestine","Marinatedgooseintestine"],
+    "熟墨魚":["Marinatedcuttlefish","Cumi asin"],
+    "紅腸":["Pork sausage","Sosis babi"],
+    "海蜇":["Jelly fish","Ubur-ubur"],
+    "豬蹄":["Marinatedpig knuckle","Buku jari babi bumbu"],
+    "滷水雞翼":["Marinated chicken wing","Sayap ayam mentega"],
+    "燒雞翼":["Roasted chicken wing","Sayap ayam panggang"],
+    "滷水豆腐":["Marinated bean curd","Tahu bumbu"],
+    "滷水蛋":["Marinated egg","Telur bumbu"],
+    "滷水豬腩肉":["Marinated porkbelly","Sam can bumbu"],
+    "蟹柳":["Imitation crabmeat","Dagingkepitingimitasi"],
+    "豬肉丸":["Pork ball","Baso babi"],
+    "牛丸":["Beef ball","Bakso sapi"],
+    "魚丸":["Fish ball","Bakso ikan"],
+    "墨魚丸":["Cuttlcfish ball","Baso cumi"],
+    "蝦丸":["Shrimp ball","Baso udang"],
+    "龍蝦丸":["Lobster ball","Baso kepiting"],
+    "魚皮":["Fish skin dumpling","Pangsit kulit ikan"],
+    "雞肉腸":["Chicken sausage","Sosi ayam"],
+    "多春魚":["Capelin","Ikan telur"],
+    "秋刀魚":["Pacific saury","Ikan layang"],
+    "銀鳕魚":["Blackcod","Ikan kod hitam"],
+    "脆皮腸":["Crispy sausage","Sosis krispi"],
+    "紫米":["Purplerice","Beras ungu"],
+    "糙米":["Brownrice","Beras coklat"],
+    "紅米":["Red rice","Berasmerah"],
+    "燕麥米":["Oat","Gandum"],
+    "薏米":["Pearl barley","Gandungmutiara"],
+    "紅豆":["Adzuki bean","Kacang adzuki"],
+    "紅腰豆":["Red kidney bean","Kacangmerah"],
+    "黃豆":["Soybean","Kacang kedelai"],
+    "三角豆":["Chickpea","Garbanzo/Kacangarab"],
+    "黑豆":["Black bean","Kacang hitam"],
+    "赤小豆":["Rice bean","Kacang uji"],
+    "眉豆":["Black-eyed pea","Kacang hitam"],
+    "扁豆":["Whitehyacinthbean","Kacangkomak"],
+    "花生":["Peanut","Kacang tanah"],
+    "腰果":["Cashew","Kacang mede"],
+    "芝麻":["Sesame seed","Biji wijen"],
+    "白果":["Ginkgo","Ginko"],
+    "核桃":["Walnut","Kenari"],
+    "松子仁":["Pine nut","Kacang pinus"],
+    "扁桃仁":["Almond","Almon/Badam"],
+    "榛子":["Hazelnut","Hazelnut"],
+    "開心果":["Pistachio","Pistachio"],
+    "葵花子":["Sunflower seed","Kuaci"],
+    "西米":["Sago","Sagu"],
+    "上海麵":["Shanghai noodles","Mi shanghai"],
+    "伊麵":["E-fu noodles","E-fuMi"],
+    "全蛋麵":["Egg noodles","Mitelur"],
+    "油麵":["\"Yau Mian”","Mie minyak"],
+    "通心粉":["Macaroni","Makaroni"],
+    "意大利粉":["Spaghetti","Spageti"],
+    "銀針粉":["Silverpin noodles","Mie pin perak"],
+    "蝦子麵":["Shrimpnoodles","Mi udang"],
+    "檬粉":["Vietmamesericenoodles","Mi beras vietnam"],
+    "瀨粉":["\"Lai Fan\"","Spageti beras"],
+    "粉絲":["Mungbean vermicelli","Bihun kacang hijau"],
+    "餃子皮":["Dim sum/dumpling wrapper","Dim sum/kulit pangsit"],
+    "白糖":["Granulated sugar","Gula putih"],
+    "黃糖":["Brown sugar","Gulamerah"],
+    "冰糖":["Rock sugar","Gulabatu"],
+    "片糖":["Slab sugar","Gula iris"],
+    "粟米油":["Corn oil","Minyak jagung"],
+    "白胡椒粉":["Whitepepperpowder","Bubuk ladaputih"],
+    "豆豉":["Fermented black soybean","Kecap hitam fermentasi"],
+    "南乳":["Fermented red bean curd","Tahu merah difermentasi"],
+    "腐乳":["Fermented bean curd","Tahu difermentasi"],
+    "沙嗲醬":["Satay sauce","Saus sate"],
+    "黃芥末":["Mustard","Mustard"],
+    "酸梅醬":["Plum sauce","saus plum"],
+    "蝦醬":["Shrimp paste","Terasi"],
+    "麵豉醬":["Saltedyellowbeanpaste","tauco"],
+    "鹹鴨蛋":["Salted duck egg","Telur bebek asin"],
+    "鹹蛋黃":["Salted duck eggyolk","Kuning telur bebek asin"],
+    "玉子豆腐":["Egg bean curd","Tofu"],
+    "布包豆腐":["Wrapped bean curd","Tahu terbungkus"],
+    "豆腐卜":["Deep fried tofu puff","Tahubasahgoreng"],
+    "腐皮":["Soybean sheet","Kembang tahu"],
+    "枝竹":["Soybean stick","Stik tahu"],
+    "梅菜":["Preservedmustard","Bumbu bubuk diawetkan"],
+    "雪菜":["Preservedmustard greens","Sawi diawetkan"],
+    "菜脯":["Driedradish","lobakkering"],
+    "金針":["Dried lilybud","Pucuk lili kering"],
+    "雲耳":["Black fungus","Jamurhitam"],
+    "雪耳":["White fungus","Jamur putih"],
+    "紅棗":["Red date","Kurma merah"],
+    "蜜棗":["Candied date","Manisan kurma"],
+    "桂圓肉":["Dried longan pulp","Bubur lengkeng kering"],
+    "無花果乾":["Dried fig","Buah ara kering"],
+    "杞子":["Chinese wolfberry","Wolfberry cina"],
+    "南北杏":["Apricotkernel","Biji aprikot"],
+    "淮山":["Chinese yam","Ubi cina"],
+    "金銀花":["Honeysuckle","Honeysuckle"],
+    "夏枯草":["Spica prunellae","Prunela spica"],
+    "雞骨草":["Herba abri","Herba abri"],
+    "鹹魚":["Salted fish","Ikan asin"],
+    "廣東腸":["Canton styleporksausage","Sosis babi ala Canton"],
+    "膶腸":["Liver sausage","Sosishati"],
+    "金華火腿":["Chinese ham","Ham cina"],
+    "海参":["Driedseacucumber","Timun laut kering"],
+    "瑤柱":["Dried scallop","Kerang kering"],
+    "蝦米":["Dried shrimp","Udang kering"],
+    "蠔豉":["Dried oyster","Tiram kering"],
+    "淡菜":["Dried mussel","Remis kering"],
+    "柴魚":["Dried bonito","Bonito kering"],
+    "乾冬菇":["DriedShitakemushroom","Jamur shitake kering"],
+    "紫菜":["Dried seaweed","Rumput laut kering"],
+    "菜乾":["Dried Chinese white cabbage","Sawi putihkering"],
+    "水泡眼":["Bubble eye","Ikanmaskokimata gelembung"],
+    "壽星":["Shou Xing","Dewa panjang umur"],
+    "獅頭":["Lionhead","Ikan mas kokikepala singa"],
+    "錦鯉":["Koi","Ikan koi"],
+    "太陽花":["Gerbera","Bunga gerbera"],
+    "向日葵":["Sunflower","Bunga matahari"],
+    "牡丹":["Peony","Bunga peony"],
+    "玫瑰":["Rose","Bunga mawar"],
+    "馬蹄蘭":["Calla","Bunga lili putih"],
+    "康乃馨":["Camation","Bunga anyelir"],
+    "菊花":["Chrysanthemum","Bunga krisan"],
+    "滿天星":["Baby's breath","Bunga gipsofila"],
+    "劍蘭":["Sword lily","Bunga gladiol"],
+    "鬱金香":["Tulip","Bunga tulip"],
+    "生炒絲飯":["Friedricewith shredded chicken","Nasi goreng ayam suir"],
+    "芙蓉蛋飯":["RicewithBBQporkandsproutomelette","Nasidenganbaekidingabidnrakl"],
+    "鹹魚雞粒炒飯":["Friedricewithsaltedfishanddicedchicken","Nasi gorengkanaindenganayamirisdadu"],
+    "洋蔥豬扒飯":["Rice with onion and pork chop","Nasidenganbawangdandagingbabicincang"],
+    "魚香茄子飯":["Ricwihteade","Nasidengantumisterongdankanasinsuir"],
+    "麻婆豆腐飯":["Rice with Sichuan chilli tofu","Nasi dengan tahu pedas Sechuan"],
+    "粟米肉粒飯":["Ricewithdiced pork and sweetcom","Nasidenganbabiiridadudanjagungmanis"],
+    "粟米斑腩飯":["Rice with fishfillet and sweet corn","Nasi dengan fillet ikandanjagungmanis"],
+    "揚州炒飯":["Fried rice, Yang Chow style","Nasi goreng ala Yang Chow"],
+    "鮮茄牛肉飯":["Ricewitstr-friedtmatoandslicedbeef","Nasidengaengtmatdniandang"],
+    "星州炒米":["Fried vermicelli, Singapore style","Mie pasta goreng ala Singapura"],
+    "馬來炒貴刁":["Malay-style CharKway Teow","Kuetiaw ala Malaysia"],
+    "乾炒牛河":["Friedricenoodleswithbeefandsoy sauce","Bihun Goreng dengan daging sapi kecap"],
+    "三文治":["Sandwiches","Roti isi"],
+    "火腿通粉":["Macaroniwith ham","Makaroni dengan ham"],
+    "西多士":["French toast","Roti Perancis"],
+    "薯條":["French fries","Kentang goreng"],
+    "白粥":["Plain congee","Bubur nasi polos"],
+    "油條":["Fried fritters","Cakwe"],
+    "豉油皇炒麵":["Friednoodleswithsoysauce","Mie goreng kecap"],
+    "腸粉":["Ricesheet roll","Lumpia basah"],
+    "水餃":["Dumpling","Pangsit Basah"],
+    "炸魚皮":["Fried fish skin","Kulit ikan goreng"],
+    "鯪魚球":["Mud carp ball","Bakso ikanmas lumpur"],
+    "牛雜":["Oxoffal","Jeroan sapi"],
+    "魚蛋":["Fish ball","Baso ikan"],
+    "燒賣":["Siu mai","Siomay"],
+    "腸仔":["Sausage","Sosis"],
+    "白糖糕":["Steamedwhitesugarcake","Kue gula putih kukus"],
+    "豆腐花":["Soybean dessert","Kembang tahu"],
+    "砵仔糕":["Steamed rice cup cake","Apemmangkok"],
+    "糯米糍":["Glutinous ricedumlingdeert","Makanan penutupketanisi"],
+    "鴛鴦":["Yuan-yang","Kopi campur teh-susu"],
+    "奶茶":["Milk-tea","Teh-susu"],
+    "檸檬茶":["Lemon tea","Teh-jeruk lemon"],
+    "檸檬水":["Lemonade","Sari Lemon"],
+    "檸檬蜜":["Lemon honey","Lemon madu"],
+    "西洋菜蜜":["Watercress honey","Madu selada air"],
+    "杏仁霜":["Almonddrink","Minuman almond"],
+    "紅豆冰":["Red bean icy drink","Es kacang merah"],
+    "菜刀":["Chopper","Pisau pemotong"],
+    "餐刀":["Table knife","Pisau meja"],
+    "餐叉":["Fork","Garpu"],
+    "筷子":["Chopsticks","Sumpit"],
+    "湯匙":["Tablespoon","Sendok meja"],
+    "湯勺":["Ladle","Sendok besar"],
+    "碗":["Bowl","Mangkok"],
+    "碟":["Plate","Piring"],
+    "筲箕":["Sieve","Ayakan/Saringan"],
+    "水壺":["Waterbottle","Botol air"],
+    "鑊鏟":["Turning shovel","Sekop putar"],
+    "生鐵鑊":["Iron castwok","Wajanbesi/wok"],
+    "手巾":["Hand towel","Handuk tangan"],
+    "浴巾":["Bath towel","Handuk mandi"],
+    "手套":["Gloves","Sarung tangan"],
+    "襪":["Socks","Kaoskaki"],
+    "拖鞋":["Slippers","Selop"],
+    "帆布鞋":["Canvas shoes","Sepatu kanvas"],
+    "毛毯":["Blanket","Selimut"],
+    "薄被":["Comforter/thinquilt","Selimutkapas/selimuttipis"],
+    "棉被":["Quilt","Selimuttebal"],
+    "被袋":["Quilt cover","Tutup selimut tebal"],
+    "睡衣":["Pyjamas","Piyama"],
+    "窗簾":["Curtain","Tirai"],
+    "雨衣":["Raincoat","Jas hujan"],
+    "雨傘":["Umbrella","Payung"],
+    "香燭":["Incense","Kemenyan/dupa"],
+    "Candle":["Kandila","pkHH"],
+    "冥鏹":["Joss paper","Kertas tepekong"],
+    "通勝":["通勝","Direktoryong Tsino"],
+    "釘書機":["Stapler","Pengokot/stepler"],
+    "文件夾":["File","Kikir"],
+    "間尺":["Ruler","Penggaris"],
+    "原子筆":["Ball-point pen","Bolpoin"],
+    "筆":["Pencil","Pensil"],
+    "鉛芯筆":["Mechanicalpencil","Pensil mekanis"],
+    "塗改帶":["Correction tape","Correction tape"],
+    "打火機":["Lighter","Korek api"],
+    "梳":["Comb","Sisir"],
+    "髮夾":["Hairpin","Jepitanrambut"],
+    "頭箍":["Headband","Ikat kepala/bando"],
+    "釘":["Nail","Paku"],
+    "鎚":["Hammer","Palu"],
+    "鉗":["Clamp","Apitan/Tang"],
+    "螺絲":["Bolt","Baut"],
+    "螺絲批":["Screwdriver","Obeng"],
+    "油漆":["Paint","Cat"],
+    "地拖":["Floormop","Pengepel floor"],
+    "掃帚":["Sweeping broom","Sapu"],
+    "光管":["Fluorescent lamp","Lampu neon"],
+    "電燈泡":["Light bulb","Bohlam"],
+    "萬能插蘇":["Universaladaptor","Universaladaptor"],
+    "門鎖":["Door lock","Kunci pintu"],
+    "報紙":["Newspaper","Koran"],
+    "雜誌":["Al","Magasin"],
+    "杯":["Cup","Cangkir"],
+    "杯墊":["Cupmat","Tatakan cangkir"],
+    "砧板":["Chopping board","Talenan"],
+    "蒸架":["Steamingrack","Rak penanak"],
+    "量杯":["Measuringbeaker","Gelas ukur"],
+    "打蛋器":["Eggbeater","Pemecahtelur/kocokan"],
+    "刨磨器":["Grater","Parutan"],
+    "電飯煲":["Compact fluorescent lamp","Lampu neon kecil"],
+    "花灑頭":["Shower head","Kepala pancuran"],
+    "鏡":["Mirror","Kaca"],
+    "橡皮筋":["Rubberband","Karet gelang"],
+    "地拖桶":["Mop bucket","Ember pel"],
+    "膠盆":["Plastic tub","Bakplastic/baskom"],
+    "衣架":["Hanger","Gantungan pakaian"],
+    "衣夾":["Clothespeg","Penjepit jemuran"],
+    "萬字夾":["Paper clip","Penjepit kertas"],
+    "筆刨":["Pencil sharpener","Serutan pensil"],
+    "Blank book":["Blankong libro","fafhala"],
+    "中醫/跌打":["Chinese medicine / bone setting","Pengobatan Cina / urut"],
+    "美容/按摩":["Beauty/Massage parlours","Salon kecantikan/Pantipijat"],
+    "修甲":["Manicure","Menikur"],
+    "陪月中心":["Postnatalcare services/","SerbisyongPostnatal care/"],
+    "物業代理":["Real-estate agencies","Agenjual belirumah"],
+    "裝修/室內設計":["Renovation/Interior design","Renovasi/Desain interior"],
+    "電腦相關服務":["Computer-related services","Jasayangerhngangank"],
+    "電器維修":["Electrical appliance repair","Reparasiperalatanlistrik"],
+    "鐘錶維修":["Timepiece repair","Reparasijam"],
+    "裁縫":["Tailoring","Penjahit"],
+    "窗簾縫製":["Curtain making","Pembuatan gorden"],
+    "補鞋":["Shoe repair","Reparasi sepatu"],
+    "圖章雕製":["Seal carving / Stamp engraving","Pembuatan stempel/Cap"],
+    "速遞收發服務":["Courier services","Layanan kurir"],
+    "開鎖配匙":["Locksmith and key cutting","Tukang kunci dan potong kunci"]
   };
   function shopDictLookup(name) {
     if (!name) return null;
@@ -3395,7 +3949,7 @@ alsoFor: '亦用於：{names}',
   function planScopes() {
     var scopes = [];
     state.plan.forEach(function (p) {
-      if (p.status === '煮咗') return;
+      if (p.status === '煮咗' || isWishlist(p)) return;
       var key = p.date || '';
       if (scopes.indexOf(key) === -1) scopes.push(key);
     });
@@ -3424,6 +3978,7 @@ alsoFor: '亦用於：{names}',
     if (normDateKey(key) === mondayKey()) return t('scopeThisWeek');
     if (key && key.indexOf('week:') === 0) return t('scopeThisWeek') + ' ' + key.slice(5);
     if (key === 'later') return t('scopeLater');
+    if (key === WISHLIST_DATE) return t('wishlistTitle');
     return key;
   }
 
@@ -3433,7 +3988,7 @@ alsoFor: '亦用於：{names}',
     var byKey = {};
     var order = [];
     state.plan.forEach(function (p) {
-      if (p.status === '煮咗') return;
+      if (p.status === '煮咗' || isWishlist(p)) return;
       var recipe = recipeByName(p.recipe);
       if (!recipe) return;
       var isBB = (recipe['對象'] || 'BB') === 'BB';
@@ -4016,7 +4571,10 @@ alsoFor: '亦用於：{names}',
     if (note) {
       html += '<div class="note"><strong>' + esc(t('note')) + '：</strong>' + esc(note) + '</div>';
     }
+    var inWishDetail = !!wishlistItem(name);
     html += '<div class="actions">' +
+      '<button type="button" class="wishlist-btn' + (inWishDetail ? ' on' : '') + '" id="detailWishlistBtn">' + esc(inWishDetail ? t('inWishlist') : t('addWishlist')) + '</button>' +
+      '<button type="button" class="add-plan-btn" id="detailPlanBtn">' + esc(t('addToPlan')) + '</button>' +
       '<button type="button" class="mini-btn" id="cookModeBtn">' + esc(t('cookMode')) + '</button>' +
       (orig ? '<a class="orig-btn" href="' + esc(orig) +
         '" target="_blank" rel="noopener">' + esc(t('original')) + ' ↗</a>' : '') +
@@ -4026,6 +4584,10 @@ alsoFor: '亦用於：{names}',
     $('detailBackdrop').classList.remove('compact');
     $('detailBackdrop').hidden = false;
     try { history.replaceState(null, '', '#recipe-' + encodeURIComponent(name)); } catch (e) {}
+    var wishBtn = $('detailWishlistBtn');
+    if (wishBtn) wishBtn.addEventListener('click', function () { onToggleWishlist(name); setTimeout(function(){ openDetail(name, serv); }, 50); });
+    var detailPlanBtn = $('detailPlanBtn');
+    if (detailPlanBtn) detailPlanBtn.addEventListener('click', function () { $('detailBackdrop').hidden = true; onAddToPlan(name); });
     var cookBtn = $('cookModeBtn');
     if (cookBtn) cookBtn.addEventListener('click', function () { toggleCookMode(cookBtn); });
     $('detailBody').querySelectorAll('.step-check input').forEach(function (cb) {
