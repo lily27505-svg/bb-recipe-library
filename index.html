@@ -656,6 +656,10 @@
   .modal-btns .primary { background:var(--accent); color:#fff; font-weight:700; }
   .modal-btns button { min-height:44px; }
   .shop-edit-note { font-size:0.8125rem; color:var(--muted); line-height:1.5; }
+  .shop-fuzzy { margin-top:8px; padding:10px 12px; border:1.5px solid var(--accent); border-radius:12px; background:#fff7ed; color:var(--text); font-size:0.9375rem; line-height:1.5; }
+  .shop-fuzzy .shop-fuzzy-btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .shop-fuzzy button { min-height:44px; padding:8px 14px; border-radius:999px; border:1px solid var(--border); background:var(--card); color:var(--text); font-family:inherit; font-size:0.9375rem; cursor:pointer; }
+  .shop-fuzzy button.primary { background:var(--accent); color:#fff; font-weight:700; border-color:var(--accent); }
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -766,7 +770,7 @@
 <div class="modal-backdrop" id="shopEditBackdrop" hidden>
   <div class="modal" role="dialog">
     <p id="shopEditTitle"></p>
-    <div class="field"><label id="shopEditNameLabel"></label><input type="text" id="shopEditName" autocomplete="off" list="shopNameList"><datalist id="shopNameList"></datalist></div>
+    <div class="field"><label id="shopEditNameLabel"></label><input type="text" id="shopEditName" autocomplete="off" list="shopNameList"><datalist id="shopNameList"></datalist><div class="shop-fuzzy" id="shopFuzzy" hidden></div></div>
     <div class="field"><label id="shopEditQtyLabel"></label><input type="text" id="shopEditQty" autocomplete="off"></div>
     <div class="field"><label id="shopEditCatLabel"></label><select id="shopEditCat"></select></div>
     <div class="field" id="shopEditScopeField"><label id="shopEditScopeLabel"></label><select id="shopEditScope"></select></div>
@@ -809,7 +813,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261219-2';
+  var APP_VERSION = '20261219-3';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -927,7 +931,7 @@ alsoFor: '亦用於：{names}',
       stageSource: '資料：衞生署家庭健康服務（按 BB 實際能力，唔係淨睇月齡）',
       cat_veg: '菜類', cat_fruit: '生果', cat_pork: '豬肉', cat_beef: '牛肉', cat_lamb: '羊肉', cat_poultry: '禽類（雞鴨鵝）', cat_egg: '蛋類', cat_seafood: '海鮮',
       cat_dry: '乾貨雜貨', cat_super: '超級市場', cat_other: '其他',
-      editShopItem: '編輯購物項目', addShopItem: '＋ 新增購買項目', shopNameLabel: '名稱', shopQtyLabel: '份量（例：2斤、1包、適量）', shopCatLabel: '分類', shopScopeLabel: '邊個日期／範圍', hideShopItem: '唔買呢樣', deleteShopItem: '刪除', restoreAuto: '還原自動', hiddenShopItems: '已隱藏（唔買）', restoreItem: '加返', customShopItem: '自加項目', editedShopItem: '已編輯', shopEditNote: '只改呢次購物清單，唔會改食譜。', shopNameRequired: '請填名稱'
+      editShopItem: '編輯購物項目', addShopItem: '＋ 新增購買項目', shopNameLabel: '名稱', shopQtyLabel: '份量（例：2斤、1包、適量）', shopCatLabel: '分類', shopScopeLabel: '邊個日期／範圍', hideShopItem: '唔買呢樣', deleteShopItem: '刪除', restoreAuto: '還原自動', hiddenShopItems: '已隱藏（唔買）', restoreItem: '加返', customShopItem: '自加項目', editedShopItem: '已編輯', shopEditNote: '只改呢次購物清單，唔會改食譜。', shopNameRequired: '請填名稱', shopFuzzyAsk: '係咪想打「{name}」？', shopFuzzyUse: '係，用「{name}」', shopFuzzyKeep: '唔係，照用原文'
     },
     en: {
       title: 'Recipe Library',
@@ -1042,7 +1046,7 @@ alsoFor: '亦用於：{names}',
       stageSource: 'Source: HK Family Health Service (follow baby ability, not age alone)',
       cat_veg: 'Vegetables', cat_fruit: 'Fruit', cat_pork: 'Pork', cat_beef: 'Beef', cat_lamb: 'Lamb', cat_poultry: 'Poultry', cat_egg: 'Eggs', cat_seafood: 'Seafood',
       cat_dry: 'Dry goods', cat_super: 'Supermarket', cat_other: 'Other',
-      editShopItem: 'Edit shopping item', addShopItem: '+ Add item to buy', shopNameLabel: 'Name', shopQtyLabel: 'Quantity (e.g. 2 packs)', shopCatLabel: 'Category', shopScopeLabel: 'Date / scope', hideShopItem: 'Skip this', deleteShopItem: 'Delete', restoreAuto: 'Reset to auto', hiddenShopItems: 'Hidden (skip)', restoreItem: 'Restore', customShopItem: 'Added by you', editedShopItem: 'Edited', shopEditNote: 'Changes this shopping list only — the recipe is not changed.', shopNameRequired: 'Please enter a name'
+      editShopItem: 'Edit shopping item', addShopItem: '+ Add item to buy', shopNameLabel: 'Name', shopQtyLabel: 'Quantity (e.g. 2 packs)', shopCatLabel: 'Category', shopScopeLabel: 'Date / scope', hideShopItem: 'Skip this', deleteShopItem: 'Delete', restoreAuto: 'Reset to auto', hiddenShopItems: 'Hidden (skip)', restoreItem: 'Restore', customShopItem: 'Added by you', editedShopItem: 'Edited', shopEditNote: 'Changes this shopping list only — the recipe is not changed.', shopNameRequired: 'Please enter a name', shopFuzzyAsk: 'Did you mean “{name}”?', shopFuzzyUse: 'Yes, use “{name}”', shopFuzzyKeep: 'No, keep what I typed'
     },
     id: {
       title: 'Buku Resep',
@@ -1157,7 +1161,7 @@ alsoFor: '亦用於：{names}',
       stageSource: 'Sumber: Family Health Service HK (ikuti kemampuan bayi, bukan umur saja)',
       cat_veg: 'Sayuran', cat_fruit: 'Buah', cat_pork: 'Daging babi', cat_beef: 'Daging sapi', cat_lamb: 'Daging kambing', cat_poultry: 'Unggas', cat_egg: 'Telur', cat_seafood: 'Seafood',
       cat_dry: 'Bahan kering', cat_super: 'Supermarket', cat_other: 'Lainnya',
-      editShopItem: 'Ubah barang belanja', addShopItem: '+ Tambah barang', shopNameLabel: 'Nama', shopQtyLabel: 'Jumlah (misal: 2 bungkus)', shopCatLabel: 'Kategori', shopScopeLabel: 'Tanggal / rentang', hideShopItem: 'Lewati ini', deleteShopItem: 'Hapus', restoreAuto: 'Kembalikan otomatis', hiddenShopItems: 'Disembunyikan', restoreItem: 'Kembalikan', customShopItem: 'Ditambah sendiri', editedShopItem: 'Diubah', shopEditNote: 'Hanya mengubah daftar belanja ini — resep tidak berubah.', shopNameRequired: 'Isi nama dulu'
+      editShopItem: 'Ubah barang belanja', addShopItem: '+ Tambah barang', shopNameLabel: 'Nama', shopQtyLabel: 'Jumlah (misal: 2 bungkus)', shopCatLabel: 'Kategori', shopScopeLabel: 'Tanggal / rentang', hideShopItem: 'Lewati ini', deleteShopItem: 'Hapus', restoreAuto: 'Kembalikan otomatis', hiddenShopItems: 'Disembunyikan', restoreItem: 'Kembalikan', customShopItem: 'Ditambah sendiri', editedShopItem: 'Diubah', shopEditNote: 'Hanya mengubah daftar belanja ini — resep tidak berubah.', shopNameRequired: 'Isi nama dulu', shopFuzzyAsk: 'Maksudnya “{name}”?', shopFuzzyUse: 'Ya, pakai “{name}”', shopFuzzyKeep: 'Tidak, pakai tulisan saya'
     }
   };
 
@@ -3136,7 +3140,7 @@ alsoFor: '亦用於：{names}',
     '麵粉':['flour','tepung terigu'],'糯米粉':['glutinous rice flour','tepung ketan'],
     '粘米粉':['rice flour','tepung beras'],'泡打粉':['baking powder','baking powder'],
     '梳打粉':['baking soda','soda kue'],'酵母':['yeast','ragi'],
-    '蜜糖':['honey','madu'],'花生醬':['peanut butter','selai kacang'],
+    '蜜糖':['honey','madu'],'花生醬':['peanut butter','selai kacang'],'芝麻醬':['sesame paste','pasta wijen'],
     '煉奶':['condensed milk','susu kental manis'],'淡奶':['evaporated milk','susu evaporasi'],
     '椰漿':['coconut milk','santan'],'椰奶':['coconut milk','santan'],
     '雞湯':['chicken broth','kaldu ayam'],'上湯':['broth','kaldu'],'高湯':['broth','kaldu'],
@@ -3210,7 +3214,12 @@ alsoFor: '亦用於：{names}',
     // Longest dictionary key contained in the name (e.g. 蠔油510克)
     var keys = Object.keys(SHOP_DICT).sort(function (a, b) { return b.length - a.length; });
     for (var i = 0; i < keys.length; i++) {
-      if (norm.indexOf(keys[i]) !== -1 && norm.length - keys[i].length <= 6) {
+      // Contained key only counts with a quantity/brand remainder
+      // (蠔油510克), not extra Chinese characters — those may be a
+      // typo (蒜蓉辣椒將) and must go through fuzzy confirmation.
+      var restChars = norm.replace(keys[i], '').replace('李錦記', '');
+      if (norm.indexOf(keys[i]) !== -1 && norm.length - keys[i].length <= 6 &&
+          !/[\u4e00-\u9fff]/.test(restChars)) {
         var pre = norm.indexOf('李錦記') !== -1;
         return { zh: norm,
           en: (pre ? 'Lee Kum Kee ' : '') + SHOP_DICT[keys[i]][0],
@@ -3231,6 +3240,91 @@ alsoFor: '亦用於：{names}',
     var hit = shopDictLookup(name);
     if (!hit) return name;
     return state.lang === 'en' ? hit.en : hit.id;
+  }
+
+  // Fuzzy suggestion for typos / informal names. Never auto-applied:
+  // the user must confirm before the canonical name (and its
+  // translation) is used; keeping the original saves it untranslated.
+  var SHOP_ALIASES = {
+    '蚝油':'蠔油','耗油':'蠔油','蠔汁':'蠔油','柱候醬':'柱侯醬','柱候':'柱侯醬',
+    '豆辦醬':'豆瓣醬','叉燒將':'叉燒醬','海鮮將':'海鮮醬','蒜蓉辣椒將':'蒜蓉辣椒醬',
+    '辣椒將':'辣椒醬','沙茶將':'沙茶醬','甜將':'甜醬','磨豉將':'磨豉醬',
+    '雞精粉':'雞粉','麻芝醬':'芝麻醬','蕃茄醬':'番茄醬','蕃茄':'番茄',
+    '西紅柿':'番茄','土豆':'薯仔','馬鈴薯':'薯仔','洋葱':'洋蔥','葱':'蔥',
+    '薑蔥':'蔥','廁所紙':'廁紙','衛生紙':'廁紙','紙包巾':'紙巾'
+  };
+  function editDistance(a, b) {
+    var m = a.length, n = b.length;
+    if (Math.abs(m - n) > 2) return 99;
+    var prev = [], cur = [], i, j;
+    for (j = 0; j <= n; j++) prev[j] = j;
+    for (i = 1; i <= m; i++) {
+      cur[0] = i;
+      for (j = 1; j <= n; j++) {
+        var cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+        // Adjacent transposition counts as one typo.
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+          cur[j] = Math.min(cur[j], prev[j - 2] + 1);
+        }
+      }
+      var tmp = prev; prev = cur; cur = tmp;
+    }
+    return prev[n];
+  }
+  // Returns canonical dictionary name close to input, or null when the
+  // input already matches exactly / nothing is close enough.
+  function shopFuzzySuggest(name) {
+    if (!name) return null;
+    var raw = String(name).trim();
+    var norm = raw.replace(/[\s　]/g, '');
+    if (!norm || shopDictLookup(raw)) return null;
+    var brand = '';
+    var core = norm;
+    if (core.indexOf('李錦記') === 0) { brand = '李錦記'; core = core.slice(3); }
+    if (SHOP_ALIASES[core]) return brand + SHOP_ALIASES[core];
+    if (SHOP_ALIASES[norm]) return SHOP_ALIASES[norm];
+    var low = core.toLowerCase();
+    var best = null, bestScore = 99;
+    Object.keys(SHOP_DICT).forEach(function (key) {
+      var candidates = [key, SHOP_DICT[key][0].toLowerCase().replace(/\s/g, '')];
+      candidates.forEach(function (cand) {
+        var target = cand === key ? core : low;
+        if (target.length < 2) return;
+        var maxDist = target.length >= 6 ? 2 : 1;
+        if (Math.abs(target.length - cand.length) > maxDist) return;
+        var d = editDistance(target, cand);
+        // Prefer smaller distance, then longer (more specific) keys.
+        var score = d * 100 - cand.length;
+        if (d >= 1 && d <= maxDist && score < bestScore) { bestScore = score; best = key; }
+      });
+    });
+    return best ? brand + best : null;
+  }
+  var shopFuzzyDismissedFor = '';
+  function renderShopFuzzy() {
+    var box = $('shopFuzzy');
+    if (!box) return null;
+    var name = $('shopEditName').value.trim();
+    var suggest = (name && name !== shopFuzzyDismissedFor) ? shopFuzzySuggest(name) : null;
+    if (!suggest) { box.hidden = true; box.innerHTML = ''; return null; }
+    box.innerHTML = '<div>' + esc(t('shopFuzzyAsk').replace('{name}', suggest)) + '</div>' +
+      '<div class="shop-fuzzy-btns">' +
+      '<button type="button" class="primary" id="shopFuzzyUse">' + esc(t('shopFuzzyUse').replace('{name}', suggest)) + '</button>' +
+      '<button type="button" id="shopFuzzyKeep">' + esc(t('shopFuzzyKeep')) + '</button></div>';
+    box.hidden = false;
+    $('shopFuzzyUse').addEventListener('click', function () {
+      $('shopEditName').value = suggest;
+      shopFuzzyDismissedFor = '';
+      renderShopFuzzy();
+      $('shopEditQty').focus();
+    });
+    $('shopFuzzyKeep').addEventListener('click', function () {
+      shopFuzzyDismissedFor = name;
+      renderShopFuzzy();
+      $('shopEditQty').focus();
+    });
+    return suggest;
   }
 
   var CUSTOM_SHOP_KEY = '__custom_shop__';
@@ -3390,6 +3484,8 @@ alsoFor: '亦用於：{names}',
     $('shopEditRestore').textContent = t('restoreAuto');
     $('shopEditCancel').textContent = t('cancel');
     $('shopEditOk').textContent = t('save');
+    shopFuzzyDismissedFor = '';
+    renderShopFuzzy();
     $('shopEditBackdrop').hidden = false;
     setTimeout(function () { $('shopEditName').focus(); }, 50);
   }
@@ -3399,6 +3495,13 @@ alsoFor: '亦用於：{names}',
     if (!shopEditCtx) return;
     var name = $('shopEditName').value.trim();
     if (!name) { $('shopEditName').focus(); $('shopEditNote').textContent = t('shopNameRequired'); return; }
+    // Typo close to a dictionary name: ask first, never silently
+    // translate/use the guessed name. Confirming fills the canonical
+    // name; keeping the original lets the next save go through as-is.
+    if (name !== shopFuzzyDismissedFor && renderShopFuzzy()) {
+      var useBtn = $('shopFuzzyUse'); if (useBtn) useBtn.focus();
+      return;
+    }
     var qty = $('shopEditQty').value.trim();
     var cat = $('shopEditCat').value;
     if (shopEditCtx.kind === 'auto') {
@@ -4146,6 +4249,8 @@ alsoFor: '亦用於：{names}',
   $('shopEditRestore').addEventListener('click', restoreShopAuto);
   $('shopEditBackdrop').addEventListener('click', function (ev) { if (ev.target === $('shopEditBackdrop')) closeShopEdit(); });
   $('shopEditName').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') submitShopEdit(); });
+  $('shopEditName').addEventListener('input', renderShopFuzzy);
+  $('shopEditName').addEventListener('blur', renderShopFuzzy);
   $('planModalOk').addEventListener('click', submitPlanModal);
   $('planModalBackdrop').addEventListener('click', function (ev) {
     if (ev.target === $('planModalBackdrop')) closePlanModal();
