@@ -370,11 +370,12 @@
     border-radius: 0 8px 8px 0;
   }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: stretch; }
-  /* Recipe card: 想試 / 加入計劃 / 分享 / 睇原文 all on one row. */
-  .card .actions { flex-wrap: nowrap; gap: 6px; }
-  .card .actions > button, .card .actions > a { flex: 1 1 0; min-width: 0; padding: 9px 2px; font-size: clamp(0.6875rem, 3.4vw, 0.875rem); overflow: hidden; text-overflow: ellipsis; }
-  .card .actions .card-serv { flex: 0 0 auto; gap: 3px; font-size: clamp(0.6875rem, 3.4vw, 0.875rem); }
-  .card .actions .card-serv .mini-btn { padding: 6px 7px; }
+  /* Recipe card: two rows. Adult: servings+想試 / 加入計劃+原文+分享.
+     BB: 食過啦+想試+加入計劃 / 原文+分享. */
+  .card .actions { flex-direction: column; flex-wrap: nowrap; gap: 8px; }
+  .card .action-row { display: flex; flex-wrap: nowrap; gap: 8px; align-items: stretch; width: 100%; }
+  .card .action-row > button, .card .action-row > a { flex: 1 1 0; min-width: 0; }
+  .card .actions .card-serv { flex: 0 0 auto; align-self: center; }
   @media (max-width: 480px) { .card-serv .mini-btn { padding: 6px 7px; } }
   .orig-btn {
     flex: 0 0 auto;
@@ -490,9 +491,9 @@
   .qty { font-weight: 600; color: var(--accent); white-space: nowrap; }
   .plan-empty { color: var(--muted); font-size: 0.875rem; padding: 8px 0; }
   .add-plan-btn {
-    flex: 1 1 auto; border: none; color: #fff; background: var(--accent);
-    border-radius: 999px; padding: 10px 14px; font-size: 1rem; font-weight: 700;
-    cursor: pointer; font-family: inherit; white-space: nowrap;
+    flex: 1 1 auto; border: 1.5px solid var(--border); color: var(--accent-dark); background: #fff;
+    border-radius: 999px; padding: 9px 12px; font-size: 0.9375rem; font-weight: 700;
+    cursor: pointer; font-family: inherit; white-space: nowrap; min-height: 44px;
   }
   .fold-row { display: flex; gap: 22px; margin-top: 12px; }
   .fold-btn {
@@ -652,8 +653,8 @@
     background: var(--accent); color: #fff; font-weight: 700;
     padding: 9px 16px; font-size: 0.875rem; font-family: inherit;
   }
-  .wishlist-btn { flex: 1 1 40%; border: 1.5px solid #f59e0b; color: #7c2d12; background: #ffb26b; border-radius: 999px; padding: 9px 10px; font-size: 0.9375rem; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap; min-height: 44px; }
-  .wishlist-btn.on { background: #f97316; border-color: #ea580c; color: #fff; }
+  .wishlist-btn { flex: 1 1 40%; border: none; color: #fff; background: var(--accent); border-radius: 999px; padding: 9px 10px; font-size: 0.9375rem; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap; min-height: 44px; }
+  .wishlist-btn.on { background: var(--accent-dark); color: #fff; }
   #planScopes .scope-chip { min-height:44px; }
   .scope-chip.wishlist-chip { background:#ffb26b; border-color:#f59e0b; color:#7c2d12; font-weight:700; }
   .scope-chip.wishlist-chip.open { background:#f97316; border-color:#ea580c; color:#fff; }
@@ -832,7 +833,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261219-7';
+  var APP_VERSION = '20261219-8';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -1698,26 +1699,25 @@ alsoFor: '亦用於：{names}',
       if (note) {
         html += '<div class="note"><strong>' + esc(t('note')) + '：</strong>' + esc(note) + '</div>';
       }
-      html += '<div class="actions">';
-      // Only BB cards get the tried button. Adult cards have no marking
-      // at all, so nothing adult ever writes into the BB data.
-      if (isBB) {
-      html += '<button class="tried-btn' + (tried ? ' undo' : '') + '" data-recipe="' + esc(name) + '" data-tried="' + (tried ? '1' : '0') + '">' +
-          esc(tried ? t('undoBtn') : t('triedBtn')) + '</button>';
-      }
-      if (!isBB) {
-        var cs = state.cardServings[name] || (parseInt(recipe['人數基準'], 10) || 3);
-        html += '<span class="card-serv"><button type="button" class="mini-btn" data-card-serv="-1" data-recipe="' + esc(name) + '">−</button>' +
-          '<span>' + esc(t('servingsN').replace('{n}', cs)) + '</span>' +
-          '<button type="button" class="mini-btn" data-card-serv="1" data-recipe="' + esc(name) + '">＋</button></span>';
-      }
       var inWish = !!wishlistItem(name);
-      html += '<button type="button" class="wishlist-btn' + (inWish ? ' on' : '') + '" data-wishlist="' + esc(name) + '" aria-pressed="' + (inWish ? 'true' : 'false') + '">' + esc(inWish ? t('inWishlist') : t('addWishlist')) + '</button>';
-      html += '<button type="button" class="add-plan-btn" data-recipe="' + esc(name) + '">' + esc(t('addToPlan')) + '</button>';
-      if (orig) {
-        html += '<a class="orig-btn" href="' + esc(orig) + '" target="_blank" rel="noopener">' + esc(t('original')) + ' ↗</a>';
+      var wishBtn = '<button type="button" class="wishlist-btn' + (inWish ? ' on' : '') + '" data-wishlist="' + esc(name) + '" aria-pressed="' + (inWish ? 'true' : 'false') + '">' + esc(inWish ? t('inWishlist') : t('addWishlist')) + '</button>';
+      var planBtn = '<button type="button" class="add-plan-btn" data-recipe="' + esc(name) + '">' + esc(t('addToPlan')) + '</button>';
+      var origBtn = orig ? '<a class="orig-btn" href="' + esc(orig) + '" target="_blank" rel="noopener">' + esc(t('original')) + ' ↗</a>' : '';
+      var shareBtn = '<button type="button" class="orig-btn share-btn" data-recipe="' + esc(name) + '">' + esc(t('shareBtn')) + '</button>';
+      html += '<div class="actions">';
+      if (isBB) {
+        // BB row 1: 食過啦 / 想試 / 加入計劃; row 2: 原文 / 分享.
+        html += '<div class="action-row"><button class="tried-btn' + (tried ? ' undo' : '') + '" data-recipe="' + esc(name) + '" data-tried="' + (tried ? '1' : '0') + '">' +
+          esc(tried ? t('undoBtn') : t('triedBtn')) + '</button>' + wishBtn + planBtn + '</div>';
+        html += '<div class="action-row">' + origBtn + shareBtn + '</div>';
+      } else {
+        // Adult row 1: servings / 想試; row 2: 加入計劃 / 原文 / 分享.
+        var cs = state.cardServings[name] || (parseInt(recipe['人數基準'], 10) || 3);
+        html += '<div class="action-row"><span class="card-serv"><button type="button" class="mini-btn" data-card-serv="-1" data-recipe="' + esc(name) + '">−</button>' +
+          '<span>' + esc(t('servingsN').replace('{n}', cs)) + '</span>' +
+          '<button type="button" class="mini-btn" data-card-serv="1" data-recipe="' + esc(name) + '">＋</button></span>' + wishBtn + '</div>';
+        html += '<div class="action-row">' + planBtn + origBtn + shareBtn + '</div>';
       }
-      html += '<button type="button" class="orig-btn share-btn" data-recipe="' + esc(name) + '">' + esc(t('shareBtn')) + '</button>';
       html += '</div>';
       html += '<button type="button" class="report-btn" data-recipe="' + esc(name) + '">' + esc(t('reportBtn')) + '</button>';
       html += '</div></article>';
