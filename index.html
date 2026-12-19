@@ -838,7 +838,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261219-19';
+  var APP_VERSION = '20261219-20';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -1891,7 +1891,7 @@ alsoFor: '亦用於：{names}',
     '西紅柿': '番茄',
     '馬鈴薯': '薯仔', '土豆': '薯仔',
     '玉米': '粟米', '甜粟米': '粟米',
-    '醬油': '豉油',
+    '醬油': '豉油', '豆醬': '豆瓣醬',
     '粟粉': '生粉', '玉米澱粉': '生粉', '鷹粟粉': '生粉',
     '白胡椒粉': '胡椒粉',
     '紹酒': '料酒', '紹興酒': '料酒',
@@ -1937,7 +1937,7 @@ alsoFor: '亦用於：{names}',
 
   function ingredientName(line) {
     var _rawName = String(line || '')
-      .replace(/片糖/g, '\u0001').replace(/冰糖/g, '\u0002')
+      .replace(/片糖/g, '\u0001').replace(/冰糖/g, '\u0002').replace(/豆瓣/g, '\u0003')
       .replace(/[（(][^）)]*[）)]/g, '')
       .replace(/([一二兩三四五六七八九十半0-9./]+)\s*(斤半|斤|兩|両|茶匙|湯匙|克|毫升|公升|安士|g|ml|隻|個|條|粒|杯|碗|片|朵|瓣|包|盒|罐|棵|束|塊|件|尾|磅|磚|kg|L)/gi, '')
       .replace(/[0-9.]+/g, '')
@@ -1946,7 +1946,7 @@ alsoFor: '亦用於：{names}',
       .replace(/[\/／\s]+/g, ' ')
       .replace(/至\s*$/, '')
       .trim();
-    return canonicalIngredient(_rawName.replace(/\u0001/g, '片糖').replace(/\u0002/g, '冰糖'));
+    return canonicalIngredient(_rawName.replace(/\u0001/g, '片糖').replace(/\u0002/g, '冰糖').replace(/\u0003/g, '豆瓣'));
   }
 
   function bridgeGet(action, params) {
