@@ -833,7 +833,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261219-8';
+  var APP_VERSION = '20261219-9';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -2658,6 +2658,23 @@ alsoFor: '亦用於：{names}',
     '瀨尿蝦乾': ['Dried mantis shrimp','Udang kering','laai6 niu6 haa1 gon1'], '臘鴨皮': ['Cured duck skin','Kulit bebek asap','laap6 aap3 pei4'],
     '芫荽': ['Coriander','Ketumbar','jyun4 sai1'], 'BB輔食油': ['Baby cooking oil','Minyak masak bayi','BB fu6 sik6 jau4']
   };
+  function speakCantonese(text) {
+    try {
+      // iOS: speak must run synchronously inside the tap, and
+      // cancel() right before speak() silences the utterance.
+      var voices = speechSynthesis.getVoices() || [];
+      var voice = voices.find(function (v) { return /yue|zh[-_]HK/i.test(v.lang + ' ' + v.name); }) ||
+        voices.find(function (v) { return /^zh/i.test(v.lang); });
+      var u = new SpeechSynthesisUtterance(text + '。');
+      u.lang = voice ? voice.lang : 'zh-HK';
+      if (voice) u.voice = voice;
+      u.rate = 0.85;
+      u.volume = 1;
+      if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+      speechSynthesis.resume();
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
   function openIngredientPop(zhName) {
     var g = null;
     GUIDE.forEach(function (x) { if (x[0] === zhName) g = x; });
@@ -2676,23 +2693,7 @@ alsoFor: '亦用於：{names}',
       (en ? '<p style="text-align:center;font-size:1.125rem">' + esc(en) + ' · ' + esc(id) + '</p>' : '') +
       '<div class="actions"><button type="button" class="mini-btn" id="pronBtn">' + esc(t('pronounce')) + '</button></div>';
     $('detailBackdrop').hidden = false;
-    $('pronBtn').addEventListener('click', function () {
-      try {
-        // iOS: speak must run synchronously inside the tap, and
-        // cancel() right before speak() silences the utterance.
-        var voices = speechSynthesis.getVoices() || [];
-        var voice = voices.find(function (v) { return /yue|zh[-_]HK/i.test(v.lang + ' ' + v.name); }) ||
-          voices.find(function (v) { return /^zh/i.test(v.lang); });
-        var u = new SpeechSynthesisUtterance(zhName + '。');
-        u.lang = voice ? voice.lang : 'zh-HK';
-        if (voice) u.voice = voice;
-        u.rate = 0.85;
-        u.volume = 1;
-        if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
-        speechSynthesis.resume();
-        speechSynthesis.speak(u);
-      } catch (e) {}
-    });
+    $('pronBtn').addEventListener('click', function () { speakCantonese(zhName); });
   }
   var wakeLockObj = null;
   function toggleCookMode(btn) {
@@ -4347,6 +4348,8 @@ alsoFor: '亦用於：{names}',
             meta += ' · ' + t('boughtOn').replace('{date}', latest);
           }
         }
+        var speakName = it.isCustom ? it.name : ((it.edit && it.edit.name) || it.name);
+        var pronBtn = '<button type="button" class="shop-edit-btn" aria-label="' + esc(t('pronounce')) + '" data-shop-pron="' + esc(speakName) + '">🔊</button>';
         var editBtn = it.isCustom
           ? '<button type="button" class="shop-edit-btn" aria-label="' + esc(t('editShopItem')) + '" data-shop-edit-custom="' + esc(it.id) + '">✏️</button>'
           : '<button type="button" class="shop-edit-btn" aria-label="' + esc(t('editShopItem')) + '" data-shop-edit="' + esc(it.name) + '">✏️</button>';
@@ -4359,7 +4362,7 @@ alsoFor: '亦用於：{names}',
           '<div class="grow"' + (it.isCustom ? '' : ' data-ing-pop="' + esc(it.name) + '"') + '>' + esc(it.displayName) +
           (it.qtyText ? ' <span class="qty">' + esc(it.qtyText) + '</span>' : '') +
           (meta ? '<div class="meta">' + esc(meta) + '</div>' : '') + '</div>' +
-          editBtn + stateBtns + '</div>';
+          pronBtn + editBtn + stateBtns + '</div>';
       }).join('');
       return '<div class="shop-group">' + head + rows + '</div>';
     }).join('') + hiddenHtml;
@@ -4376,6 +4379,9 @@ alsoFor: '亦用於：{names}',
     });
     shopEl.querySelectorAll('[data-ing-pop]').forEach(function (el) {
       el.addEventListener('click', function () { openIngredientPop(el.dataset.ingPop); });
+    });
+    shopEl.querySelectorAll('[data-shop-pron]').forEach(function (b) {
+      b.addEventListener('click', function (ev) { ev.stopPropagation(); speakCantonese(b.dataset.shopPron); });
     });
     shopEl.querySelectorAll('[data-shop-group]').forEach(function (h) {
       h.addEventListener('click', function () {
