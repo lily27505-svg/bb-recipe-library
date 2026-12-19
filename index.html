@@ -468,6 +468,8 @@
   }
   .shop-row .grow { flex: 1; min-width: 0; font-size: 0.9375rem; }
   .shop-row .meta { font-size: 0.75rem; color: var(--muted); }
+  .shop-jyut { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.02em; margin-top: 1px; }
+  .shop-brand button small { display: block; font-size: 0.6875rem; color: var(--muted); letter-spacing: 0.02em; }
   .shop-row.have .grow, .shop-row.bought .grow { color: var(--muted); text-decoration: line-through; }
   .shop-btn {
     border: 1px solid var(--border); background: var(--bg); color: var(--muted);
@@ -833,7 +835,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261219-9';
+  var APP_VERSION = '20261219-10';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -2658,6 +2660,121 @@ alsoFor: '亦用於：{names}',
     '瀨尿蝦乾': ['Dried mantis shrimp','Udang kering','laai6 niu6 haa1 gon1'], '臘鴨皮': ['Cured duck skin','Kulit bebek asap','laap6 aap3 pei4'],
     '芫荽': ['Coriander','Ketumbar','jyun4 sai1'], 'BB輔食油': ['Baby cooking oil','Minyak masak bayi','BB fu6 sik6 jau4']
   };
+  // Jyutping (Cantonese romanisation) for shopping / dictionary items:
+  // word-level entries above win; otherwise a common-character table
+  // (Unihan kCantonese readings, food-context overrides) converts
+  // character by character, so custom items get pinyin too.
+  var CHAR_JYUTPING = {
+    '一':'jat1','七':'cat1','三':'saam1','上':'soeng6','中':'zung1','丸':'jyun4','丹':'daan1','乃':'naai5',
+    '九':'gau2','乳':'jyu5','乾':'gon1','二':'ji6','五':'ng5','京':'ging1','仁':'jan4','仔':'zai2',
+    '代':'doi6','件':'gin6','份':'fan6','伊':'ji1','低':'dai1','佛':'fat6','佳':'gaai1','來':'loi4',
+    '侯':'hau4','保':'bou2','修':'sau1','個':'go3','傘':'saan3','光':'gwong1','克':'hak1','內':'noi6',
+    '全':'cyun4','兩':'loeng5','八':'baat3','公':'gung1','六':'luk6','具':'geoi6','冥':'ming4','冬':'dung1',
+    '冰':'bing1','冷':'laang5','凍':'dung3','刀':'dou1','刁':'diu1','切':'cit3','刨':'paau4','利':'lei6',
+    '刷':'caat3','劍':'gim3','力':'lik6','勒':'lak6','務':'mou6','勝':'sing3','勺':'zoek3','包':'baau1',
+    '北':'bak1','匙':'ci4','十':'sap6','千':'cin1','升':'sing1','半':'bun3','南':'naam4','卜':'baak6',
+    '即':'zik1','厘':'lei4','原':'jyun4','参':'sam1','參':'sam1','叉':'caa1','口':'hau2','古':'gu2',
+    '合':'hap6','向':'hoeng3','吞':'tan1','味':'mei6','咕':'gu1','咖':'gaa3','哈':'haa1','唐':'tong4',
+    '啡':'fe1','啤':'be1','單':'daan1','喱':'lei1','嗲':'de2','嘴':'zeoi2','器':'hei3','嚕':'lou1',
+    '四':'sei3','圍':'wai4','圓':'jyun4','圖':'tou4','地':'dei6','圾':'saap3','垃':'laap6','基':'gei1',
+    '報':'bou3','塊':'faai3','塔':'taap3','塗':'tou4','塘':'tong4','墊':'din3','墨':'mak6','士':'si6',
+    '壺':'wu4','壽':'sau6','夏':'haa6','多':'do1','大':'daai6','天':'tin1','太':'taai3','夾':'gaap3',
+    '套':'tou3','奶':'naai5','妃':'fei1','娃':'waa1','婆':'po4','嫩':'nyun6','子':'zi2','字':'zi6',
+    '孜':'zi1','季':'gwai3','室':'sat1','容':'jung4','密':'mat6','對':'deoi3','小':'siu2','少':'siu2',
+    '尖':'zim1','尺':'cek3','尾':'mei5','尿':'niu6','山':'saan1','州':'zau1','左':'zo2','巴':'baa1',
+    '巾':'gan1','市':'si5','布':'bou3','帆':'faan4','帚':'zau2','帝':'dai3','帶':'daai3','年':'nin4',
+    '庄':'zong1','床':'cong4','康':'hong1','廁':'ci3','廉':'lim4','廚':'cyu4','廣':'gwong2','式':'sik1',
+    '彩':'coi2','律':'leot6','心':'sam1','忌':'gei6','急':'gap1','情':'cing4','惠':'wai6','意':'ji3',
+    '房':'fong4','扁':'bin2','扇':'sin3','手':'sau2','扎':'zaat3','扒':'paa4','打':'daa2','批':'pai1',
+    '把':'baa2','抽':'cau1','拉':'laai1','拔':'bat6','拖':'to1','指':'zi2','按':'on3','掃':'sou3',
+    '掌':'zoeng2','排':'paai4','提':'tai4','插':'caap3','揚':'joeng4','摩':'mo1','支':'zi1','收':'sau1',
+    '改':'goi2','文':'man4','斑':'baan1','料':'liu6','斤':'gan1','新':'san1','方':'fong1','日':'jat6',
+    '星':'sing1','春':'ceon1','書':'syu1','月':'jyut6','有':'jau5','服':'fuk6','木':'muk6','末':'mut6',
+    '本':'bun2','朱':'zyu1','杉':'caam3','李':'lei5','杏':'hang6','杞':'gei2','束':'cuk1','杯':'bui1',
+    '東':'dung1','杷':'paa4','松':'cung4','板':'baan2','枇':'pei4','枕':'zam2','果':'gwo2','枝':'zi1',
+    '枯':'fu1','架':'gaa3','枸':'gau2','柑':'gam1','柚':'jau2','柱':'cyu5','柳':'lau5','柴':'caai4',
+    '柿':'ci2','栗':'leot6','核':'hat6','根':'gan1','桂':'gwai3','桃':'tou4','桑':'song1','桶':'tung2',
+    '梅':'mui4','條':'tiu4','梨':'lei4','梳':'so1','棉':'min4','棍':'gwan3','棗':'zou2','棠':'tong4',
+    '棵':'po1','椒':'ziu1','椰':'je4','楊':'joeng4','業':'jip6','榛':'zeon1','榴':'lau4','槤':'lin4',
+    '樹':'syu6','樽':'zeon1','橄':'gam2','橙':'caang2','機':'gei1','橡':'zoeng6','橫':'waang4','檬':'mung1',
+    '檸':'ning4','櫻':'jing1','欖':'laam5','殼':'hok3','母':'mou5','毒':'duk6','毛':'mou4','毫':'hou4',
+    '毯':'taan2','水':'seoi2','汁':'zap1','池':'ci4','沐':'muk6','沙':'saa1','河':'ho4','油':'jau4',
+    '治':'zi6','泡':'pou5','泥':'nai4','洋':'joeng4','洗':'sai2','津':'zeon1','浴':'juk6','海':'hoi2',
+    '消':'siu1','液':'jik6','淡':'daam6','淮':'waai4','湯':'tong1','滷':'lou5','滿':'mun5','漂':'piu1',
+    '漆':'cat1','漿':'zoeng1','潔':'git3','潺':'saan4','澄':'cing4','濕':'sap1','瀨':'laai6','灑':'saa2',
+    '火':'fo2','炒':'caau2','炸':'zaa3','烏':'wu1','焗':'guk6','無':'mou4','然':'jin4','煉':'lin6',
+    '煲':'bou1','熟':'suk6','熱':'jit6','燈':'dang1','燒':'siu1','燕':'jin3','燭':'zuk1','爪':'zaau2',
+    '片':'pin3','牙':'ngaa4','牛':'ngau4','牡':'maau5','物':'mat6','狗':'gau2','獅':'si1','玉':'juk6',
+    '玩':'wun6','玫':'mui4','珍':'zan1','珠':'zyu1','球':'kau4','理':'lei5','琵':'pei4','琶':'paa4',
+    '瑞':'seoi6','瑤':'jiu4','瑰':'gwai1','環':'waan4','瓜':'gwaa1','瓣':'faan6','瓶':'ping4','甘':'gam1',
+    '甜':'tim4','生':'saang1','用':'jung6','甲':'gaap3','番':'faan1','瘦':'sau3','發':'faat3','白':'baak6',
+    '百':'baak3','皇':'wong4','皮':'pei4','盆':'pun4','盒':'hap6','盲':'maang4','相':'soeng1','眉':'mei4',
+    '眼':'ngaan5','睡':'seoi6','矮':'ai2','石':'sek6','砧':'zam1','砵':'but3','碎':'seoi3','碗':'wun2',
+    '碟':'dip6','磨':'mo4','秀':'sau3','秋':'cau1','窗':'coeng1','窩':'wo1','章':'zoeng1','竹':'zuk1',
+    '筆':'bat1','筋':'gan1','筍':'seon2','筲':'saau1','筷':'faai3','箍':'ku1','箔':'bok6','箕':'gei1',
+    '管':'gun2','節':'zit3','簾':'lim4','籠':'lung4','米':'mai5','粉':'fan2','粒':'nap1','粘':'zim1',
+    '粟':'suk1','粥':'zuk1','精':'zing1','糍':'ci4','糕':'gou1','糖':'tong4','糙':'cou3','糯':'no6',
+    '紅':'hung4','純':'seon4','紗':'saa1','紙':'zi2','紫':'zi2','細':'sai3','絲':'si1','維':'wai4',
+    '縫':'fung4','罐':'gun3','罩':'zaau3','羅':'lo4','羊':'joeng4','美':'mei5','羹':'gang1','羽':'jyu5',
+    '翅':'ci3','翠':'ceoi3','翼':'jik6','老':'lou5','耳':'ji5','肉':'juk6','肋':'lak6','肚':'tou5',
+    '肝':'gon1','肥':'fei4','肺':'fai3','胃':'wai6','胡':'wu4','胸':'hung1','能':'nang4','脆':'ceoi3',
+    '脚':'goek3','脯':'fu2','脷':'lei6','腎':'san5','腐':'fu6','腦':'nou5','腩':'naam5','腰':'jiu1',
+    '腳':'goek3','腸':'coeng4','腿':'teoi2','膏':'gou1','膠':'gaau1','膶':'jeon2','臀':'tyun4','臘':'laap6',
+    '臭':'cau3','舊':'gau6','舌':'sit3','色':'sik1','芋':'wu6','芒':'mong4','芙':'fu4','芝':'zi1',
+    '芥':'gaai3','芫':'jyun4','芯':'sam1','花':'faa1','芹':'kan4','芽':'ngaa4','苗':'miu4','苦':'fu2',
+    '茄':'ke4','茅':'maau4','茜':'sin6','茶':'caa4','茼':'tung4','草':'cou2','荔':'lai6','荷':'ho4',
+    '荽':'seoi1','莓':'mui4','莧':'jin6','菇':'gu1','菊':'guk1','菜':'coi3','菠':'bo1','華':'waa4',
+    '菱':'ling4','萬':'maan6','萵':'wo1','葉':'jip6','葛':'got3','葵':'kwai4','蒜':'syun3','蒡':'bong3',
+    '蒸':'zing1','蒿':'hou1','蓉':'jung4','蓮':'lin4','蔔':'baak6','蔗':'ze3','蔥':'cung1','蕉':'ziu1',
+    '薄':'bok6','薈':'wai3','薏':'ji3','薑':'goeng1','薯':'syu4','藍':'laam4','藏':'cong4','藕':'ngau5',
+    '藥':'joek6','蘆':'lou4','蘇':'sou1','蘋':'pan4','蘑':'mo4','蘭':'laan4','蘿':'lo4','虎':'fu2',
+    '虱':'sat1','蚌':'pong5','蛋':'daan2','蛤':'gap3','蜆':'hin2','蜇':'zit3','蜜':'mat6','蝦':'haa1',
+    '螺':'lo4','蟹':'haai5','蠔':'hou4','血':'hyut3','街':'gaai1','衣':'ji1','衫':'saam1','袋':'doi6',
+    '被':'bei6','裁':'coi4','補':'bou2','裝':'zong1','製':'zai3','褲':'fu3','襪':'mat6','西':'sai1',
+    '角':'gok3','計':'gai3','記':'gei3','設':'cit3','許':'heoi2','誌':'zi3','豆':'dau6','豉':'si6',
+    '豌':'wun1','象':'zoeng6','豬':'zyu1','貝':'bui3','貴':'gwai3','賣':'maai6','赤':'cek3','超':'ciu1',
+    '跌':'dit3','蹄':'tai4','躉':'dan2','車':'ce1','軟':'jyun5','輔':'fu6','软':'jyun5','辣':'laat6',
+    '通':'tung1','速':'cuk1','遞':'dai6','適':'sik1','配':'pui3','酒':'zau2','酪':'lok3','酵':'haau1',
+    '酸':'syun1','醂':'lam5','醋':'cou3','醫':'ji1','醬':'zoeng3','量':'loeng6','金':'gam1','釘':'ding1',
+    '針':'zam1','鈴':'ling4','鉗':'kim4','鉛':'jyun4','銀':'ngan4','錦':'gam2','錫':'sek3','錶':'biu1',
+    '鎖':'so2','鎚':'ceoi4','鏟':'caan2','鏡':'geng3','鏹':'koeng5','鐘':'zung1','鐵':'tit3','鑊':'wok6',
+    '鑽':'zyun3','門':'mun4','開':'hoi1','間':'gaan1','關':'gwaan1','陪':'pui4','陽':'joeng4','隻':'zek3',
+    '雕':'diu1','雙':'soeng1','雜':'zaap6','雞':'gai1','雨':'jyu5','雪':'syut3','雲':'wan4','電':'din6',
+    '霜':'soeng1','霧':'mou6','露':'lou6','青':'cing1','鞋':'haai4','韭':'gau2','響':'hoeng2','頭':'tau4',
+    '風':'fung1','食':'sik6','飯':'faan6','餃':'gaau2','餅':'beng2','餐':'caan1','餡':'haam2','香':'hoeng1',
+    '馨':'hing1','馬':'maa5','骨':'gwat1','髀':'bei2','髓':'seoi5','髮':'faat3','鬱':'wat1','魚':'jyu4',
+    '魷':'jau4','鮑':'baau1','鮫':'gaau1','鮮':'sin1','鯇':'waan5','鯉':'lei5','鯪':'ling4','鯭':'maang5',
+    '鯽':'zik1','鰍':'cau1','鰱':'lin4','鰽':'cau4','鱔':'sin5','鱲':'lip6','鲮':'ling4','鳕':'syut3',
+    '鳞':'leon4','鴛':'jyun1','鴣':'gu1','鴦':'joeng1','鴨':'aap3','鴿':'gap3','鵝':'ngo4','鵪':'am1',
+    '鶉':'seon4','鷓':'ze3','鹹':'haam4','鹽':'jim4','麥':'mak6','麵':'min6','麻':'maa4','黃':'wong4',
+    '黑':'hak1','點':'dim2','龍':'lung4',
+    '紹':'siu6','興':'hing1','高':'gou1','免':'min5','奇':'kei4','異':'ji6','午':'ng5','膽':'daam2','唔':'m4','知':'zi1','乜':'mat1','嘢':'je5','人':'jan4','調':'tiu4',
+  };
+  function jyutpingOf(name) {
+    if (!name) return '';
+    var raw = String(name).trim();
+    if (JYUTPING[raw]) return JYUTPING[raw];
+    if (ING_INFO[raw] && ING_INFO[raw][2]) return ING_INFO[raw][2];
+    var hit = (typeof shopDictLookup === 'function') ? shopDictLookup(raw) : null;
+    var zh = hit ? hit.zh : raw;
+    if (JYUTPING[zh]) return JYUTPING[zh];
+    if (ING_INFO[zh] && ING_INFO[zh][2]) return ING_INFO[zh][2];
+    var out = [], known = 0, total = 0;
+    for (var i = 0; i < zh.length; i++) {
+      var c = zh[i];
+      if (/[\u4e00-\u9fff]/.test(c)) {
+        total++;
+        if (CHAR_JYUTPING[c]) { out.push(CHAR_JYUTPING[c]); known++; }
+        else out.push('');
+      } else if (/[A-Za-z0-9]/.test(c)) {
+        // keep latin/digits attached (e.g. XO醬 -> xo zoeng3, BB輔食油)
+        if (out.length && /^[A-Za-z0-9]+$/.test(out[out.length - 1])) out[out.length - 1] += c.toLowerCase();
+        else out.push(c.toLowerCase());
+      }
+    }
+    if (!total || known < total) return '';
+    return out.filter(Boolean).join(' ');
+  }
   function speakCantonese(text) {
     try {
       // iOS: speak must run synchronously inside the tap, and
@@ -2684,7 +2801,9 @@ alsoFor: '亦用於：{names}',
     if (imgInfo) { en = en || imgInfo.en; id = id || imgInfo.id; }
     var info = ING_INFO[zhName];
     if (info) { en = en || info[0]; id = id || info[1]; }
-    var jyut = JYUTPING[zhName] || (info ? info[2] : '');
+    var dictHit = (typeof shopDictLookup === 'function') ? shopDictLookup(zhName) : null;
+    if (dictHit) { en = en || dictHit.en; id = id || dictHit.id; }
+    var jyut = jyutpingOf(zhName);
     $('detailBackdrop').classList.add('compact');
     $('detailBody').innerHTML = '<div class="ing-pop-name">' + esc(zhName) + '</div>' +
       (imgInfo ? '<img class="main" src="' + esc(imgInfo.file) + '" alt="' + esc(zhName) + '">' +
@@ -2693,7 +2812,7 @@ alsoFor: '亦用於：{names}',
       (en ? '<p style="text-align:center;font-size:1.125rem">' + esc(en) + ' · ' + esc(id) + '</p>' : '') +
       '<div class="actions"><button type="button" class="mini-btn" id="pronBtn">' + esc(t('pronounce')) + '</button></div>';
     $('detailBackdrop').hidden = false;
-    $('pronBtn').addEventListener('click', function () { speakCantonese(zhName); });
+    $('pronBtn').addEventListener('click', function () { speakCantonese(dictHit ? dictHit.zh : zhName); });
   }
   var wakeLockObj = null;
   function toggleCookMode(btn) {
@@ -3933,7 +4052,9 @@ alsoFor: '亦用於：{names}',
     if (!sauces.length) { box.hidden = true; box.innerHTML = ''; return null; }
     box.innerHTML = '<div>' + esc(t('shopBrandPick')) + '</div>' +
       '<div class="shop-brand-chips">' + sauces.map(function (sauce) {
-        return '<button type="button" data-lkk-sauce="' + esc(sauce) + '">' + esc(sauce) + '</button>';
+        var sj = jyutpingOf(sauce);
+        return '<button type="button" data-lkk-sauce="' + esc(sauce) + '">' + esc(sauce) +
+          (sj ? '<small>' + esc(sj) + '</small>' : '') + '</button>';
       }).join('') + '</div>';
     box.hidden = false;
     Array.prototype.forEach.call(box.querySelectorAll('[data-lkk-sauce]'), function (btn) {
@@ -4358,9 +4479,13 @@ alsoFor: '亦用於：{names}',
             '<button type="button" class="shop-btn' + (st === '已購' ? ' on-bought' : '') + '" data-custom-set="已購" data-custom-id="' + esc(it.id) + '">' + esc(t('stateBought')) + '</button>'
           : '<button type="button" class="shop-btn' + (st === '已有' ? ' on-have' : '') + '" data-shop-set="已有" data-shop-name="' + esc(it.name) + '">' + esc(t('stateHave')) + '</button>' +
             '<button type="button" class="shop-btn' + (st === '已購' || it.allCovered ? ' on-bought' : '') + '" data-shop-set="已購" data-shop-name="' + esc(it.name) + '">' + esc(t('stateBought')) + '</button>';
+        var jyut = jyutpingOf(speakName);
+        var jyutLine = jyut ? '<div class="shop-jyut">' +
+          (state.lang !== 'zh' && /[\u4e00-\u9fff]/.test(speakName) && it.displayName !== speakName
+            ? esc(speakName) + ' · ' : '') + esc(jyut) + '</div>' : '';
         return '<div class="shop-row' + cls + '">' +
-          '<div class="grow"' + (it.isCustom ? '' : ' data-ing-pop="' + esc(it.name) + '"') + '>' + esc(it.displayName) +
-          (it.qtyText ? ' <span class="qty">' + esc(it.qtyText) + '</span>' : '') +
+          '<div class="grow" data-ing-pop="' + esc(speakName) + '">' + esc(it.displayName) +
+          (it.qtyText ? ' <span class="qty">' + esc(it.qtyText) + '</span>' : '') + jyutLine +
           (meta ? '<div class="meta">' + esc(meta) + '</div>' : '') + '</div>' +
           pronBtn + editBtn + stateBtns + '</div>';
       }).join('');
