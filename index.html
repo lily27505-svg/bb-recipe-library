@@ -645,6 +645,17 @@
     background: var(--accent); color: #fff; font-weight: 700;
     padding: 9px 16px; font-size: 0.875rem; font-family: inherit;
   }
+  .shop-add-btn { width:100%; border:1.5px dashed var(--accent); background:#fff7ed; color:var(--accent-dark,#9a4a12); border-radius:12px; padding:12px; font-size:1rem; font-weight:700; cursor:pointer; font-family:inherit; margin:0 0 10px; min-height:48px; }
+  .shop-edit-btn { border:1px solid var(--border); background:var(--bg); border-radius:999px; width:38px; height:38px; flex:0 0 auto; cursor:pointer; font-size:0.9375rem; }
+  .shop-row .shop-btn { min-height:38px; }
+  .shop-hidden-box { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:10px 14px; margin-top:10px; color:var(--muted); font-size:0.875rem; }
+  .shop-hidden-row { display:flex; align-items:center; gap:8px; padding:7px 0; border-top:1px solid var(--border); }
+  .shop-hidden-row .grow { flex:1; min-width:0; text-decoration:line-through; }
+  .modal input[type="text"], .modal select { font-family:inherit; font-size:1rem; padding:11px; width:100%; border:1px solid var(--border); border-radius:10px; background:var(--bg); color:var(--text); box-sizing:border-box; min-height:48px; }
+  .modal-btns .danger { color:var(--red); }
+  .modal-btns .primary { background:var(--accent); color:#fff; font-weight:700; }
+  .modal-btns button { min-height:44px; }
+  .shop-edit-note { font-size:0.8125rem; color:var(--muted); line-height:1.5; }
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -752,6 +763,22 @@
     </div>
   </div>
 </div>
+<div class="modal-backdrop" id="shopEditBackdrop" hidden>
+  <div class="modal" role="dialog">
+    <p id="shopEditTitle"></p>
+    <div class="field"><label id="shopEditNameLabel"></label><input type="text" id="shopEditName" autocomplete="off"></div>
+    <div class="field"><label id="shopEditQtyLabel"></label><input type="text" id="shopEditQty" autocomplete="off"></div>
+    <div class="field"><label id="shopEditCatLabel"></label><select id="shopEditCat"></select></div>
+    <div class="field" id="shopEditScopeField"><label id="shopEditScopeLabel"></label><select id="shopEditScope"></select></div>
+    <p class="shop-edit-note" id="shopEditNote"></p>
+    <div class="modal-btns">
+      <button type="button" id="shopEditDelete" class="danger"></button>
+      <button type="button" id="shopEditRestore" hidden></button>
+      <button type="button" id="shopEditCancel"></button>
+      <button type="button" id="shopEditOk" class="primary"></button>
+    </div>
+  </div>
+</div>
 <div class="modal-backdrop" id="detailBackdrop" hidden>
   <div class="modal detail-modal" role="dialog">
     <button type="button" class="detail-close" id="detailClose" aria-label="close">✕</button>
@@ -782,7 +809,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261218-10';
+  var APP_VERSION = '20261219-1';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -899,7 +926,8 @@ alsoFor: '亦用於：{names}',
       untriedWarn: '⚠️ 未試食材：{names}。首次試食請喺日間少量試，觀察反應。',
       stageSource: '資料：衞生署家庭健康服務（按 BB 實際能力，唔係淨睇月齡）',
       cat_veg: '菜類', cat_fruit: '生果', cat_pork: '豬肉', cat_beef: '牛肉', cat_lamb: '羊肉', cat_poultry: '禽類（雞鴨鵝）', cat_egg: '蛋類', cat_seafood: '海鮮',
-      cat_dry: '乾貨雜貨', cat_super: '超級市場', cat_other: '其他'
+      cat_dry: '乾貨雜貨', cat_super: '超級市場', cat_other: '其他',
+      editShopItem: '編輯購物項目', addShopItem: '＋ 新增購買項目', shopNameLabel: '名稱', shopQtyLabel: '份量（例：2斤、1包、適量）', shopCatLabel: '分類', shopScopeLabel: '邊個日期／範圍', hideShopItem: '唔買呢樣', deleteShopItem: '刪除', restoreAuto: '還原自動', hiddenShopItems: '已隱藏（唔買）', restoreItem: '加返', customShopItem: '自加項目', editedShopItem: '已編輯', shopEditNote: '只改呢次購物清單，唔會改食譜。', shopNameRequired: '請填名稱'
     },
     en: {
       title: 'Recipe Library',
@@ -1013,7 +1041,8 @@ alsoFor: '亦用於：{names}',
       untriedWarn: '⚠️ Not tried yet: {names}. First taste: small amount in daytime, watch for reaction.',
       stageSource: 'Source: HK Family Health Service (follow baby ability, not age alone)',
       cat_veg: 'Vegetables', cat_fruit: 'Fruit', cat_pork: 'Pork', cat_beef: 'Beef', cat_lamb: 'Lamb', cat_poultry: 'Poultry', cat_egg: 'Eggs', cat_seafood: 'Seafood',
-      cat_dry: 'Dry goods', cat_super: 'Supermarket', cat_other: 'Other'
+      cat_dry: 'Dry goods', cat_super: 'Supermarket', cat_other: 'Other',
+      editShopItem: 'Edit shopping item', addShopItem: '+ Add item to buy', shopNameLabel: 'Name', shopQtyLabel: 'Quantity (e.g. 2 packs)', shopCatLabel: 'Category', shopScopeLabel: 'Date / scope', hideShopItem: 'Skip this', deleteShopItem: 'Delete', restoreAuto: 'Reset to auto', hiddenShopItems: 'Hidden (skip)', restoreItem: 'Restore', customShopItem: 'Added by you', editedShopItem: 'Edited', shopEditNote: 'Changes this shopping list only — the recipe is not changed.', shopNameRequired: 'Please enter a name'
     },
     id: {
       title: 'Buku Resep',
@@ -1127,7 +1156,8 @@ alsoFor: '亦用於：{names}',
       untriedWarn: '⚠️ Belum dicoba: {names}. Pertama kali: sedikit di siang hari, awasi reaksi.',
       stageSource: 'Sumber: Family Health Service HK (ikuti kemampuan bayi, bukan umur saja)',
       cat_veg: 'Sayuran', cat_fruit: 'Buah', cat_pork: 'Daging babi', cat_beef: 'Daging sapi', cat_lamb: 'Daging kambing', cat_poultry: 'Unggas', cat_egg: 'Telur', cat_seafood: 'Seafood',
-      cat_dry: 'Bahan kering', cat_super: 'Supermarket', cat_other: 'Lainnya'
+      cat_dry: 'Bahan kering', cat_super: 'Supermarket', cat_other: 'Lainnya',
+      editShopItem: 'Ubah barang belanja', addShopItem: '+ Tambah barang', shopNameLabel: 'Nama', shopQtyLabel: 'Jumlah (misal: 2 bungkus)', shopCatLabel: 'Kategori', shopScopeLabel: 'Tanggal / rentang', hideShopItem: 'Lewati ini', deleteShopItem: 'Hapus', restoreAuto: 'Kembalikan otomatis', hiddenShopItems: 'Disembunyikan', restoreItem: 'Kembalikan', customShopItem: 'Ditambah sendiri', editedShopItem: 'Diubah', shopEditNote: 'Hanya mengubah daftar belanja ini — resep tidak berubah.', shopNameRequired: 'Isi nama dulu'
     }
   };
 
@@ -2729,7 +2759,12 @@ alsoFor: '亦用於：{names}',
     try {
       shopN = computeShopping().filter(function (it) {
         var st = shopStateOf(it.name);
-        return st !== '已有' && st !== '已購';
+        if (st === '已有' || st === '已購') return false;
+        var scopes = Object.keys(it.scopes);
+        var edits = shopNote(it.name).edits || {};
+        return !scopes.every(function (sc) { return edits[sc] && edits[sc].hidden; });
+      }).length + customShopItems().filter(function (it) {
+        return it.state !== '已有' && it.state !== '已購';
       }).length;
     } catch (e) { shopN = 0; }
     var pb = $('planBadge'), sb = $('shopBadge');
@@ -3037,13 +3072,14 @@ alsoFor: '亦用於：{names}',
   // {covered: {scope: boughtDate}, together: [scope], declined: [scope]}.
   function shopNote(name) {
     var rec = shopRecOf(name);
-    var note = { covered: {}, together: [], declined: [] };
+    var note = { covered: {}, together: [], declined: [], edits: {} };
     if (rec && rec.note) {
       try {
         var parsed = JSON.parse(rec.note);
         if (parsed.covered) note.covered = parsed.covered;
         if (parsed.together) note.together = parsed.together;
         if (parsed.declined) note.declined = parsed.declined;
+        if (parsed.edits) note.edits = parsed.edits;
       } catch (e) { /* ignore bad note */ }
     }
     return note;
@@ -3069,11 +3105,32 @@ alsoFor: '亦用於：{names}',
     }).catch(function () { /* stays local; next load may differ */ });
   }
 
+  var CUSTOM_SHOP_KEY = '__custom_shop__';
+  function customShopItems() {
+    var rec = state.shoppingStates[CUSTOM_SHOP_KEY];
+    if (!rec || !rec.note) return [];
+    try { var p = JSON.parse(rec.note); return Array.isArray(p.custom) ? p.custom : []; }
+    catch (e) { return []; }
+  }
+  function saveCustomShop(items) {
+    state.shoppingStates[CUSTOM_SHOP_KEY] = { state: '', note: JSON.stringify({ custom: items }) };
+    saveShop(CUSTOM_SHOP_KEY);
+  }
+  // Edit override for an auto item in the selected scopes (first found).
+  function shopEditOf(name, scopes) {
+    var edits = shopNote(name).edits || {};
+    for (var i = 0; i < scopes.length; i++) if (edits[scopes[i]]) return edits[scopes[i]];
+    return null;
+  }
   function planScopes() {
     var scopes = [];
     state.plan.forEach(function (p) {
       if (p.status === '煮咗') return;
       var key = p.date || '';
+      if (scopes.indexOf(key) === -1) scopes.push(key);
+    });
+    customShopItems().forEach(function (it) {
+      var key = it.scope || '';
       if (scopes.indexOf(key) === -1) scopes.push(key);
     });
     scopes.sort(scopeSort);
@@ -3174,132 +3231,291 @@ alsoFor: '亦用於：{names}',
      return 'other';
    }
  
-   function renderShopping(shopEl) {
-     var scopesEl = $('shopScopes');
-     var bannerEl = $('overlapBanner');
-     var allScopes = planScopes();
-     var selected = selectedScopes();
-     scopesEl.innerHTML = allScopes.map(function (s) {
-       var on = selected.indexOf(s) !== -1;
-       return '<button type="button" class="scope-chip' + (on ? ' on' : '') +
-         '" data-scope="' + esc(s) + '">' + esc(scopeLabel(s)) + '</button>';
-     }).join('');
-     scopesEl.querySelectorAll('[data-scope]').forEach(function (b) {
-       b.addEventListener('click', function () {
-         var cur = selectedScopes().slice();
-         var key = b.dataset.scope;
-         var idx = cur.indexOf(key);
-         if (idx === -1) cur.push(key); else cur.splice(idx, 1);
-         state.shopScopes = cur;
-         renderPlan();
-       });
-     });
-     var items = computeShopping();
-     var overlaps = [];
-     items.forEach(function (it) {
-       var note = shopNote(it.name);
-       var inSelected = selected.some(function (s) { return it.scopes[s] !== undefined; });
-       if (!inSelected) return;
-       allScopes.forEach(function (s) {
-         if (selected.indexOf(s) !== -1) return;
-         if (it.scopes[s] === undefined) return;
-         if (note.covered[s]) return;
-         overlaps.push({ item: it, scope: s, note: note });
-       });
-     });
-     renderOverlapBanner(bannerEl, overlaps);
-     var visible = items.filter(function (it) {
-       return selected.some(function (s) { return it.scopes[s] !== undefined; });
-     });
-     if (!visible.length) {
-       shopEl.innerHTML = '<div class="plan-empty">' + esc(t('shoppingEmpty')) + '</div>';
-       return;
-     }
-     visible.forEach(function (it) {
-       var note = shopNote(it.name);
-       var units = {}; var noQty = false;
-       var coveredDates = [];
-       var addScope = function (s) {
-         var sc = it.scopes[s];
-         if (!sc) return;
-         Object.keys(sc.units).forEach(function (u) { units[u] = (units[u] || 0) + sc.units[u]; });
-         if (sc.noQty) noQty = true;
-       };
-       selected.forEach(function (s) {
-         if (it.scopes[s] === undefined) return;
-         if (note.covered[s]) coveredDates.push(note.covered[s]);
-         else addScope(s);
-       });
-       note.together.forEach(function (s) {
-         if (selected.indexOf(s) !== -1) return;
-         if (it.scopes[s] !== undefined && !note.covered[s]) addScope(s);
-       });
-       var parts = Object.keys(units).filter(function (u) { return units[u] > 0; })
-         .map(function (u) { return formatQty(units[u]) + displayUnit(u); });
-       // '+' = plus some unmeasured amount (少許/適量) on top.
-       it.qtyText = parts.join(' + ') + (noQty ? (parts.length ? ' +' : '+') : '');
-       it.qtyToBuy = parts.length;
-       it.coveredDates = coveredDates;
-       it.allCovered = coveredDates.length > 0 && !parts.length && !noQty;
-     });
-     var stateOrder = { '': 0, '未買': 0, '已有': 1, '已購': 2 };
-     var catOrder = ['veg', 'fruit', 'pork', 'beef', 'lamb', 'poultry', 'egg', 'seafood', 'dry', 'super', 'other'];
-     var groupByCat = {};
-     visible.forEach(function (it) {
-       var cat = shopCategory(it.name);
-       if (!groupByCat[cat]) groupByCat[cat] = [];
-       groupByCat[cat].push(it);
-     });
-     var groups = catOrder.filter(function (c) { return groupByCat[c]; });
-     var remainTotal = visible.filter(function (it) {
-      return !it.allCovered && !shopStateOf(it.name);
+   var SHOP_CAT_ORDER = ['veg', 'fruit', 'pork', 'beef', 'lamb', 'poultry', 'egg', 'seafood', 'dry', 'super', 'other'];
+  var shopEditCtx = null; // {kind:'auto'|'custom'|'add', name, id, scopes}
+
+  function openShopEdit(ctx, name, qty, cat) {
+    shopEditCtx = ctx;
+    $('shopEditTitle').textContent = ctx.kind === 'add' ? t('addShopItem') : t('editShopItem');
+    $('shopEditNameLabel').textContent = t('shopNameLabel');
+    $('shopEditQtyLabel').textContent = t('shopQtyLabel');
+    $('shopEditCatLabel').textContent = t('shopCatLabel');
+    $('shopEditScopeLabel').textContent = t('shopScopeLabel');
+    $('shopEditNote').textContent = t('shopEditNote');
+    $('shopEditName').value = name || '';
+    $('shopEditQty').value = qty || '';
+    $('shopEditCat').innerHTML = SHOP_CAT_ORDER.map(function (c) {
+      return '<option value="' + c + '"' + (c === cat ? ' selected' : '') + '>' + esc(t('cat_' + c)) + '</option>';
+    }).join('');
+    var scopes = planScopes();
+    if (!scopes.length) scopes = [''];
+    var curScope = ctx.scope !== undefined ? ctx.scope : (selectedScopes()[0] || scopes[0] || '');
+    $('shopEditScope').innerHTML = scopes.map(function (sc) {
+      return '<option value="' + esc(sc) + '"' + (sc === curScope ? ' selected' : '') + '>' + esc(scopeLabel(sc)) + '</option>';
+    }).join('');
+    // Auto items: scope is fixed by the plan, hide the picker.
+    $('shopEditScopeField').hidden = ctx.kind === 'auto';
+    $('shopEditDelete').hidden = ctx.kind === 'add';
+    $('shopEditDelete').textContent = ctx.kind === 'auto' ? t('hideShopItem') : t('deleteShopItem');
+    $('shopEditRestore').hidden = ctx.kind !== 'auto';
+    $('shopEditRestore').textContent = t('restoreAuto');
+    $('shopEditCancel').textContent = t('cancel');
+    $('shopEditOk').textContent = t('save');
+    $('shopEditBackdrop').hidden = false;
+    setTimeout(function () { $('shopEditName').focus(); }, 50);
+  }
+  function closeShopEdit() { $('shopEditBackdrop').hidden = true; shopEditCtx = null; }
+
+  function submitShopEdit() {
+    if (!shopEditCtx) return;
+    var name = $('shopEditName').value.trim();
+    if (!name) { $('shopEditName').focus(); $('shopEditNote').textContent = t('shopNameRequired'); return; }
+    var qty = $('shopEditQty').value.trim();
+    var cat = $('shopEditCat').value;
+    if (shopEditCtx.kind === 'auto') {
+      var note = shopNote(shopEditCtx.name);
+      shopEditCtx.scopes.forEach(function (sc) {
+        note.edits[sc] = { name: name, qty: (qty === (shopEditCtx.autoQty || '') ? '' : qty), cat: cat };
+      });
+      if (!state.shoppingStates[shopEditCtx.name]) state.shoppingStates[shopEditCtx.name] = { state: '', note: '' };
+      state.shoppingStates[shopEditCtx.name].note = JSON.stringify(note);
+      saveShop(shopEditCtx.name);
+    } else {
+      var items = customShopItems();
+      if (shopEditCtx.kind === 'add') {
+        items.push({ id: 'c' + Date.now() + Math.floor(Math.random() * 1000),
+          scope: $('shopEditScope').value, name: name, qty: qty, cat: cat, state: '' });
+      } else {
+        items.forEach(function (it) {
+          if (it.id === shopEditCtx.id) {
+            it.name = name; it.qty = qty; it.cat = cat; it.scope = $('shopEditScope').value;
+          }
+        });
+      }
+      saveCustomShop(items);
+      // Make sure the chosen scope is visible after adding/moving.
+      if (state.shopScopes && state.shopScopes.indexOf($('shopEditScope').value) === -1) {
+        state.shopScopes.push($('shopEditScope').value);
+      }
+    }
+    closeShopEdit();
+    renderPlan();
+  }
+
+  function deleteShopEdit() {
+    if (!shopEditCtx) return;
+    if (shopEditCtx.kind === 'auto') {
+      var note = shopNote(shopEditCtx.name);
+      shopEditCtx.scopes.forEach(function (sc) {
+        var prev = note.edits[sc] || {};
+        note.edits[sc] = { name: prev.name || '', qty: prev.qty || '', cat: prev.cat || '', hidden: true };
+      });
+      if (!state.shoppingStates[shopEditCtx.name]) state.shoppingStates[shopEditCtx.name] = { state: '', note: '' };
+      state.shoppingStates[shopEditCtx.name].note = JSON.stringify(note);
+      saveShop(shopEditCtx.name);
+    } else if (shopEditCtx.kind === 'custom') {
+      saveCustomShop(customShopItems().filter(function (it) { return it.id !== shopEditCtx.id; }));
+    }
+    closeShopEdit();
+    renderPlan();
+  }
+
+  function restoreShopAuto() {
+    if (!shopEditCtx || shopEditCtx.kind !== 'auto') return;
+    var note = shopNote(shopEditCtx.name);
+    shopEditCtx.scopes.forEach(function (sc) { delete note.edits[sc]; });
+    if (!state.shoppingStates[shopEditCtx.name]) state.shoppingStates[shopEditCtx.name] = { state: '', note: '' };
+    state.shoppingStates[shopEditCtx.name].note = JSON.stringify(note);
+    saveShop(shopEditCtx.name);
+    closeShopEdit();
+    renderPlan();
+  }
+
+  function onCustomShopState(id, target) {
+    var items = customShopItems();
+    items.forEach(function (it) {
+      if (it.id === id) it.state = (it.state === target ? '' : target);
+    });
+    saveCustomShop(items);
+    renderPlan();
+  }
+
+  function renderShopping(shopEl) {
+    var scopesEl = $('shopScopes');
+    var bannerEl = $('overlapBanner');
+    var allScopes = planScopes();
+    var selected = selectedScopes();
+    scopesEl.innerHTML = allScopes.map(function (s) {
+      var on = selected.indexOf(s) !== -1;
+      return '<button type="button" class="scope-chip' + (on ? ' on' : '') +
+        '" data-scope="' + esc(s) + '">' + esc(scopeLabel(s)) + '</button>';
+    }).join('');
+    scopesEl.querySelectorAll('[data-scope]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var cur = selectedScopes().slice();
+        var key = b.dataset.scope;
+        var idx = cur.indexOf(key);
+        if (idx === -1) cur.push(key); else cur.splice(idx, 1);
+        state.shopScopes = cur;
+        renderPlan();
+      });
+    });
+    var addBtnHtml = '<button type="button" class="shop-add-btn" id="addShopBtn">' + esc(t('addShopItem')) + '</button>';
+    var items = computeShopping();
+    var overlaps = [];
+    items.forEach(function (it) {
+      var note = shopNote(it.name);
+      var inSelected = selected.some(function (s) { return it.scopes[s] !== undefined; });
+      if (!inSelected) return;
+      allScopes.forEach(function (s) {
+        if (selected.indexOf(s) !== -1) return;
+        if (it.scopes[s] === undefined) return;
+        if (note.covered[s]) return;
+        overlaps.push({ item: it, scope: s, note: note });
+      });
+    });
+    renderOverlapBanner(bannerEl, overlaps);
+    var visible = items.filter(function (it) {
+      return selected.some(function (s) { return it.scopes[s] !== undefined; });
+    });
+    var customs = customShopItems().filter(function (it) {
+      return selected.indexOf(it.scope || '') !== -1;
+    });
+    // Apply per-scope edits; hidden in every selected scope -> hidden box.
+    var hiddenItems = [];
+    visible = visible.filter(function (it) {
+      var present = selected.filter(function (s) { return it.scopes[s] !== undefined; });
+      var edits = shopNote(it.name).edits || {};
+      it.presentScopes = present;
+      var allHidden = present.length && present.every(function (s) { return edits[s] && edits[s].hidden; });
+      if (allHidden) { hiddenItems.push(it); return false; }
+      return true;
+    });
+    if (!visible.length && !customs.length && !hiddenItems.length) {
+      shopEl.innerHTML = addBtnHtml + '<div class="plan-empty">' + esc(t('shoppingEmpty')) + '</div>';
+      bindAddShopBtn();
+      return;
+    }
+    visible.forEach(function (it) {
+      var note = shopNote(it.name);
+      var units = {}; var noQty = false;
+      var coveredDates = [];
+      var addScope = function (s) {
+        var sc = it.scopes[s];
+        if (!sc) return;
+        Object.keys(sc.units).forEach(function (u) { units[u] = (units[u] || 0) + sc.units[u]; });
+        if (sc.noQty) noQty = true;
+      };
+      selected.forEach(function (s) {
+        if (it.scopes[s] === undefined) return;
+        if (note.covered[s]) coveredDates.push(note.covered[s]);
+        else addScope(s);
+      });
+      note.together.forEach(function (s) {
+        if (selected.indexOf(s) !== -1) return;
+        if (it.scopes[s] !== undefined && !note.covered[s]) addScope(s);
+      });
+      var parts = Object.keys(units).filter(function (u) { return units[u] > 0; })
+        .map(function (u) { return formatQty(units[u]) + displayUnit(u); });
+      it.qtyText = parts.join(' + ') + (noQty ? (parts.length ? ' +' : '+') : '');
+      it.autoQtyText = it.qtyText;
+      it.qtyToBuy = parts.length;
+      it.coveredDates = coveredDates;
+      it.allCovered = coveredDates.length > 0 && !parts.length && !noQty;
+      var edit = shopEditOf(it.name, it.presentScopes || selected);
+      it.edit = edit;
+      it.displayName = (edit && edit.name) || it.display;
+      if (edit && edit.qty !== undefined && edit.qty !== '') it.qtyText = edit.qty;
+      else if (edit && edit.qty === '' && edit.name) it.qtyText = it.qtyText; // name-only edit keeps auto qty
+      it.catOverride = (edit && edit.cat) || '';
+    });
+    customs.forEach(function (it) {
+      it.displayName = it.name;
+      it.qtyText = it.qty || '';
+      it.sources = [];
+      it.audiences = {};
+      it.coveredDates = [];
+      it.allCovered = false;
+      it.isCustom = true;
+    });
+    var allVisible = visible.concat(customs);
+    var stateOf = function (it) { return it.isCustom ? (it.state || '') : shopStateOf(it.name); };
+    var stateOrder = { '': 0, '未買': 0, '已有': 1, '已購': 2 };
+    var groupByCat = {};
+    allVisible.forEach(function (it) {
+      var cat = it.catOverride || it.cat || shopCategory(it.name);
+      if (SHOP_CAT_ORDER.indexOf(cat) === -1) cat = 'other';
+      if (!groupByCat[cat]) groupByCat[cat] = [];
+      groupByCat[cat].push(it);
+    });
+    var groups = SHOP_CAT_ORDER.filter(function (c) { return groupByCat[c]; });
+    var remainTotal = allVisible.filter(function (it) {
+      return !it.allCovered && !stateOf(it);
     }).length;
-    shopEl.innerHTML = '<div class="shop-sticky">' + esc(t('remainingN').replace('{n}', remainTotal)) +
+    var hiddenHtml = '';
+    if (hiddenItems.length) {
+      hiddenHtml = '<div class="shop-hidden-box"><strong>' + esc(t('hiddenShopItems')) +
+        ' (' + hiddenItems.length + ')</strong>' + hiddenItems.map(function (it) {
+          var edit = shopEditOf(it.name, it.presentScopes || selected);
+          return '<div class="shop-hidden-row"><div class="grow">' +
+            esc((edit && edit.name) || it.display) + '</div>' +
+            '<button type="button" class="mini-btn" data-shop-restore="' + esc(it.name) + '">' +
+            esc(t('restoreItem')) + '</button></div>';
+        }).join('') + '</div>';
+    }
+    shopEl.innerHTML = addBtnHtml + '<div class="shop-sticky">' + esc(t('remainingN').replace('{n}', remainTotal)) +
       ' <button type="button" class="mini-btn" id="copyShopBtn">' + esc(t('copyShop')) + '</button></div>' + groups.map(function (dish) {
-       var list = groupByCat[dish].slice().sort(function (a, b) {
-         var ao = a.allCovered ? 3 : (stateOrder[shopStateOf(a.name)] || 0);
-         var bo = b.allCovered ? 3 : (stateOrder[shopStateOf(b.name)] || 0);
-         return ao - bo;
-       });
-       var remaining = list.filter(function (it) {
-         return !it.allCovered && !shopStateOf(it.name);
-       }).length;
-       var collapsed = state.shopCollapsed && state.shopCollapsed[dish];
-       var head = '<div class="shop-group-head" data-shop-group="' + esc(dish) + '">' +
-         '<span>' + esc(t('cat_' + dish)) + ' <span class="count">' + remaining + ' / ' + list.length + '</span></span>' +
-         '<span>' + (collapsed ? '▸' : '▾') + '</span></div>';
-       if (collapsed) return '<div class="shop-group">' + head + '</div>';
-       var rows = list.map(function (it) {
-         var st = shopStateOf(it.name);
-         var cls = it.allCovered || st === '已購' ? ' bought' : (st === '已有' ? ' have' : '');
-         var qtyText = it.qtyText || '';
-         var meta = t('fromRecipes').replace('{names}', it.sources.join('、'));
-         if (it.audiences.BB && it.audiences['大人']) {
-           meta = (meta ? meta + ' · ' : '') + t('audienceBB') + ' + ' + t('audienceAdult');
-         } else if (it.audiences.BB) {
-           meta = (meta ? meta + ' · ' : '') + t('audienceBB');
-         }
-         if (it.coveredDates.length) {
-           var latest = it.coveredDates.sort()[it.coveredDates.length - 1];
-           meta = (meta ? meta + ' · ' : '') + t('boughtOn').replace('{date}', latest);
-         }
-         return '<div class="shop-row' + cls + '">' +
-           '<div class="grow" data-ing-pop="' + esc(it.name) + '">' + esc(it.display) +
-           (qtyText ? ' <span class="qty">' + esc(qtyText) + '</span>' : '') +
-           (meta ? '<div class="meta">' + esc(meta) + '</div>' : '') + '</div>' +
-           '<button type="button" class="shop-btn' + (st === '已有' ? ' on-have' : '') +
-           '" data-shop-set="已有" data-shop-name="' + esc(it.name) + '">' + esc(t('stateHave')) + '</button>' +
-           '<button type="button" class="shop-btn' + (st === '已購' || it.allCovered ? ' on-bought' : '') +
-           '" data-shop-set="已購" data-shop-name="' + esc(it.name) + '">' + esc(t('stateBought')) + '</button></div>';
-       }).join('');
-       return '<div class="shop-group">' + head + rows + '</div>';
-     }).join('');
-     var csb = $('copyShopBtn');
+      var list = groupByCat[dish].slice().sort(function (a, b) {
+        var ao = a.allCovered ? 3 : (stateOrder[stateOf(a)] || 0);
+        var bo = b.allCovered ? 3 : (stateOrder[stateOf(b)] || 0);
+        return ao - bo;
+      });
+      var remaining = list.filter(function (it) {
+        return !it.allCovered && !stateOf(it);
+      }).length;
+      var collapsed = state.shopCollapsed && state.shopCollapsed[dish];
+      var head = '<div class="shop-group-head" data-shop-group="' + esc(dish) + '">' +
+        '<span>' + esc(t('cat_' + dish)) + ' <span class="count">' + remaining + ' / ' + list.length + '</span></span>' +
+        '<span>' + (collapsed ? '▸' : '▾') + '</span></div>';
+      if (collapsed) return '<div class="shop-group">' + head + '</div>';
+      var rows = list.map(function (it) {
+        var st = stateOf(it);
+        var cls = it.allCovered || st === '已購' ? ' bought' : (st === '已有' ? ' have' : '');
+        var meta = '';
+        if (it.isCustom) meta = t('customShopItem');
+        else {
+          meta = t('fromRecipes').replace('{names}', it.sources.join('、'));
+          if (it.edit) meta += ' · ' + t('editedShopItem');
+          if (it.audiences.BB && it.audiences['大人']) meta += ' · ' + t('audienceBB') + ' + ' + t('audienceAdult');
+          else if (it.audiences.BB) meta += ' · ' + t('audienceBB');
+          if (it.coveredDates.length) {
+            var latest = it.coveredDates.sort()[it.coveredDates.length - 1];
+            meta += ' · ' + t('boughtOn').replace('{date}', latest);
+          }
+        }
+        var editBtn = it.isCustom
+          ? '<button type="button" class="shop-edit-btn" aria-label="' + esc(t('editShopItem')) + '" data-shop-edit-custom="' + esc(it.id) + '">✏️</button>'
+          : '<button type="button" class="shop-edit-btn" aria-label="' + esc(t('editShopItem')) + '" data-shop-edit="' + esc(it.name) + '">✏️</button>';
+        var stateBtns = it.isCustom
+          ? '<button type="button" class="shop-btn' + (st === '已有' ? ' on-have' : '') + '" data-custom-set="已有" data-custom-id="' + esc(it.id) + '">' + esc(t('stateHave')) + '</button>' +
+            '<button type="button" class="shop-btn' + (st === '已購' ? ' on-bought' : '') + '" data-custom-set="已購" data-custom-id="' + esc(it.id) + '">' + esc(t('stateBought')) + '</button>'
+          : '<button type="button" class="shop-btn' + (st === '已有' ? ' on-have' : '') + '" data-shop-set="已有" data-shop-name="' + esc(it.name) + '">' + esc(t('stateHave')) + '</button>' +
+            '<button type="button" class="shop-btn' + (st === '已購' || it.allCovered ? ' on-bought' : '') + '" data-shop-set="已購" data-shop-name="' + esc(it.name) + '">' + esc(t('stateBought')) + '</button>';
+        return '<div class="shop-row' + cls + '">' +
+          '<div class="grow"' + (it.isCustom ? '' : ' data-ing-pop="' + esc(it.name) + '"') + '>' + esc(it.displayName) +
+          (it.qtyText ? ' <span class="qty">' + esc(it.qtyText) + '</span>' : '') +
+          (meta ? '<div class="meta">' + esc(meta) + '</div>' : '') + '</div>' +
+          editBtn + stateBtns + '</div>';
+      }).join('');
+      return '<div class="shop-group">' + head + rows + '</div>';
+    }).join('') + hiddenHtml;
+    bindAddShopBtn();
+    var csb = $('copyShopBtn');
     if (csb) csb.addEventListener('click', function () {
-      var lines = visible.filter(function (it) {
-        return !it.allCovered && !shopStateOf(it.name);
+      var lines = allVisible.filter(function (it) {
+        return !it.allCovered && !stateOf(it);
       }).map(function (it) {
-        return '- ' + it.display + (it.qtyText ? ' ' + it.qtyText : '');
+        return '- ' + it.displayName + (it.qtyText ? ' ' + it.qtyText : '');
       });
       if (navigator.clipboard) navigator.clipboard.writeText(lines.join('\n'));
       csb.textContent = t('copied');
@@ -3308,24 +3524,62 @@ alsoFor: '亦用於：{names}',
       el.addEventListener('click', function () { openIngredientPop(el.dataset.ingPop); });
     });
     shopEl.querySelectorAll('[data-shop-group]').forEach(function (h) {
-       h.addEventListener('click', function () {
-         if (!state.shopCollapsed) state.shopCollapsed = {};
-         var expanding = state.shopCollapsed[h.dataset.shopGroup];
-         state.shopCollapsed[h.dataset.shopGroup] = !expanding;
-         renderPlan();
-         if (expanding) {
-           var head = shopEl.querySelector('[data-shop-group="' + h.dataset.shopGroup + '"]');
-           if (head) {
-             var y = head.getBoundingClientRect().top + window.scrollY - 70;
-             window.scrollTo({ top: y, behavior: 'smooth' });
-           }
-         }
-       });
-     });
-     shopEl.querySelectorAll('[data-shop-set]').forEach(function (b) {
-       b.addEventListener('click', function () { onShopState(b.dataset.shopName, b.dataset.shopSet); });
-     });
-   }
+      h.addEventListener('click', function () {
+        if (!state.shopCollapsed) state.shopCollapsed = {};
+        var expanding = state.shopCollapsed[h.dataset.shopGroup];
+        state.shopCollapsed[h.dataset.shopGroup] = !expanding;
+        renderPlan();
+        if (expanding) {
+          var head = shopEl.querySelector('[data-shop-group="' + h.dataset.shopGroup + '"]');
+          if (head) {
+            var y = head.getBoundingClientRect().top + window.scrollY - 70;
+            window.scrollTo({ top: y, behavior: 'smooth' });
+          }
+        }
+      });
+    });
+    shopEl.querySelectorAll('[data-shop-set]').forEach(function (b) {
+      b.addEventListener('click', function () { onShopState(b.dataset.shopName, b.dataset.shopSet); });
+    });
+    shopEl.querySelectorAll('[data-custom-set]').forEach(function (b) {
+      b.addEventListener('click', function () { onCustomShopState(b.dataset.customId, b.dataset.customSet); });
+    });
+    shopEl.querySelectorAll('[data-shop-edit]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var it = visible.filter(function (x) { return x.name === b.dataset.shopEdit; })[0];
+        if (!it) return;
+        openShopEdit({ kind: 'auto', name: it.name, scopes: it.presentScopes || selected, autoQty: it.autoQtyText },
+          it.displayName, it.qtyText, it.catOverride || shopCategory(it.name));
+      });
+    });
+    shopEl.querySelectorAll('[data-shop-edit-custom]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var it = customs.filter(function (x) { return x.id === b.dataset.shopEditCustom; })[0];
+        if (!it) return;
+        openShopEdit({ kind: 'custom', id: it.id, scope: it.scope || '' },
+          it.name, it.qty || '', it.cat || shopCategory(it.name));
+      });
+    });
+    shopEl.querySelectorAll('[data-shop-restore]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var it = hiddenItems.filter(function (x) { return x.name === b.dataset.shopRestore; })[0];
+        if (!it) return;
+        var note = shopNote(it.name);
+        (it.presentScopes || selected).forEach(function (sc) { delete note.edits[sc]; });
+        if (!state.shoppingStates[it.name]) state.shoppingStates[it.name] = { state: '', note: '' };
+        state.shoppingStates[it.name].note = JSON.stringify(note);
+        saveShop(it.name);
+        renderPlan();
+      });
+    });
+  }
+
+  function bindAddShopBtn() {
+    var btn = $('addShopBtn');
+    if (btn) btn.addEventListener('click', function () {
+      openShopEdit({ kind: 'add' }, '', '', 'other');
+    });
+  }
 
   function renderOverlapBanner(bannerEl, overlaps) {
     if (!overlaps.length) { bannerEl.innerHTML = ''; return; }
@@ -3681,7 +3935,7 @@ alsoFor: '亦用於：{names}',
     if (now - lastForegroundRefresh < 60000) return;
     lastForegroundRefresh = now;
     if (state.recipes.length && !Object.keys(moveInFlight).length &&
-        $('modalBackdrop').hidden && $('planModalBackdrop').hidden &&
+        $('modalBackdrop').hidden && $('planModalBackdrop').hidden && $('shopEditBackdrop').hidden &&
         $('detailBackdrop').hidden) {
       var url = BRIDGE_URL + '?key=' + encodeURIComponent(KEY) + '&action=recipes&ts=' + now;
       fetch(url).then(function (res) { return res.json(); }).then(function (data) {
@@ -3757,6 +4011,12 @@ alsoFor: '亦用於：{names}',
   $('dinersPlus').addEventListener('click', function () { if (planDiners < 20) { planDiners++; localStorage.setItem('bbDiners', planDiners); $('dinersVal').textContent = planDiners; updatePlanSuggestion(); } });
   $('planDateInput').addEventListener('change', updatePlanSuggestion);
   $('planModalCancel').addEventListener('click', closePlanModal);
+  $('shopEditCancel').addEventListener('click', closeShopEdit);
+  $('shopEditOk').addEventListener('click', submitShopEdit);
+  $('shopEditDelete').addEventListener('click', deleteShopEdit);
+  $('shopEditRestore').addEventListener('click', restoreShopAuto);
+  $('shopEditBackdrop').addEventListener('click', function (ev) { if (ev.target === $('shopEditBackdrop')) closeShopEdit(); });
+  $('shopEditName').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') submitShopEdit(); });
   $('planModalOk').addEventListener('click', submitPlanModal);
   $('planModalBackdrop').addEventListener('click', function (ev) {
     if (ev.target === $('planModalBackdrop')) closePlanModal();
