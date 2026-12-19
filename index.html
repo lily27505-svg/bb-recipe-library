@@ -370,10 +370,12 @@
     border-radius: 0 8px 8px 0;
   }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: stretch; }
-  .actions .orig-btn { flex: 1 1 40%; }
-  .bb-card .actions { flex-wrap: nowrap; }
-  .bb-card .actions .add-plan-btn, .bb-card .actions .orig-btn { flex: 1 1 0; min-width: 0; padding: 9px 2px; font-size: clamp(0.75rem, 3.6vw, 0.875rem); }
-  @media (max-width: 480px) { .actions .add-plan-btn { flex: 1 1 40%; } .card-serv .mini-btn { padding: 6px 10px; } }
+  /* Recipe card: 想試 / 加入計劃 / 分享 / 睇原文 all on one row. */
+  .card .actions { flex-wrap: nowrap; gap: 6px; }
+  .card .actions > button, .card .actions > a { flex: 1 1 0; min-width: 0; padding: 9px 2px; font-size: clamp(0.6875rem, 3.4vw, 0.875rem); overflow: hidden; text-overflow: ellipsis; }
+  .card .actions .card-serv { flex: 0 0 auto; gap: 3px; font-size: clamp(0.6875rem, 3.4vw, 0.875rem); }
+  .card .actions .card-serv .mini-btn { padding: 6px 7px; }
+  @media (max-width: 480px) { .card-serv .mini-btn { padding: 6px 7px; } }
   .orig-btn {
     flex: 0 0 auto;
     display: inline-flex;
@@ -650,8 +652,8 @@
     background: var(--accent); color: #fff; font-weight: 700;
     padding: 9px 16px; font-size: 0.875rem; font-family: inherit;
   }
-  .wishlist-btn { flex: 1 1 40%; border: 1.5px solid var(--accent); color: var(--accent-dark); background: #fff7ed; border-radius: 999px; padding: 9px 10px; font-size: 0.9375rem; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap; min-height: 44px; }
-  .wishlist-btn.on { background: #ffe4c7; }
+  .wishlist-btn { flex: 1 1 40%; border: 1.5px solid #f59e0b; color: #7c2d12; background: #ffb26b; border-radius: 999px; padding: 9px 10px; font-size: 0.9375rem; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap; min-height: 44px; }
+  .wishlist-btn.on { background: #f97316; border-color: #ea580c; color: #fff; }
   .wishlist-box { background:#fff7ed; border:1.5px dashed var(--accent); border-radius:14px; padding:12px; margin:10px 0 14px; }
   .wishlist-box h3 { font-size:1rem; margin:0 0 4px; }
   .wishlist-note { color:var(--muted); font-size:0.8125rem; margin-bottom:8px; }
@@ -827,7 +829,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261219-5';
+  var APP_VERSION = '20261219-6';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
