@@ -654,7 +654,10 @@
   }
   .wishlist-btn { flex: 1 1 40%; border: 1.5px solid #f59e0b; color: #7c2d12; background: #ffb26b; border-radius: 999px; padding: 9px 10px; font-size: 0.9375rem; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap; min-height: 44px; }
   .wishlist-btn.on { background: #f97316; border-color: #ea580c; color: #fff; }
-  .wishlist-box { background:#fff7ed; border:1.5px dashed var(--accent); border-radius:14px; padding:12px; margin:10px 0 14px; }
+  #planScopes .scope-chip { min-height:44px; }
+  .scope-chip.wishlist-chip { background:#ffb26b; border-color:#f59e0b; color:#7c2d12; font-weight:700; }
+  .scope-chip.wishlist-chip.open { background:#f97316; border-color:#ea580c; color:#fff; }
+  .wishlist-box { background:#fff7ed; border:1.5px dashed var(--accent); border-radius:14px; padding:12px; margin:0 0 14px; }
   .wishlist-box h3 { font-size:1rem; margin:0 0 4px; }
   .wishlist-note { color:var(--muted); font-size:0.8125rem; margin-bottom:8px; }
   .shop-add-btn { width:100%; border:1.5px dashed var(--accent); background:#fff7ed; color:var(--accent-dark,#9a4a12); border-radius:12px; padding:12px; font-size:1rem; font-weight:700; cursor:pointer; font-family:inherit; margin:0 0 10px; min-height:48px; }
@@ -734,8 +737,8 @@
   </section>
   <section class="plan-section" id="planSection" hidden>
     <h2 id="planTitle"></h2>
-    <div id="wishlistBox"></div>
     <div class="shop-scopes" id="planScopes"></div>
+    <div id="wishlistBox"></div>
     <div id="planList"></div>
   </section>
   <section class="plan-section" id="shoppingSection" hidden>
@@ -829,7 +832,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261219-6';
+  var APP_VERSION = '20261219-7';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -1209,6 +1212,7 @@ alsoFor: '亦用於：{names}',
     shoppingStates: {},
     shopScopes: null,
     planScopes: null,
+    wishlistOpen: false,
     overlapOpen: false,
     search: ''
   };
@@ -2724,11 +2728,23 @@ alsoFor: '亦用於：{names}',
     var planSelected = state.planScopes
       ? allPlanScopes.filter(function (s) { return state.planScopes.indexOf(s) !== -1; })
       : allPlanScopes;
-    $('planScopes').innerHTML = allPlanScopes.map(function (s) {
-      var on = planSelected.indexOf(s) !== -1;
-      return '<button type="button" class="scope-chip' + (on ? ' on' : '') +
-        '" data-plan-scope="' + esc(s) + '">' + esc(scopeLabel(s)) + '</button>';
-    }).join('');
+    var wishItems = state.plan.filter(isWishlist);
+    // 想試 toggle sits first in the scope row, before 本週; the list
+    // itself is collapsed by default and only shows after a tap.
+    $('planScopes').innerHTML =
+      '<button type="button" class="scope-chip wishlist-chip' + (state.wishlistOpen ? ' open' : '') +
+        '" id="wishlistToggle" aria-expanded="' + (state.wishlistOpen ? 'true' : 'false') +
+        '" aria-controls="wishlistBox">' + esc(t('wishlistTitle')) + ' (' + wishItems.length + ') ' +
+        (state.wishlistOpen ? '▾' : '▸') + '</button>' +
+      allPlanScopes.map(function (s) {
+        var on = planSelected.indexOf(s) !== -1;
+        return '<button type="button" class="scope-chip' + (on ? ' on' : '') +
+          '" data-plan-scope="' + esc(s) + '">' + esc(scopeLabel(s)) + '</button>';
+      }).join('');
+    $('wishlistToggle').addEventListener('click', function () {
+      state.wishlistOpen = !state.wishlistOpen;
+      renderPlan();
+    });
     $('planScopes').querySelectorAll('[data-plan-scope]').forEach(function (b) {
       b.addEventListener('click', function () {
         var cur = planSelected.slice();
@@ -2738,10 +2754,10 @@ alsoFor: '亦用於：{names}',
         renderPlan();
       });
     });
-    var wishItems = state.plan.filter(isWishlist);
-    $('wishlistBox').innerHTML = '<div class="wishlist-box"><h3>' + esc(t('wishlistTitle')) + ' (' + wishItems.length + ')</h3>' +
-      '<div class="wishlist-note">' + esc(t('wishlistNote')) + '</div>' +
-      (wishItems.length ? wishItems.map(planItemHtml).join('') : '<div class="plan-empty">' + esc(t('wishlistEmpty')) + '</div>') + '</div>';
+    $('wishlistBox').innerHTML = state.wishlistOpen
+      ? '<div class="wishlist-box"><div class="wishlist-note">' + esc(t('wishlistNote')) + '</div>' +
+        (wishItems.length ? wishItems.map(planItemHtml).join('') : '<div class="plan-empty">' + esc(t('wishlistEmpty')) + '</div>') + '</div>'
+      : '';
     var visiblePlan = state.plan.filter(function (p) {
       return !isWishlist(p) && planSelected.indexOf(p.date || '') !== -1;
     });
