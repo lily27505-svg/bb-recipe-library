@@ -648,7 +648,7 @@
   .step-check { display:flex; gap:10px; align-items:flex-start; padding:8px 0; font-size: 1rem; line-height:1.5; }
   .step-check input { width:22px; height:22px; flex:0 0 auto; margin-top:2px; }
   .step-check.done span { opacity:.45; text-decoration:line-through; }
-  .shop-sticky { position:sticky; top:64px; z-index:5; background:#2b2118; color:#fff; border-radius:10px; padding:9px 12px; font-weight:700; margin-bottom:8px; }
+  .shop-title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap} .shop-title-row h2{margin:0} .shop-remain{font-size:.8125rem;font-weight:700;color:var(--accent-dark,#9a4a12);background:#fff7ed;border:1px solid #fed7aa;border-radius:999px;padding:3px 8px;white-space:nowrap} .shop-copy-btn{min-height:32px;padding:4px 10px;font-size:.8125rem}
   .ing-pop-name { font-size: 2.125rem; font-weight:800; text-align:center; margin:10px 0; }
   .card-serv { display:inline-flex; gap:6px; align-items:center; white-space:nowrap; flex:0 0 auto; }
   .undo-bar { background:#2b2118; color:#fff; border-radius:10px; padding:10px 12px; margin-bottom:8px; display:flex; justify-content:space-between; }
@@ -748,7 +748,7 @@
     <div id="planList"></div>
   </section>
   <section class="plan-section" id="shoppingSection" hidden>
-    <h2 id="shoppingTitle"></h2>
+    <div class="shop-title-row"><h2 id="shoppingTitle"></h2><span id="shopHeaderMeta"></span></div>
     <div class="shop-scopes" id="shopScopes"></div>
     <div id="overlapBanner"></div>
     <div id="shoppingList"></div>
@@ -838,7 +838,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261219-16';
+  var APP_VERSION = '20261219-17';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -948,7 +948,7 @@ alsoFor: '亦用於：{names}',
       moveThisWeek: '改去本週',
       moveLater: '稍後再定',
       movePlan: '改期',
-      stageTitle: '👶 BB 而家階段', cookMode: '廚房模式', copyShop: '複製購物清單', recentCooked: '最近煮過', cookAgain: '再煮', fontBtn: '字體', cookModeOn: '螢幕常亮中', copyHelper: '複製俾姐姐', shareBtn: '分享', copied: '已複製', dupWarn: '⚠️ 呢道餸已經喺計劃入面（同一日／本週）。', suggestNote: '同餐 {n} 道餸，建議煮 {s} 人份（可再加減）', remainingN: '仲差 {n} 樣未買', pronounce: '🔊 廣東話', undo: '復原', removedMsg: '已移除', stageGuide: '食材指南', guideTitle: '單一食材指南',
+      stageTitle: '👶 BB 而家階段', cookMode: '廚房模式', copyShop: '複製', recentCooked: '最近煮過', cookAgain: '再煮', fontBtn: '字體', cookModeOn: '螢幕常亮中', copyHelper: '複製俾姐姐', shareBtn: '分享', copied: '已複製', dupWarn: '⚠️ 呢道餸已經喺計劃入面（同一日／本週）。', suggestNote: '同餐 {n} 道餸，建議煮 {s} 人份（可再加減）', remainingN: '仲差 {n} 樣未買', pronounce: '🔊 廣東話', undo: '復原', removedMsg: '已移除', stageGuide: '食材指南', guideTitle: '單一食材指南',
       tagBLW: '手指食物', tagIron: '含鐵', tagNoEggMilk: '無蛋奶',
       allergenEgg: '含蛋', allergenMilk: '含奶', allergenSoy: '含大豆', allergenFish: '含魚', allergenShell: '含甲殼類', allergenGluten: '含麩質',
       texPuree: '泥狀', texMash: '蓉狀', texLumps: '軟粒', texChopped: '切碎',
@@ -1063,7 +1063,7 @@ alsoFor: '亦用於：{names}',
       moveThisWeek: 'This week',
       moveLater: 'Decide later',
       movePlan: 'Reschedule',
-      stageTitle: '👶 Baby stage now', cookMode: 'Cooking mode', copyShop: 'Copy shopping list', recentCooked: 'Recently cooked', cookAgain: 'Cook again', fontBtn: 'Text', cookModeOn: 'Screen stays on', copyHelper: 'Copy for helper', shareBtn: 'Share', copied: 'Copied', dupWarn: '⚠️ Already in the plan for that date/week.', suggestNote: '{n} dishes this meal — suggested {s} servings (adjustable)', remainingN: '{n} items left to buy', pronounce: '🔊 Cantonese', undo: 'Undo', removedMsg: 'Removed', stageGuide: 'Food guide', guideTitle: 'Single-food guide',
+      stageTitle: '👶 Baby stage now', cookMode: 'Cooking mode', copyShop: 'Copy', recentCooked: 'Recently cooked', cookAgain: 'Cook again', fontBtn: 'Text', cookModeOn: 'Screen stays on', copyHelper: 'Copy for helper', shareBtn: 'Share', copied: 'Copied', dupWarn: '⚠️ Already in the plan for that date/week.', suggestNote: '{n} dishes this meal — suggested {s} servings (adjustable)', remainingN: '{n} items left to buy', pronounce: '🔊 Cantonese', undo: 'Undo', removedMsg: 'Removed', stageGuide: 'Food guide', guideTitle: 'Single-food guide',
       tagBLW: 'Finger food', tagIron: 'Iron-rich', tagNoEggMilk: 'No egg/milk',
       allergenEgg: 'Contains egg', allergenMilk: 'Contains milk', allergenSoy: 'Contains soy', allergenFish: 'Contains fish', allergenShell: 'Contains shellfish', allergenGluten: 'Contains gluten',
       texPuree: 'Puree', texMash: 'Mashed', texLumps: 'Soft lumps', texChopped: 'Chopped',
@@ -4452,6 +4452,7 @@ alsoFor: '亦用於：{names}',
       return true;
     });
     if (!visible.length && !customs.length && !hiddenItems.length) {
+      $('shopHeaderMeta').innerHTML = '';
       shopEl.innerHTML = addBtnHtml + '<div class="plan-empty">' + esc(t('shoppingEmpty')) + '</div>';
       bindAddShopBtn();
       return;
@@ -4509,9 +4510,8 @@ alsoFor: '亦用於：{names}',
       groupByCat[cat].push(it);
     });
     var groups = SHOP_CAT_ORDER.filter(function (c) { return groupByCat[c]; });
-    var remainTotal = allVisible.filter(function (it) {
-      return !it.allCovered && !stateOf(it);
-    }).length;
+    var isRemaining = function (it) { var st = stateOf(it); return !it.allCovered && (!st || st === '未買'); };
+    var remainTotal = allVisible.filter(isRemaining).length;
     var hiddenHtml = '';
     if (hiddenItems.length) {
       hiddenHtml = '<div class="shop-hidden-box"><strong>' + esc(t('hiddenShopItems')) +
@@ -4523,16 +4523,15 @@ alsoFor: '亦用於：{names}',
             esc(t('restoreItem')) + '</button></div>';
         }).join('') + '</div>';
     }
-    shopEl.innerHTML = addBtnHtml + '<div class="shop-sticky">' + esc(t('remainingN').replace('{n}', remainTotal)) +
-      ' <button type="button" class="mini-btn" id="copyShopBtn">' + esc(t('copyShop')) + '</button></div>' + groups.map(function (dish) {
+    $('shopHeaderMeta').innerHTML = '<span class="shop-remain">' + esc(t('remainingN').replace('{n}', remainTotal)) + '</span> ' +
+      '<button type="button" class="mini-btn shop-copy-btn" id="copyShopBtn">' + esc(t('copyShop')) + '</button>';
+    shopEl.innerHTML = addBtnHtml + groups.map(function (dish) {
       var list = groupByCat[dish].slice().sort(function (a, b) {
         var ao = a.allCovered ? 3 : (stateOrder[stateOf(a)] || 0);
         var bo = b.allCovered ? 3 : (stateOrder[stateOf(b)] || 0);
         return ao - bo;
       });
-      var remaining = list.filter(function (it) {
-        return !it.allCovered && !stateOf(it);
-      }).length;
+      var remaining = list.filter(isRemaining).length;
       var collapsed = state.shopCollapsed && state.shopCollapsed[dish];
       var head = '<div class="shop-group-head" data-shop-group="' + esc(dish) + '">' +
         '<span>' + esc(t('cat_' + dish)) + ' <span class="count">' + remaining + ' / ' + list.length + '</span></span>' +
@@ -4579,9 +4578,7 @@ alsoFor: '亦用於：{names}',
     bindAddShopBtn();
     var csb = $('copyShopBtn');
     if (csb) csb.addEventListener('click', function () {
-      var lines = allVisible.filter(function (it) {
-        return !it.allCovered && !stateOf(it);
-      }).map(function (it) {
+      var lines = allVisible.filter(isRemaining).map(function (it) {
         return '- ' + it.displayName + (it.qtyText ? ' ' + it.qtyText : '');
       });
       if (navigator.clipboard) navigator.clipboard.writeText(lines.join('\n'));
