@@ -557,6 +557,7 @@
     color: var(--text); font-size: 0.9375rem; cursor: pointer; font-family: inherit; z-index: 2;
   }
   .detail-modal img.main { width: 100%; border-radius: 12px; }
+  .detail-jyutping { color: var(--muted); font-size: 0.9375rem; margin: -2px 0 8px; overflow-wrap: anywhere; }
   .plan-item .name { cursor: pointer; }
   footer { text-align: center; color: var(--muted); font-size: 0.75rem; padding: 8px 16px 96px; }
   /* Search box (recipe pages) */
@@ -835,7 +836,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '20261219-10';
+  var APP_VERSION = '20261219-11';
   var BRIDGE_URL = 'https://script.google.com/macros/s/AKfycby9LQn0uQ3LgDVp3vrSwAacaBPa5U9O0neSWW2dgplL1M-mY40sABh42AaZUXd7FatSYg/exec';
   var KEY = '7b34767fc86582163af5f906a88f5110';
 
@@ -2749,6 +2750,19 @@ alsoFor: '亦用於：{names}',
     '鶉':'seon4','鷓':'ze3','鹹':'haam4','鹽':'jim4','麥':'mak6','麵':'min6','麻':'maa4','黃':'wong4',
     '黑':'hak1','點':'dim2','龍':'lung4',
     '紹':'siu6','興':'hing1','高':'gou1','免':'min5','奇':'kei4','異':'ji6','午':'ng5','膽':'daam2','唔':'m4','知':'zi1','乜':'mat1','嘢':'je5','人':'jan4','調':'tiu4',
+    // Dish-name vocabulary (cooking methods / styles / function words)
+    '炆':'man1','清':'cing1','鱸':'lou4','宮':'gung1','丁':'ding1','回':'wui4','鍋':'wo1','扣':'kau3','干':'gon1','洲':'zau1','及':'kap6','第':'dai6','艇':'teng5','滾':'gwan2',
+    '煮':'zyu2','燜':'mun6','燉':'dan6','烤':'haau1','煎':'zin1','爆':'baau3','煨':'wui1','燴':'wui6','鹵':'lou5','拌':'bun6','涼':'loeng4','撈':'lou1','焯':'coek3','灼':'zoek3',
+    '燙':'tong3','涮':'saan3','焙':'bui6','燻':'fan1','熏':'fan1','醃':'jip3','腌':'jip3','漬':'zik1','滑':'waat6','爽':'song2','彈':'daan6','入':'jap6','下':'haa6','家':'gaa1',
+    '常':'soeng4','檔':'dong3','廳':'teng1','港':'gong2','粵':'jyut6','川':'cyun1','湘':'soeng1','滬':'wu6','泰':'taai3','韓':'hon4','法':'faat3','健':'gin6','營':'jing4',
+    '養':'joeng5','滋':'zi1','例':'lai6','品':'ban2','漢':'hon3','堡':'bou2','司':'si1','刺':'ci3','身':'san1','蕎':'kiu4','平':'ping4','笙':'sang1','陳':'can4','黨':'dong2',
+    '芪':'kei4','芡':'him3','實':'sat6','綠':'luk6','的':'dik1','之':'zi1','與':'jyu5','和':'wo4','或':'waak6','搭':'daap3','佐':'zo3','伴':'bun6','送':'sung3','就':'zau6',
+    '惹':'je5','淋':'lam4','煙':'jin1','韌':'ngan6','濃':'nung4','郁':'juk1','秘':'bei3','自':'zi6','工':'gung1','傳':'cyun4','統':'tung2','懷':'waai4','經':'ging1','典':'din2',
+    '招':'ziu1','牌':'paai4','氣':'hei3','必':'bit1','推':'teoi1','介':'gaai3','選':'syun2','特':'dak6','台':'toi4','越':'jyut6','印':'jan3','亞':'aa3','加':'gaa1','坡':'bo1',
+    '尼':'nei4','菲':'fei1','賓':'ban1','度':'dou6','哥':'go1','國':'gwok3','班':'baan1','德':'dak1','英':'jing1','澳':'ou3','拿':'naa4','阿':'aa3','廷':'ting4','魯':'lou5',
+    '土':'tou2','其':'kei4','希':'hei1','素':'sou3','走':'zau2','脂':'zi1','纖':'cim1','碳':'taan3','酮':'tung4','減':'gaam2','增':'zang1','肌':'gei1','兒':'ji4','童':'tung4',
+    '寶':'bou2','幼':'jau3','產':'caan2','後':'hau6','病':'beng6','壓':'aat3','固':'gu3','醇':'seon4','痛':'tung3','敏':'man5','感':'gam2','麩':'fu1','質':'zat1','堅':'gin1',
+    '盤':'pun4','爐':'lou4','慢':'maan6','攪':'gaau2','榨':'zaa3','微':'mei4','波':'bo1','櫃':'gwai6','格':'gaak3','抹':'mut3','裙':'kwan4',
   };
   function jyutpingOf(name) {
     if (!name) return '';
@@ -2775,22 +2789,90 @@ alsoFor: '亦用於：{names}',
     if (!total || known < total) return '';
     return out.filter(Boolean).join(' ');
   }
-  function speakCantonese(text) {
+  // --- Cantonese TTS (iOS Safari is finicky; keep this defensive) ---
+  var ttsVoices = [];
+  var ttsUtterance = null; // hold a reference: iOS/Chrome may GC a
+                           // fire-and-forget utterance before it speaks
+  var ttsToken = 0;
+  function refreshTtsVoices() {
     try {
-      // iOS: speak must run synchronously inside the tap, and
-      // cancel() right before speak() silences the utterance.
-      var voices = speechSynthesis.getVoices() || [];
-      var voice = voices.find(function (v) { return /yue|zh[-_]HK/i.test(v.lang + ' ' + v.name); }) ||
-        voices.find(function (v) { return /^zh/i.test(v.lang); });
-      var u = new SpeechSynthesisUtterance(text + '。');
-      u.lang = voice ? voice.lang : 'zh-HK';
-      if (voice) u.voice = voice;
-      u.rate = 0.85;
-      u.volume = 1;
-      if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
-      speechSynthesis.resume();
-      speechSynthesis.speak(u);
+      var v = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+      if (v && v.length) ttsVoices = v;
     } catch (e) {}
+  }
+  if ('speechSynthesis' in window) {
+    // Voices load asynchronously on iOS: preload + listen, so the
+    // first tap doesn't race an empty voice list.
+    refreshTtsVoices();
+    if (typeof speechSynthesis.addEventListener === 'function') {
+      speechSynthesis.addEventListener('voiceschanged', refreshTtsVoices);
+    } else {
+      speechSynthesis.onvoiceschanged = refreshTtsVoices;
+    }
+    // Unlock inside the first user gesture: iOS can leave the synth
+    // paused until resume() runs from a tap. Resume only -- speaking
+    // a silent unlock utterance here would queue ahead of (and then
+    // be cancelled by) a pronounce tap, which silences iOS.
+    var ttsUnlock = function () {
+      refreshTtsVoices();
+      try { speechSynthesis.resume(); } catch (e) {}
+    };
+    document.addEventListener('touchend', ttsUnlock, { once: true, passive: true });
+    document.addEventListener('pointerdown', ttsUnlock, { once: true, passive: true });
+  }
+  function speakCantonese(text) {
+    var clean = String(text == null ? '' : text).replace(/[🔊⭐]/g, '').trim();
+    if (!clean || !('speechSynthesis' in window)) return;
+    refreshTtsVoices();
+    var token = ++ttsToken;
+    var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    function attempt(isRetry) {
+      if (token !== ttsToken) return; // a newer tap superseded this one
+      try {
+        var u = new SpeechSynthesisUtterance(clean + '。');
+        u.lang = 'zh-HK';
+        if (!isIOS) {
+          // Non-iOS: pin an exact Cantonese voice when available.
+          // On iOS, assigning u.voice can fail silently (no sound at
+          // all); lang='zh-HK' alone reliably picks the Cantonese voice.
+          var voice = ttsVoices.find(function (v) { return /yue|zh[-_]HK/i.test(v.lang + ' ' + v.name); });
+          if (voice) { u.voice = voice; u.lang = voice.lang; }
+        }
+        u.rate = 0.85;
+        u.pitch = 1;
+        u.volume = 1;
+        var started = false;
+        u.onstart = function () { started = true; };
+        u.onend = u.onerror = function () { if (ttsUtterance === u) ttsUtterance = null; };
+        ttsUtterance = u;
+        speechSynthesis.resume();
+        speechSynthesis.speak(u);
+        if (!isRetry) {
+          // Watchdog: iOS sometimes accepts speak() but never starts
+          // (stuck/paused queue). If nothing started shortly, clear
+          // the queue and retry once -- cancel() needs a beat before
+          // the next speak() on iOS or the retry is silenced too.
+          setTimeout(function () {
+            if (token !== ttsToken || started || ttsUtterance !== u) return;
+            if (speechSynthesis.speaking) return;
+            try { speechSynthesis.cancel(); } catch (e) {}
+            setTimeout(function () { attempt(true); }, 180);
+          }, 400);
+        }
+      } catch (e) {}
+    }
+    try {
+      if (speechSynthesis.speaking || speechSynthesis.pending) {
+        // Never cancel() immediately before speak() on iOS -- it
+        // silences the new utterance. Cancel, wait, then speak.
+        speechSynthesis.cancel();
+        setTimeout(function () { attempt(false); }, 180);
+      } else {
+        // Idle: speak synchronously inside the tap (iOS gesture rule).
+        attempt(false);
+      }
+    } catch (e) { attempt(false); }
   }
   function openIngredientPop(zhName) {
     var g = null;
@@ -4699,6 +4781,15 @@ alsoFor: '亦用於：{names}',
     }
 
     var html = '<div class="card-title">' + esc(displayName) + '</div>';
+    // Dish-name Jyutping: detail page only, not on the card list.
+    // Non-Chinese UI also shows the Chinese name so Tini can read it aloud.
+    var zhDishName = renameZh(recipe['中文名'] || name);
+    var dishJyutping = jyutpingOf(zhDishName);
+    if (dishJyutping) {
+      html += '<div class="detail-jyutping">' +
+        (state.lang !== 'zh' ? esc(zhDishName) + ' · ' : '') +
+        esc(dishJyutping) + '</div>';
+    }
     if (!isBB) {
       html += '<div class="meta" style="color:var(--muted);font-size:0.8125rem">' +
         esc(t('servingsN').replace('{n}', serv) + ' (×' + (Math.round(scale * 100) / 100) + ')') + '</div>';
